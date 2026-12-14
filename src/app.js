@@ -1,5 +1,5 @@
 // Dashivo Data Engineer · Doing Tasks: dashboard, project pages (understand · steps · done · recap · impact), guide, after-projects.
-const VERSION = 'V1';
+const VERSION = 'V1.1';
 Object.assign(ICONS, {
   route: '<circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h8a4 4 0 000-8H8a4 4 0 010-8h8"/>',
   list: '<path d="M9 6h12M9 12h12M9 18h12M4 6h.01M4 12h.01M4 18h.01"/>',
@@ -31,6 +31,7 @@ for (const p of P) {
   p.dones = p.done.map((html, i) => ({ id: `${p.id}/d${i + 1}`, html }));
   p.items = [...p.steps, ...p.dones];
 }
+const EX = DATA.extras || {};
 const ENV = DATA.intro.env.map((html, i) => ({ id: `env/e${i + 1}`, html }));
 const on = (it) => !!saved.checks[it.id];
 const doneOf = (p) => p.items.filter(on).length;
@@ -68,6 +69,13 @@ const inl = (html) => { const s = h('span'); s.innerHTML = html; return s; };
 const card = (title, ...kids) => h('section', { class: 'card mt' }, title ? h('h3', { class: 'lc-h3' }, title) : null, kids);
 const sect = (num, title, ...kids) => h('section', { class: 'card mt' }, h('h3', { class: 'lc-h3' }, num ? h('span', { class: 'de-num' }, num) : null, title), kids);
 const ck = (it, label) => h('label', { class: 'de-ck' }, h('input', { type: 'checkbox', checked: on(it), 'aria-label': label, onchange: () => { toggle(it.id); App.rerender(); } }), h('span', null, icon('check', 14)));
+
+const KIND = { Instalare: 'inst', Documentație: 'doc', Tutorial: 'tut', Sursă: 'src', Unealtă: 'tool' };
+const linkList = (links) => h('ul', { class: 'de-links' }, (links || []).map((l) => h('li', null, h('span', { class: `de-lk ${KIND[l.k] || 'doc'}` }, l.k), h('a', { href: l.u, target: '_blank', rel: 'noopener noreferrer' }, l.t))));
+const subId = (sid, j) => `${sid}/ss${j}`;
+const subCount = (sid) => { const x = EX[sid]; if (!x) return [0, 0]; return [x.sub.filter((_, j) => saved.checks[subId(sid, j)]).length, x.sub.length]; };
+const codeRich = (t) => { const d = h('span'); d.innerHTML = t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/`([^`]+)`/g, '<code>$1</code>'); return d; };
+const subList = (sid) => { const x = EX[sid]; if (!x) return null; return h('div', { class: 'de-sub' }, h('div', { class: 'de-subh' }, 'Subpași practici'), h('ol', null, x.sub.map((t, j) => h('li', { class: saved.checks[subId(sid, j)] ? 'done' : '' }, h('label', null, h('input', { type: 'checkbox', checked: !!saved.checks[subId(sid, j)], onchange: () => { toggle(subId(sid, j)); App.rerender(); } }), h('span', null, codeRich(t)))))), h('div', { class: 'de-subh' }, 'Ce îți trebuie · linkuri'), linkList(x.links)); };
 
 const TABS = [['invata', 'Înțelege', 'bulb'], ['pasi', 'Pașii', 'list'], ['gata', 'Gata când', 'flag'], ['recap', 'Recapitulare', 'book'], ['impact', 'Impact', 'target']];
 const PAGES = { '': ['Tablou de bord', 'Trei proiecte cap-coadă, de la ETL la streaming'], ghid: ['Ghid și mediu', 'Cum lucrezi și ce instalezi o singură dată'], dupa: ['După proiecte', 'Portofoliu, CV, interviu și surse'] };
@@ -204,8 +212,8 @@ const App = {
             return h('article', { class: `de-step${on(s) ? ' done' : ''}${open ? ' open' : ''}${s === first ? ' next' : ''}`, id: `s-${s.id.replace('/', '-')}` },
               h('div', { class: 'de-sh' }, ck(s, `Pasul ${s.n} gata`),
                 h('button', { class: 'de-st', type: 'button', 'aria-expanded': open, onclick: () => { if (open) this.open.delete(s.id); else this.open.add(s.id); this.rerender(); } },
-                  h('span', { class: 'de-sn' }, `Pasul ${s.n}`), h('span', { class: 'de-stt' }, inl(s.title)), icon('chevd', 16))),
-              open ? h('div', { class: 'de-sb' }, s.rows.map(([k, html]) => h('div', { class: `de-row ${{ Verificare: 'vr', Indiciu: 'hint', Capcană: 'trap' }[k] || ''}` }, k ? h('span', { class: 'de-k' }, k) : null, rich(html)))) : null);
+                  h('span', { class: 'de-sn' }, `Pasul ${s.n}`), h('span', { class: 'de-stt' }, inl(s.title)), (() => { const [a, b] = subCount(s.id); return b ? h('span', { class: 'de-sc' }, `${a}/${b}`) : null; })(), icon('chevd', 16))),
+              open ? h('div', { class: 'de-sb' }, subList(s.id), s.rows.map(([k, html]) => h('div', { class: `de-row ${{ Verificare: 'vr', Indiciu: 'hint', Capcană: 'trap' }[k] || ''}` }, k ? h('span', { class: 'de-k' }, k) : null, rich(html)))) : null);
           }));
       })),
       h('div', { class: 'lc-pager' }, this.link([icon('left', 15), 'Înțelege'], `${p.id}/invata`, { class: 'btn' }), this.link(['Gata când', icon('right', 15)], `${p.id}/gata`, { class: 'btn pri' })));
@@ -225,7 +233,7 @@ const App = {
   guide() {
     const d = DATA.intro;
     return h('div', null, card('Cum folosești ghidul', rich(d.overview)),
-      card('Pregătirea mediului', h('p', { class: 'lc-muted' }, 'O singură dată. Bifează pe măsură ce faci.'), h('ul', { class: 'lc-checks' }, ENV.map((e) => h('li', null, ck(e, 'Gata'), h('div', { class: 'lc-topic' }, h('p', null, inl(e.html))))))),
+      card('Pregătirea mediului', h('p', { class: 'lc-muted' }, 'O singură dată. Bifează pe măsură ce faci.'), h('ul', { class: 'lc-checks' }, ENV.map((e) => h('li', null, ck(e, 'Gata'), h('div', { class: 'lc-topic' }, h('p', null, inl(e.html)), EX[e.id] ? linkList(EX[e.id].links) : null, EX[e.id] ? h('ul', { class: 'de-envsub' }, EX[e.id].sub.map((t) => h('li', null, codeRich(t)))) : null))))),
       card('Cum lucrezi', rich(d.how)));
   },
   after() { return h('div', null, card('După proiecte', rich(DATA.after.html)), card('Surse', rich(DATA.sources.html))); },

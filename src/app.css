@@ -290,3 +290,17 @@ body{overflow-x:hidden;overscroll-behavior-x:none}
 .diagram text[text-anchor=end]{text-anchor:end}.diagram text[text-anchor=start]{text-anchor:start}
 .diagram .ln{fill:none;stroke:var(--muted);stroke-width:1.25}.diagram .ds{stroke-dasharray:4 4}.diagram .ah{fill:var(--muted)}.diagram .tint{fill:var(--tint2);stroke:var(--muted)}
 @media(max-width:700px){.de-overall{flex-direction:column;align-items:stretch}.de-overall>.lc-ring{align-self:center}.de-kpis{grid-template-columns:1fr}}
+
+.de-sub{margin:4px 0 10px;padding:10px 12px;border:1px dashed var(--line);border-radius:10px;background:var(--panel2,transparent)}
+.de-subh{font-size:.72rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);margin:6px 0}
+.de-sub ol{list-style:none;margin:0;padding:0;counter-reset:ss}.de-sub li{counter-increment:ss;margin:5px 0}
+.de-sub li label{display:flex;gap:8px;align-items:flex-start;cursor:pointer;line-height:1.45}
+.de-sub li input{margin-top:4px;width:18px;height:18px;flex:none;accent-color:var(--accent)}
+.de-sub li.done span{text-decoration:line-through;opacity:.6}
+.de-sub code,.de-envsub code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.85em;background:var(--bg2,rgba(127,127,127,.15));padding:1px 5px;border-radius:5px;word-break:break-word}
+.de-links{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:5px}.de-links li{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.de-links a{color:var(--accent);font-weight:600;text-decoration:underline;word-break:break-word}
+.de-lk{font-size:.66rem;font-weight:800;text-transform:uppercase;letter-spacing:.04em;padding:2px 7px;border-radius:99px;border:1px solid var(--line);color:var(--muted);flex:none}
+.de-lk.inst{color:var(--good);border-color:var(--good)}.de-lk.tut{color:var(--info);border-color:var(--info)}.de-lk.src{color:var(--warn);border-color:var(--warn)}
+.de-sc{font-size:.72rem;font-weight:700;color:var(--muted);border:1px solid var(--line);border-radius:99px;padding:1px 8px;margin-left:auto;margin-right:8px;flex:none}
+.de-envsub{margin:4px 0 0 18px;padding:0;font-size:.9em;color:var(--muted)}.de-links{margin:6px 0}
