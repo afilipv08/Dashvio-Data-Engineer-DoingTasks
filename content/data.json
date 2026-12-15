@@ -1,332 +1,368 @@
 {
+ "title": "Data Engineering: 3 proiecte ca în job (Junior → Mid → Senior)",
+ "intro": {
+  "overview": "<p>Trei proiecte, Junior → Mid → Senior, scrise ca munca reală a unui Data Engineer: primești tichete de la oameni cu nevoi concrete, le clarifici, construiești, deschizi pull request-uri, operezi, rezolvi incidente și predai. Fiecare proiect folosește o sursă publică reală, diferită ca formă:</p><ul><li><strong>Proiectul 1</strong>: un API REST (Open-Meteo) apelat zilnic.</li><li><strong>Proiectul 2</strong>: fișiere Parquet lunare mari (NYC TLC), într-un depozit de date.</li><li><strong>Proiectul 3</strong>: un flux live de evenimente (Wikimedia EventStreams), în streaming.</li></ul><p><strong>Regula datelor:</strong> nu se folosesc date personale sau de firmă și nu se inventează valori. Tot ce ajunge în tabele vine din sursă. Orice cifră din documentația ta (rânduri, anomalii, debit, durate, praguri) o măsori și o poți reproduce cu o interogare.</p>",
+  "env": [
+   "Pe macOS, instalează Homebrew, Docker Desktop și Java 17 (Spark are nevoie de el în Proiectul 3). Pe Windows, lucrează în WSL2 cu Ubuntu.",
+   "Instalează Git și creează câte un repo public pe GitHub pentru fiecare proiect.",
+   "Instalează uv și folosește Python 3.12. uv creează pentru fiecare proiect un mediu virtual izolat, cu versiunile exacte ale pachetelor.",
+   "Instalează VS Code (extensiile Python, Docker, dbt Power User) și DBeaver, un client SQL în care vezi tabelele.",
+   "Pentru Proiectul 1 ajung 8 GB RAM. Pentru Proiectele 2 și 3, care pornesc multe containere deodată, țintește 16 GB."
+  ],
+  "how": "<ul><li><strong>Tichetul</strong> are: <em>Cerere</em> (ce cere omul, cu vorbele lui), <em>Criterii de acceptare</em> (când e gata), <em>De ce</em> (conceptul), <em>Verificare</em> (cum dovedești), subpași bifabili și linkurile de care ai nevoie.</li><li><strong>Fluxul de lucru</strong>, ca într-o echipă: ramură <code>feature/DE-104-…</code> → commit-uri mici → pull request cu „Ce / De ce / Cum am testat / Impact pe date” → review (al tău, cu checklist) → merge → rulare.</li><li><strong>Standup</strong>: în <code>WORKLOG.md</code> notezi zilnic Ieri / Azi / Blocaje. Devine material pentru interviu.</li><li><strong>Incidentele</strong> se termină cu postmortem fără vinovați și cu o acțiune testată, nu doar cu „l-am rulat din nou”.</li><li>Bifează un tichet doar când trece verificarea. Subpașii te ghidează, dar criteriile de acceptare decid.</li></ul>"
+ },
+ "after": {
+  "html": "<p>După cele trei proiecte ai trei repo-uri care arată munca de zi cu zi a unui Data Engineer, nu doar cod care rulează.</p><ul><li><strong>Portofoliu</strong>: în fiecare README pune diagrama, cele 3 comenzi de pornire și un link spre postmortem-uri. Recrutorii tehnici citesc postmortem-urile ca dovadă de experiență operațională.</li><li><strong>Interviu</strong>: pregătește câte o poveste STAR din fiecare incident (DE-112, DE-215, DE-315, DE-316): situația, ce ai făcut, rezultatul măsurat.</li><li><strong>Următorul pas</strong>: mută Proiectul 2 sau 3 într-un cloud (S3 + un motor gestionat) și compară costul cu varianta locală, pe cifre măsurate.</li></ul>"
+ },
+ "sources": {
+  "html": "<ul><li><a href=\"https://open-meteo.com/en/docs/historical-weather-api\" target=\"_blank\" rel=\"noopener noreferrer\">Open-Meteo: Historical Weather API</a></li><li><a href=\"https://open-meteo.com/en/terms\" target=\"_blank\" rel=\"noopener noreferrer\">Open-Meteo: termeni și limite</a></li><li><a href=\"https://openmeteo.substack.com/p/weather-data-for-multiple-locations\" target=\"_blank\" rel=\"noopener noreferrer\">Open-Meteo: limitele API-ului gratuit</a></li><li><a href=\"https://www.nyc.gov/site/tlc/about/tlc-trip-record-data.page\" target=\"_blank\" rel=\"noopener noreferrer\">NYC TLC: Trip Record Data</a></li><li><a href=\"https://www.nyc.gov/assets/tlc/downloads/pdf/data_dictionary_trip_records_yellow.pdf\" target=\"_blank\" rel=\"noopener noreferrer\">Dicționar de date Yellow Taxi (PDF)</a></li><li><a href=\"https://www.nyc.gov/assets/tlc/downloads/pdf/trip_record_user_guide.pdf\" target=\"_blank\" rel=\"noopener noreferrer\">Trip Record User Guide (PDF)</a></li><li><a href=\"https://www.nyc.gov/assets/tlc/downloads/pdf/working_parquet_format.pdf\" target=\"_blank\" rel=\"noopener noreferrer\">TLC: Working With Parquet (PDF)</a></li><li><a href=\"https://d37ci6vzurychx.cloudfront.net/misc/taxi_zone_lookup.csv\" target=\"_blank\" rel=\"noopener noreferrer\">Taxi Zone Lookup (CSV)</a></li><li><a href=\"https://www.mediawiki.org/wiki/API:Recent_changes_stream\" target=\"_blank\" rel=\"noopener noreferrer\">MediaWiki: Recent changes stream</a></li><li><a href=\"https://www.mediawiki.org/wiki/EventStreams\" target=\"_blank\" rel=\"noopener noreferrer\">MediaWiki: EventStreams</a></li><li><a href=\"https://schema.wikimedia.org/repositories/primary/jsonschema/mediawiki/recentchange/latest.json\" target=\"_blank\" rel=\"noopener noreferrer\">Schema recentchange (JSON Schema)</a></li><li><a href=\"https://www.mediawiki.org/wiki/Manual:RCFeed\" target=\"_blank\" rel=\"noopener noreferrer\">Manual:RCFeed (câmpurile evenimentului)</a></li><li><a href=\"https://meta.wikimedia.org/wiki/User-Agent_policy\" target=\"_blank\" rel=\"noopener noreferrer\">Wikimedia: politica User-Agent</a></li><li><a href=\"https://phabricator.wikimedia.org/T402796\" target=\"_blank\" rel=\"noopener noreferrer\">Incident real: 403 fără User-Agent (Phabricator T402796)</a></li><li><a href=\"https://kafka.apache.org/43/getting-started/docker/\" target=\"_blank\" rel=\"noopener noreferrer\">Kafka 4.3: imaginea Docker</a></li><li><a href=\"https://docs.delta.io/releases/\" target=\"_blank\" rel=\"noopener noreferrer\">Delta Lake: compatibilitate Spark</a></li><li><a href=\"https://airflow.apache.org/docs/apache-airflow/stable/howto/docker-compose/index.html\" target=\"_blank\" rel=\"noopener noreferrer\">Airflow: Docker Compose oficial</a></li><li><a href=\"https://github.com/duckdb/dbt-duckdb\" target=\"_blank\" rel=\"noopener noreferrer\">dbt-duckdb (adaptor)</a></li><li><a href=\"https://sre.google/sre-book/service-level-objectives/\" target=\"_blank\" rel=\"noopener noreferrer\">Google SRE: Service Level Objectives</a></li><li><a href=\"https://sre.google/sre-book/postmortem-culture/\" target=\"_blank\" rel=\"noopener noreferrer\">Google SRE: postmortem fără vinovați</a></li></ul><p>Atribuire: datele meteo sunt furnizate de Open-Meteo.com (CC BY 4.0). Datele de curse provin de la NYC Taxi &amp; Limousine Commission. Evenimentele provin de la Wikimedia EventStreams.</p>"
+ },
  "projects": [
   {
    "id": "p1",
    "num": 1,
    "level": "Junior",
-   "title": "Pipeline ETL pentru cursul valutar BNR",
-   "lead": "<p>Construiești un pipeline care descarcă zilnic cursul oficial BNR, îl curăță, îl încarcă în PostgreSQL și îl arată într-un dashboard. Efort estimat: 15–25 de ore. Dovedește Python, SQL, PostgreSQL, Docker, Git, programarea joburilor și verificarea calității datelor.</p>",
-   "lo": 15,
-   "hi": 25,
-   "impact": "Achizițiile văd zilnic costul în RON al plăților în valută, fără copiat manual de pe bnr.ro; și tu închizi cerințele tipice dintr-un anunț de Junior Data Engineer.",
-   "analogy": "<p>Ești curierul firmei. În fiecare zi după prânz iei buletinul cu cursul de la BNR (extract). Îl traduci din „limba BNR” (XML) într-un tabel clar și corectezi ciudățeniile, de exemplu forintul cotat la 100 de unități (transform). Îl pui în dosarul firmei fără să-l dublezi dacă treci de două ori (load), iar șeful se uită la grafic.</p>",
-   "scenario": "<p>O fabrică din Timișoara plătește furnizori în EUR și USD, dar își face bugetul în RON. Departamentul de achiziții vrea să vadă zilnic cursul, evoluția lunară și cât ar costa în RON o factură de 100.000 EUR. Sursa este fișierul XML pe care BNR îl actualizează în fiecare zi bancară, puțin după ora 13:00 (<a href=\"https://bnr.ro/apage.aspx?pid=7512\" target=\"_blank\" rel=\"noopener\">BNR</a>).</p>",
-   "arch": "<figure><div class=\"fw\"><svg viewBox=\"0 0 760 584\" role=\"img\" aria-label=\"Trei module separate duc cursul BNR până în dashboard\" class=\"diagram\"><defs><marker id=\"ar584\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto\"><path d=\"M0 0L10 5L0 10z\" class=\"ah\"/></marker></defs><text x=\"24\" y=\"34\" class=\"dt\">Trei module separate duc cursul BNR până în dashboard</text><path d=\"M364 120V152\" class=\"ln\" marker-end=\"url(#ar1)\"/><path d=\"M364 208V240\" class=\"ln\" marker-end=\"url(#ar1)\"/><path d=\"M364 296V328\" class=\"ln\" marker-end=\"url(#ar1)\"/><path d=\"M364 384V416\" class=\"ln\" marker-end=\"url(#ar1)\"/><path d=\"M364 472V504\" class=\"ln\" marker-end=\"url(#ar1)\"/><path d=\"M184 180H232\" class=\"ln\" marker-end=\"url(#ar1)\"/><path d=\"M496 180H544\" class=\"ln\" marker-end=\"url(#ar1)\"/><path d=\"M496 444H544\" class=\"ln\" marker-end=\"url(#ar1)\"/><rect x=\"232\" y=\"64\" width=\"264\" height=\"56\" rx=\"8\" class=\"bx\"/><text x=\"364.0\" y=\"88\" class=\"bn\">BNR · fișier XML</text><text x=\"364.0\" y=\"104\" class=\"bb\">zilnic după 13:00 + arhivă anuală</text><rect x=\"232\" y=\"152\" width=\"264\" height=\"56\" rx=\"8\" class=\"bx\"/><text x=\"364.0\" y=\"176\" class=\"bn\">extract.py</text><text x=\"364.0\" y=\"192\" class=\"bb\">descarcă cu timeout și retry</text><rect x=\"232\" y=\"240\" width=\"264\" height=\"56\" rx=\"8\" class=\"bx\"/><text x=\"364.0\" y=\"264\" class=\"bn\">transform.py</text><text x=\"364.0\" y=\"280\" class=\"bb\">parsează XML, împarte la multiplier</text><rect x=\"232\" y=\"328\" width=\"264\" height=\"56\" rx=\"8\" class=\"bx\"/><text x=\"364.0\" y=\"352\" class=\"bn\">load.py</text><text x=\"364.0\" y=\"368\" class=\"bb\">upsert într-o singură tranzacție</text><rect x=\"232\" y=\"416\" width=\"264\" height=\"56\" rx=\"8\" class=\"bx\"/><text x=\"364.0\" y=\"440\" class=\"bn\">PostgreSQL</text><text x=\"364.0\" y=\"456\" class=\"bb\">scheme raw · core · mart</text><rect x=\"232\" y=\"504\" width=\"264\" height=\"56\" rx=\"8\" class=\"bx main\"/><text x=\"364.0\" y=\"528\" class=\"bn\">Metabase</text><text x=\"364.0\" y=\"544\" class=\"bb m\">4 grafice + ultima actualizare</text><rect x=\"24\" y=\"152\" width=\"160\" height=\"56\" rx=\"8\" class=\"bx\"/><text x=\"104.0\" y=\"176\" class=\"bn\">cron</text><text x=\"104.0\" y=\"192\" class=\"bb\">luni–vineri, 14:30</text><rect x=\"544\" y=\"152\" width=\"192\" height=\"56\" rx=\"8\" class=\"bx\"/><text x=\"640.0\" y=\"176\" class=\"bn\">data/raw/</text><text x=\"640.0\" y=\"192\" class=\"bb\">copia brută a fișierului</text><rect x=\"544\" y=\"416\" width=\"192\" height=\"56\" rx=\"8\" class=\"bx\"/><text x=\"640.0\" y=\"440\" class=\"bn\">quality.py</text><text x=\"640.0\" y=\"456\" class=\"bb\">oprește jobul la eroare</text></svg></div><figcaption>pipeline-ul Proiectului 1 · 6 pași în flux, 3 componente auxiliare</figcaption></figure><p>Cron pornește jobul în zilele lucrătoare; fiecare modul face un pas și îl predă pe următorul. Copia brută permite reprocesarea, iar quality.py semnalează datele greșite după încărcare.</p>",
-   "tools": "<div class=\"tw\"><table><tr><th>Unealtă</th><th>Rolul în proiect</th></tr><tr><td>Python 3.12: requests, pandas, psycopg, python-dotenv</td><td>Extract, transform, load</td></tr><tr><td>PostgreSQL în Docker Compose</td><td>Stocarea datelor</td></tr><tr><td>SQL: chei primare, upsert, view-uri, funcții fereastră</td><td>Modelul de date și stratul pentru dashboard</td></tr><tr><td>pytest</td><td>Teste pentru transformare</td></tr><tr><td>cron</td><td>Rularea zilnică</td></tr><tr><td>Metabase în Docker</td><td>Dashboard-ul</td></tr></table></div>",
-   "repo": "<div class=\"code\"><button class=\"cp\" type=\"button\">Copiază</button><pre>fx-bnr-pipeline/\n├── docker-compose.yml\n├── .env.example\n├── pyproject.toml\n├── sql/            schemele, tabelele, view-urile\n├── src/fx_pipeline/\n│   ├── extract.py\n│   ├── transform.py\n│   ├── load.py\n│   ├── quality.py\n│   └── main.py     --mode daily | backfill\n├── tests/\n├── data/raw/       ignorat de Git\n└── README.md</pre></div>",
+   "title": "Ingestie zilnică dintr-un API public: vremea",
+   "lo": 20,
+   "hi": 30,
+   "lead": "<p>Ești Data Engineer junior într-o echipă de date. Primești 14 tichete pentru un pipeline zilnic care aduce date meteo reale din API-ul public Open-Meteo într-un PostgreSQL, gata de analiză. Treci prin tot ciclul unei sarcini reale: descoperire, contract de date, cod, pull request, programare, incident, cerere nouă, documentare. Efort estimat: 20–30 de ore.</p>",
+   "impact": "Analiștii au în fiecare dimineață vremea zilelor trecute pentru orașele urmărite, fără să apeleze ei API-ul. Tabelul devine sursa de vreme pentru Proiectul 2.",
+   "analogy": "<p>Ești omul care aduce în fiecare dimineață ziarul pentru tot biroul. Nu citești ziarul pentru ei: îl aduci la timp, verifici că nu lipsesc pagini și îl pui în același loc, ca să-l găsească oricine. Dacă ai adus de două ori, nu pui două ziare pe birou. Dacă tipografia a corectat o pagină, o înlocuiești pe cea veche. Când chioșcul e închis, anunți biroul și aduci ziarul a doua zi.</p>",
+   "scenario": "<p>O echipă de analiză vrea vremea zilnică pentru câteva orașe, ca s-o lege de alte date (în Proiectul 2, de cursele de taxi din New York). Sursa e API-ul public Open-Meteo: fără cheie, gratuit pentru uz necomercial, cu limite de apeluri și cu date sub licența CC BY 4.0. Datele arhivei au întârziere de câteva zile, iar ultimele zile se pot schimba. Aceste constrângeri reale decid designul.</p><p>Nu inventezi nicio valoare: tot ce ajunge în bază vine din API, iar orice cifră din documentație (de exemplu, câte rânduri se schimbă în fereastră) o măsori tu.</p>",
+   "arch": "<figure><div class=\"fw\"><svg viewBox=\"0 0 760 584\" role=\"img\" aria-label=\"Un job zilnic duce vremea din API până în dashboard\" class=\"diagram\"><defs><marker id=\"ar1\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto\"><path d=\"M0 0L10 5L0 10z\" class=\"ah\"/></marker></defs><text x=\"24\" y=\"34\" class=\"dt\">Un job zilnic duce vremea din API până în dashboard</text><path d=\"M364 120V152\" class=\"ln\" marker-end=\"url(#ar1)\"/><path d=\"M364 208V240\" class=\"ln\" marker-end=\"url(#ar1)\"/><path d=\"M364 296V328\" class=\"ln\" marker-end=\"url(#ar1)\"/><path d=\"M364 384V416\" class=\"ln\" marker-end=\"url(#ar1)\"/><path d=\"M364 472V504\" class=\"ln\" marker-end=\"url(#ar1)\"/><rect x=\"232\" y=\"64\" width=\"264\" height=\"56\" rx=\"8\" class=\"bx\"/><text x=\"364.0\" y=\"88\" class=\"bn\">Open-Meteo · /v1/archive</text><text x=\"364.0\" y=\"104\" class=\"bb\">JSON pe coloane, date reale</text><rect x=\"232\" y=\"152\" width=\"264\" height=\"56\" rx=\"8\" class=\"bx\"/><text x=\"364.0\" y=\"176\" class=\"bn\">extract</text><text x=\"364.0\" y=\"192\" class=\"bb\">timeout, reîncercări, contor de apeluri</text><rect x=\"232\" y=\"240\" width=\"264\" height=\"56\" rx=\"8\" class=\"bx\"/><text x=\"364.0\" y=\"264\" class=\"bn\">raw.api_response</text><text x=\"364.0\" y=\"280\" class=\"bb\">JSON-ul neatins, per rulare</text><rect x=\"232\" y=\"328\" width=\"264\" height=\"56\" rx=\"8\" class=\"bx\"/><text x=\"364.0\" y=\"352\" class=\"bn\">transform + quality</text><text x=\"364.0\" y=\"368\" class=\"bb\">rânduri, unități, reguli critice</text><rect x=\"232\" y=\"416\" width=\"264\" height=\"56\" rx=\"8\" class=\"bx\"/><text x=\"364.0\" y=\"440\" class=\"bn\">core.daily_weather</text><text x=\"364.0\" y=\"456\" class=\"bb\">upsert pe (locație, zi)</text><rect x=\"232\" y=\"504\" width=\"264\" height=\"56\" rx=\"8\" class=\"bx main\"/><text x=\"364.0\" y=\"528\" class=\"bn\">mart + Metabase</text><text x=\"364.0\" y=\"544\" class=\"bb m\">view-uri, prospețime, grafice</text><rect x=\"24\" y=\"152\" width=\"170\" height=\"56\" rx=\"8\" class=\"bx\"/><text x=\"109.0\" y=\"176\" class=\"bn\">programare</text><text x=\"109.0\" y=\"192\" class=\"bb\">zilnic, fereastra 10 zile</text><path d=\"M194 180H232\" class=\"ln\" marker-end=\"url(#ar1)\"/><rect x=\"534\" y=\"152\" width=\"202\" height=\"56\" rx=\"8\" class=\"bx\"/><text x=\"635.0\" y=\"176\" class=\"bn\">meta.pipeline_run</text><text x=\"635.0\" y=\"192\" class=\"bb\">audit: status, rânduri</text><path d=\"M496 180H534\" class=\"ln ds\" marker-end=\"url(#ar1)\"/><rect x=\"534\" y=\"328\" width=\"202\" height=\"56\" rx=\"8\" class=\"bx\"/><text x=\"635.0\" y=\"352\" class=\"bn\">CI pe PR</text><text x=\"635.0\" y=\"368\" class=\"bb\">ruff + pytest</text><path d=\"M496 356H534\" class=\"ln ds\" marker-end=\"url(#ar1)\"/></svg></div></figure>",
+   "tools": "<div class=\"tw\"><table><tr><th>Unealtă</th><th>Rolul în proiect</th></tr><tr><td>Python 3.12 cu uv: requests, psycopg, pyyaml</td><td>Extragere, transformare, încărcare</td></tr><tr><td>PostgreSQL în Docker Compose</td><td>Stocare: raw, core, meta, mart</td></tr><tr><td>SQL: chei primare, upsert, funcții fereastră, view-uri</td><td>Idempotență, verificări, consum</td></tr><tr><td>pytest, ruff, GitHub Actions</td><td>Teste și CI pe fiecare PR</td></tr><tr><td>cron sau GitHub Actions schedule</td><td>Programare zilnică</td></tr><tr><td>Metabase</td><td>Dashboard pentru analiști</td></tr></table></div>",
+   "repo": "<div class=\"code\"><button class=\"cp\" type=\"button\">Copiază</button><pre>weather-ingest/\n├── docker-compose.yml\n├── .env.example\n├── pyproject.toml\n├── config/locations.yaml\n├── sql/                 migrări versionate 001_…, 002_…\n├── src/weather_ingest/\n│   ├── extract.py\n│   ├── transform.py\n│   ├── load.py\n│   ├── quality.py\n│   └── main.py          --mode daily | backfill\n├── tests/\n├── docs/                contract, source-notes, runbook, postmortems\n├── WORKLOG.md           notele de standup\n└── .github/workflows/ci.yml</pre></div>",
    "phases": [
     {
-     "name": "Faza A · Înțelegi problema și sursa",
+     "name": "Sprint 1 · Onboarding și descoperire",
      "steps": [
       {
        "n": 1,
-       "title": "Scrie cerințele",
+       "title": "<span class=\"tk k-chore\">DE-101 · Setup</span> Primești laptopul: mediul de lucru și repo-ul",
        "rows": [
         [
-         "Ce faci",
-         "în README notezi cine folosește datele, 3–5 întrebări la care trebuie să răspundă, ce valute urmărești și de când (de exemplu, din 2020). Fixezi și prospețimea: datele zilei sunt gata până la 14:30, în zilele lucrătoare."
+         "Cerere",
+         "Mesaj de la team lead: „Bun venit! Până la standup-ul de mâine ai nevoie de Docker, Python și acces la repo. Lucrăm pe ramuri și intră în <code>main</code> doar prin pull request.”"
+        ],
+        [
+         "Criterii de acceptare",
+         "<ul><li>Docker, uv (Python 3.12) și Git instalate și verificate</li><li>Repo-ul <code>weather-ingest</code> creat pe GitHub, cu <code>README.md</code> și <code>.gitignore</code></li><li><code>main</code> protejat: merge doar prin PR</li><li>Fișierul <code>WORKLOG.md</code> creat, cu prima notă de standup</li></ul>"
         ],
         [
          "De ce",
-         "un Data Engineer pornește de la consumatorul datelor, nu de la cod. Cerințele decid frecvența rulării și granularitatea tabelului final."
+         "În orice echipă, prima zi e despre mediu și reguli de lucru. Un repo cu <code>main</code> protejat și un jurnal de standup îți dau din prima zi obiceiurile pe care le cer echipele: schimbări mici, revizuite, urmăribile."
         ],
         [
          "Verificare",
-         "README-ul spune explicit „1 rând = 1 valută într-o zi bancară”."
+         "<code>docker run hello-world</code>, <code>uv --version</code> și <code>git --version</code> merg. Un push direct pe <code>main</code> e refuzat."
         ]
        ]
       },
       {
        "n": 2,
-       "title": "Explorează sursa",
+       "title": "<span class=\"tk k-spike\">DE-102 · Spike</span> Spike: înțelege sursa Open-Meteo înainte să scrii cod",
        "rows": [
         [
-         "Ce faci",
-         "deschizi fișierul zilnic și un fișier anual din arhivă, pe care le găsești în meniul „Curs XML” de pe bnr.ro. În 2026 erau pe curs.bnr.ro: nbrfxrates.xml pentru ziua curentă și files/xml/years/nbrfxratesAAAA.xml pentru fiecare an din 2005 încoace. Notezi structura: antetul, elementul Cube cu data, elementele Rate cu valuta și atributul multiplier."
+         "Cerere",
+         "Analista de date: „Vrem zilnic vremea pentru câteva orașe, ca s-o legăm de alte date. Poți afla ce oferă Open-Meteo, cât de proaspete sunt datele și ce voie avem să facem cu ele?”"
+        ],
+        [
+         "Criterii de acceptare",
+         "<ul><li>Notă de descoperire în <code>docs/source-notes.md</code>: endpoint, parametri obligatorii, variabile zilnice alese, unități, fus orar, întârzierea datelor, limite de apeluri, licență</li><li>Un răspuns real salvat ca exemplu în <code>docs/sample_response.json</code></li><li>Lista orașelor în <code>config/locations.yaml</code>: New York (îl folosești în Proiectul 2) plus 2–4 la alegere, cu latitudine, longitudine și fus orar</li></ul>"
         ],
         [
          "De ce",
-         "profilarea înseamnă să cunoști sursa înainte s-o muți. Aici găsești capcanele: forintul (HUF) e cotat la 100 de unități, iar în weekend și de sărbători nu există curs."
+         "Un spike e un tichet limitat în timp în care înveți sursa, nu livrezi cod. Constrângerile sursei (limite, întârzieri, licență) decid designul: cât de des rulezi, cât reîncarci, ce atribuire afișezi."
         ],
         [
          "Verificare",
-         "NOTES.md conține cel puțin trei capcane ale sursei."
+         "Nota răspunde, cu link spre documentație, la: „Ce date avem, de când, cu ce întârziere, cu ce limite și sub ce licență?”"
+        ],
+        [
+         "Capcană",
+         "Răspunsul vine pe coloane, nu pe rânduri: un vector <code>time</code> și câte un vector pentru fiecare variabilă, plus <code>daily_units</code>. Dacă nu notezi unitățile acum, le vei ghici mai târziu."
+        ]
+       ]
+      },
+      {
+       "n": 3,
+       "title": "<span class=\"tk k-feat\">DE-103 · Feature</span> Contractul de date și schema în PostgreSQL",
+       "rows": [
+        [
+         "Cerere",
+         "Team lead: „Înainte de cod, scrie contractul: ce înseamnă un rând, care e cheia, ce unități. Îl revizuim în PR.”"
+        ],
+        [
+         "Criterii de acceptare",
+         "<ul><li><code>docs/data-contract.md</code>: granularitatea „1 rând = 1 locație × 1 zi locală”, cheie <code>(location_id, obs_date)</code>, tipuri, unități, sursă, licență</li><li>PostgreSQL pornit în Docker Compose, cu volum persistent</li><li>Scheme <code>raw</code> (JSON-ul primit, neatins), <code>core</code> (tabel curățat), <code>meta</code> (audit al rulărilor)</li><li>Tabelul <code>core.daily_weather</code> cu cheie primară și coloanele <code>source_model</code>, <code>loaded_at</code>, <code>run_id</code></li><li>PR deschis cu descriere și cerut review</li></ul>"
+        ],
+        [
+         "De ce",
+         "Contractul e acordul dintre tine și consumatori. Cheia primară garantează că un oraș are o singură valoare pe zi, oricâte rulări faci. Stratul <code>raw</code> îți permite să reprocesezi fără să mai apelezi API-ul."
+        ],
+        [
+         "Verificare",
+         "Inserezi manual același rând de două ori: a doua oară primești eroare de cheie duplicată. După <code>docker compose down</code> și <code>up</code>, tabelele rămân."
         ]
        ]
       }
      ]
     },
     {
-     "name": "Faza B · Infrastructura",
+     "name": "Sprint 2 · Construcție",
      "steps": [
       {
-       "n": 3,
-       "title": "Creează repo-ul și mediul Python",
-       "rows": [
-        [
-         "Ce faci",
-         "repo nou pe GitHub, <code>uv init</code>, apoi adaugi pachetele (requests, pandas, psycopg, python-dotenv, pytest). În .gitignore pui data/, logs/ și .env."
-        ],
-        [
-         "De ce",
-         "mediul reproductibil face proiectul să ruleze identic la tine și la un recrutor. Fișierul .env ține parola bazei de date în afara codului."
-        ],
-        [
-         "Verificare",
-         "<code>git status</code> nu arată fișierul .env."
-        ]
-       ]
-      },
-      {
        "n": 4,
-       "title": "Pornește PostgreSQL în Docker",
+       "title": "<span class=\"tk k-feat\">DE-104 · Feature</span> Clientul API: timeout, reîncercări, respectarea limitelor",
        "rows": [
         [
-         "Ce faci",
-         "în docker-compose.yml definești serviciul postgres (imaginea oficială), cu un volum pentru date și utilizatorul luat din .env. Pornești cu <code>docker compose up -d</code> și te conectezi din DBeaver."
+         "Cerere",
+         "Team lead: „Scrie extragerea așa încât un API lent sau o eroare temporară să nu ne strice noaptea. Și să nu depășim limitele gratuite.”"
+        ],
+        [
+         "Criterii de acceptare",
+         "<ul><li>Funcția <code>fetch_daily(location, start, end)</code> cu timeout, 3 reîncercări cu pauză crescătoare doar pentru erori temporare (timeout, 5xx, 429)</li><li>Un apel per locație și interval, nu per zi</li><li>Răspunsul salvat în <code>raw.api_response</code> înainte de orice transformare</li><li>Un antet <code>User-Agent</code> care identifică proiectul</li></ul>"
         ],
         [
          "De ce",
-         "containerul e o bază de date gata configurată, identică pe orice calculator. Volumul păstrează datele când containerul repornește."
+         "Extragerea e partea pe care n-o controlezi. Reîncercările acoperă erorile trecătoare, iar salvarea brută separă „am primit date” de „le-am înțeles”. Ceri un interval întreg într-un apel ca să rămâi mult sub limite."
         ],
         [
          "Verificare",
-         "după <code>docker compose down</code> și apoi <code>up</code>, datele sunt tot acolo."
+         "Rulezi pentru New York pe ultimele 7 zile: în <code>raw.api_response</code> apare 1 rând cu tot JSON-ul. Cu un URL greșit, jobul eșuează cu mesaj clar, fără reîncercări inutile la 400."
         ]
        ]
       },
       {
        "n": 5,
-       "title": "Proiectează tabelele",
+       "title": "<span class=\"tk k-feat\">DE-105 · Feature</span> Transformarea: din coloane în rânduri, cu tipuri și unități",
        "rows": [
         [
-         "Ce faci",
-         "creezi trei scheme: raw (fișierele brute), core (date curate), mart (pentru dashboard). Tabelul principal, <code>core.fx_rate</code>, are data, valuta, cursul pentru o unitate, multiplicatorul original, fișierul sursă și momentul încărcării. Cheia primară este perechea (data, valuta)."
+         "Cerere",
+         "Analista: „Am nevoie de un tabel simplu: oraș, dată, temperaturi în °C, precipitații în mm.”"
+        ],
+        [
+         "Criterii de acceptare",
+         "<ul><li>Funcție pură <code>to_rows(payload, location_id)</code>, fără acces la rețea sau bază</li><li>Verifică unitățile din <code>daily_units</code> și oprește-te dacă nu sunt cele din contract</li><li>Datele ca tip <code>date</code>, valorile lipsă rămân <code>NULL</code>, nu 0</li></ul>"
         ],
         [
          "De ce",
-         "cheia primară impune granularitatea și blochează duplicatele. Straturile separate îți permit să refaci transformarea din raw fără să mai chemi BNR."
+         "O transformare fără efecte secundare se testează ușor și se poate rula pe datele brute salvate, oricând. Verificarea unităților transformă o presupunere tăcută într-o regulă care pică zgomotos."
         ],
         [
          "Verificare",
-         "dacă inserezi manual același rând de două ori, baza răspunde cu eroare de cheie duplicată."
+         "Pentru răspunsul de exemplu din DE-102 obții exact atâtea rânduri câte elemente are vectorul <code>time</code>."
         ]
        ]
-      }
-     ]
-    },
-    {
-     "name": "Faza C · Extract, transform, load",
-     "steps": [
+      },
       {
        "n": 6,
-       "title": "Extract: descarcă fișierul",
+       "title": "<span class=\"tk k-feat\">DE-106 · Feature</span> Încărcare idempotentă și auditul fiecărei rulări",
        "rows": [
         [
-         "Ce faci",
-         "în extract.py, o funcție descarcă XML-ul zilnic sau un an din arhivă. Pui timeout, trei reîncercări cu pauză tot mai lungă și salvezi fișierul brut în data/raw/AAAA/LL/."
+         "Cerere",
+         "Team lead: „Dacă jobul rulează de două ori, nu vreau rânduri dublate. Și vreau să văd în bază fiecare rulare: când, cât, cu ce rezultat.”"
+        ],
+        [
+         "Criterii de acceptare",
+         "<ul><li>Upsert cu <code>INSERT … ON CONFLICT (location_id, obs_date) DO UPDATE</code></li><li>Încărcarea unei locații într-o singură tranzacție</li><li>Rândul din <code>meta.pipeline_run</code> are status <code>success</code> sau <code>failed</code> cu mesajul erorii</li></ul>"
         ],
         [
          "De ce",
-         "copia brută e asigurarea ta, pentru că poți reprocesa oricând. Timeout-ul și reîncercările protejează pipeline-ul de o rețea instabilă."
-        ],
-        [
-         "Indiciu",
-         "<code>requests.get()</code> face cererea și întoarce un obiect Response. Metoda lui <code>raise_for_status()</code> transformă un răspuns de eroare în excepție, ca să nu salvezi o pagină de eroare drept date."
+         "Idempotența înseamnă că rerularea dă același rezultat. Pe ea se sprijină reîncercările, backfill-urile și reparațiile. Tabelul de audit îți răspunde dimineața la „a rulat? cât a încărcat?” fără să citești loguri."
         ],
         [
          "Verificare",
-         "rulat de două ori în aceeași zi, scriptul lasă un singur fișier, nu două."
+         "Rulezi de 3 ori la rând: <code>count(*)</code> din <code>core.daily_weather</code> nu se schimbă, iar <code>meta.pipeline_run</code> are 3 rânduri <code>success</code>."
         ]
        ]
       },
       {
        "n": 7,
-       "title": "Transform: din XML în tabel",
+       "title": "<span class=\"tk k-ops\">DE-107 · Operare</span> Backfill: istoricul de la 2024-01-01",
        "rows": [
         [
-         "Ce faci",
-         "în transform.py parsezi XML-ul cu ElementTree și construiești un DataFrame cu coloanele tabelului final. Cursul pentru o unitate = valoarea împărțită la multiplier; lipsa atributului înseamnă 1."
+         "Cerere",
+         "Analista: „Pentru analize am nevoie de istoric, măcar din 2024.”"
+        ],
+        [
+         "Criterii de acceptare",
+         "<ul><li>Comandă <code>--mode backfill --start 2024-01-01</code>, care cere date pe bucăți lunare</li><li>Pauză între apeluri; numărul total de apeluri calculat înainte și notat în PR</li><li>Backfill-ul folosește aceleași funcții ca rularea zilnică</li></ul>"
         ],
         [
          "De ce",
-         "transformarea aduce datele la „contractul” tabelului: un rând pe valută și zi, aceeași unitate pentru toate valutele. Fără normalizare, HUF ar părea de 100 de ori mai scump."
-        ],
-        [
-         "Indiciu",
-         "ElementTree transformă XML-ul într-un arbore de elemente. <code>findall()</code> caută toate nodurile cu un anumit nume, iar <code>.attrib</code> e dicționarul cu atributele unui nod. Citește namespace-ul din document, nu-l scrie fix în cod: BNR l-a schimbat în 2026, iar parserele care îl aveau fixat au rămas fără date (<a href=\"https://packagist.org/packages/peterlupu/curs-bnr\" target=\"_blank\" rel=\"noopener\">curs-bnr</a>)."
+         "Backfill-ul e una dintre cele mai frecvente sarcini de operare. Bucățile mici îl fac reluabil: dacă pică la luna 9, reiei de la luna 9. Calculezi apelurile înainte ca să nu depășești limitele."
         ],
         [
          "Verificare",
-         "pentru o zi, numărul de rânduri = numărul de valute din XML, iar 1 HUF valorează sutimi de leu, nu peste un leu."
+         "Pentru fiecare locație ai câte un rând pe zi, din 2024-01-01 până la ultima zi disponibilă. Verifici cu <code>count(*)</code> grupat pe locație și an, comparat cu numărul de zile din calendar."
         ]
        ]
       },
       {
        "n": 8,
-       "title": "Load: încărcare idempotentă",
+       "title": "<span class=\"tk k-feat\">DE-108 · Feature</span> Fereastra glisantă: reîncarcă ultimele zile",
        "rows": [
         [
-         "Ce faci",
-         "în load.py scrii DataFrame-ul cu upsert (<code>INSERT … ON CONFLICT (rate_date, currency) DO UPDATE</code>), într-o singură tranzacție."
+         "Cerere",
+         "În code review, team lead-ul: „Ultimele zile din arhivă se pot schimba când ajung datele finale. Dacă încarci doar ziua de ieri, păstrezi valori provizorii pentru totdeauna.”"
+        ],
+        [
+         "Criterii de acceptare",
+         "<ul><li>Rularea zilnică cere ultimele 10 zile, nu doar ieri</li><li>Coloana <code>source_model</code> sau o sumă de control arată când s-a schimbat un rând</li><li>Un raport în log: câte rânduri au fost actualizate față de rularea anterioară</li></ul>"
         ],
         [
          "De ce",
-         "idempotența înseamnă că zece rulări dau același rezultat ca una. E prima proprietate a unui pipeline bun: îl poți reporni fără teamă după o eroare."
+         "Datele „întârziate” sau „revizuite” sunt normale în producție. Fereastra glisantă plus upsert le absoarbe automat, fără intervenție manuală. Numărul de rânduri schimbate îți arată cât de des se întâmplă."
         ],
         [
          "Verificare",
-         "după trei rulări consecutive, <code>SELECT count(*)</code> dă același număr."
+         "Rulezi azi și mâine: în log vezi câte rânduri din fereastră s-au actualizat. Niciun rând nu se dublează."
+        ],
+        [
+         "Capcană",
+         "Nu presupune un număr de zile „sigur” fără să-l măsori. Scrie ce ai observat și revizuiește fereastra după două săptămâni de rulări."
         ]
        ]
       },
       {
        "n": 9,
-       "title": "Backfill: încarcă istoricul",
+       "title": "<span class=\"tk k-feat\">DE-109 · Feature</span> Verificări de calitate care opresc jobul",
        "rows": [
         [
-         "Ce faci",
-         "modul <code>--mode backfill --from 2020</code> descarcă fișierele anuale și le trece prin aceleași funcții de transform și load."
+         "Cerere",
+         "Analista: „Săptămâna trecută a lipsit un oraș și am aflat abia la ședință. Vreau să aflați voi primii.”"
+        ],
+        [
+         "Criterii de acceptare",
+         "<ul><li>Critic: fiecare locație are câte un rând pentru fiecare zi din fereastră (completitudine)</li><li>Critic: <code>temp_min_c ≤ temp_max_c</code>; <code>precip_mm ≥ 0</code></li><li>Avertisment: valori în afara unui interval plauzibil pe care îl justifici în contract</li><li>La o regulă critică picată, jobul iese cu cod ≠ 0 și rulare <code>failed</code></li></ul>"
         ],
         [
          "De ce",
-         "backfill-ul încarcă trecutul sau repară o perioadă după un bug. Aceeași logică pentru zilnic și pentru istoric înseamnă o singură sursă de adevăr."
+         "Verificările de calitate transformă „datele par ciudate” în reguli explicite. Separarea în critic și avertisment evită alertele ignorate: oprești jobul doar pentru ce strică deciziile."
         ],
         [
          "Verificare",
-         "un <code>GROUP BY</code> pe an arată în jur de 250 de zile bancare pe an pentru EUR."
+         "Modifici manual un rând (temperatura minimă peste maximă), rulezi verificările: jobul pică și mesajul spune ce rând și ce regulă."
         ]
        ]
-      }
-     ]
-    },
-    {
-     "name": "Faza D · Calitate, observabilitate, programare",
-     "steps": [
+      },
       {
        "n": 10,
-       "title": "Verificări de calitate",
+       "title": "<span class=\"tk k-feat\">DE-110 · Feature</span> Teste și CI pe fiecare pull request",
        "rows": [
         [
-         "Ce faci",
-         "quality.py rulează după load și verifică: există EUR și USD pentru ultima zi bancară; nicio valoare nulă sau negativă; nicio zi de weekend; o variație EUR/RON de peste 2% într-o zi dă un avertisment. Dacă pică o regulă critică, scriptul iese cu cod de eroare."
+         "Cerere",
+         "Team lead: „De acum, niciun PR fără teste verzi. Configurează CI-ul.”"
+        ],
+        [
+         "Criterii de acceptare",
+         "<ul><li>Teste unitare pentru <code>to_rows</code> pe răspunsul salvat în DE-102 (fără rețea)</li><li>Un test de integrare cu PostgreSQL ca service container, care verifică idempotența</li><li>Workflow GitHub Actions: <code>ruff check</code> și <code>pytest</code> la fiecare PR</li></ul>"
         ],
         [
          "De ce",
-         "„scriptul n-a dat eroare” nu înseamnă „datele sunt corecte”. Verificările sunt siguranțe automate care prind problema înaintea utilizatorului."
+         "Testele pe un răspuns salvat sunt rapide și stabile, pentru că nu depind de API. CI-ul face din reguli o barieră automată, nu o promisiune."
         ],
         [
          "Verificare",
-         "inserezi manual o valoare negativă, iar verificarea pică și apare în log."
+         "Un PR cu un test stricat intenționat are bifa roșie și nu se poate face merge."
         ]
        ]
       },
       {
        "n": 11,
-       "title": "Logging și configurare",
+       "title": "<span class=\"tk k-ops\">DE-111 · Operare</span> Programarea zilnică și logurile",
        "rows": [
         [
-         "Ce faci",
-         "modulul <code>logging</code> scrie în fișier și în consolă: pornirea, rândurile extrase și încărcate, durata, erorile. Conexiunea la bază vine din .env."
+         "Cerere",
+         "Analista: „Vreau datele de ieri în fiecare dimineață, la 07:00 ora mea, fără să vă rog.”"
+        ],
+        [
+         "Criterii de acceptare",
+         "<ul><li>Job programat zilnic (GitHub Actions <code>schedule</code> spre un Postgres găzduit, sau cron local)</li><li>Loguri structurate: <code>run_id</code>, locație, rânduri, durată</li><li>Un README cu programarea, cu fusul orar explicit</li></ul>"
         ],
         [
          "De ce",
-         "când pipeline-ul rulează singur, log-ul e singurul martor. Numărul de rânduri și durata sunt primele tale metrici de observabilitate."
+         "Orarul e parte din contract. Atenție la fusuri: cron-ul din GitHub Actions rulează în UTC, iar zilele din date sunt zile locale ale fiecărui oraș."
         ],
         [
          "Verificare",
-         "din log afli când a rulat ultima dată și câte rânduri a încărcat."
-        ]
-       ]
-      },
-      {
-       "n": 12,
-       "title": "Teste unitare",
-       "rows": [
-        [
-         "Ce faci",
-         "cu pytest, dai funcției de transformare un XML mic, scris de tine, cu un HUF la multiplier 100, și verifici rezultatul."
+         "După două dimineți, <code>meta.pipeline_run</code> are două rulări programate cu <code>success</code>, iar ultima zi încărcată e cea așteptată."
         ],
         [
-         "De ce",
-         "testul blochează regresiile: dacă schimbi codul și strici normalizarea, afli imediat."
-        ],
-        [
-         "Verificare",
-         "<code>uv run pytest</code> trece."
-        ]
-       ]
-      },
-      {
-       "n": 13,
-       "title": "Programarea zilnică",
-       "rows": [
-        [
-         "Ce faci",
-         "un job cron rulează pipeline-ul de luni până vineri la 14:30 (<code>30 14 * * 1-5</code>) și scrie ieșirea în log."
-        ],
-        [
-         "De ce",
-         "automatizarea transformă un script într-un pipeline. Vei vedea și limitele cron-ului: fără reîncercări, fără dependențe, fără istoric vizual. Airflow le rezolvă în Proiectul 2."
-        ],
-        [
-         "Verificare",
-         "a doua zi la 14:35 ai rândurile noi fără să faci nimic. Calculatorul trebuie să fie pornit; vezi mai jos cum scapi de limita asta."
+         "Capcană",
+         "Pe GitHub, joburile programate pot porni cu întârziere la ore aglomerate. Nu promite o oră exactă în contract; promite „până la”."
         ]
        ]
       }
      ]
     },
     {
-     "name": "Faza E · Servire și documentare",
+     "name": "Sprint 3 · Operare și livrare",
      "steps": [
       {
+       "n": 12,
+       "title": "<span class=\"tk k-inc\">DE-112 · Incident</span> Incident: jobul de azi-noapte a picat",
+       "rows": [
+        [
+         "Cerere",
+         "Alerta de dimineață: rularea are status <code>failed</code>. În <code>meta.pipeline_run.error</code> scrie răspunsul API-ului: <code>Daily API request limit exceeded. Please try again tomorrow.</code>"
+        ],
+        [
+         "Criterii de acceptare",
+         "<ul><li>Diagnostic scris: ce s-a întâmplat, când, de ce (de exemplu, alt proces pe același IP sau un backfill lansat în aceeași zi)</li><li>Remediere: contor de apeluri pe zi, care oprește jobul înainte de limită</li><li>Reluare: rularea zilei repetată după resetarea limitei; fereastra glisantă acoperă golul</li><li>Postmortem fără vinovați în <code>docs/postmortems/</code></li></ul>"
+        ],
+        [
+         "De ce",
+         "Incidentele fac parte din job. Contează să comunici repede, să repari cauza, nu simptomul, și să scrii ce ai învățat. Fereastra glisantă din DE-108 face ca reluarea să nu ceară muncă manuală."
+        ],
+        [
+         "Verificare",
+         "Simulezi incidentul (un mock care răspunde cu acest mesaj): jobul eșuează curat, fără reîncercări care consumă și mai multe apeluri, iar a doua zi recuperează singur zilele lipsă."
+        ]
+       ]
+      },
+      {
+       "n": 13,
+       "title": "<span class=\"tk k-req\">DE-113 · Cerere nouă</span> Cerere nouă: viteza maximă a vântului",
+       "rows": [
+        [
+         "Cerere",
+         "Analista: „Putem adăuga și viteza maximă a vântului? Am nevoie de ea și pe istoric.”"
+        ],
+        [
+         "Criterii de acceptare",
+         "<ul><li>Coloana <code>wind_max_kmh</code> adăugată printr-o migrare SQL versionată</li><li>Variabila <code>wind_speed_10m_max</code> adăugată în extragere; unitatea verificată în <code>daily_units</code></li><li>Backfill doar pentru noua coloană, pe tot istoricul</li><li>Contractul de date actualizat, cu data schimbării</li></ul>"
+        ],
+        [
+         "De ce",
+         "Schimbările de schemă sunt cotidiene. Migrările versionate fac schimbarea repetabilă pe orice mediu, iar contractul spune consumatorilor de când există coloana."
+        ],
+        [
+         "Verificare",
+         "Coloana nouă are valori pe tot istoricul. Testele vechi trec, iar unul nou acoperă coloana."
+        ]
+       ]
+      },
+      {
        "n": 14,
-       "title": "Stratul pentru dashboard",
+       "title": "<span class=\"tk k-doc\">DE-114 · Documentare</span> Livrarea: view-uri, dashboard, documentație și predare",
        "rows": [
         [
-         "Ce faci",
-         "în schema mart creezi view-uri: <code>v_fx_daily</code> (cu variația zilnică, calculată cu funcția fereastră LAG), <code>v_fx_monthly</code> (medie, minim, maxim pe lună) și <code>v_invoice_simulation</code> (costul în RON al unei facturi de 100.000 EUR sau USD)."
+         "Cerere",
+         "Analista: „Cum folosesc datele? Unde văd dacă sunt la zi?”"
+        ],
+        [
+         "Criterii de acceptare",
+         "<ul><li>View-uri în schema <code>mart</code>: ultimele 30 de zile, medii lunare, abateri față de media lunii</li><li>Dashboard Metabase cu prospețimea (ultima zi încărcată) și 3–4 grafice, cu atribuirea „Weather data by Open-Meteo.com”</li><li>README cu pornirea în 3 comenzi; <code>docs/runbook.md</code> pentru: job picat, limită depășită, backfill, coloană nouă</li><li>Demo de 5 minute înregistrat sau scris ca pași</li></ul>"
         ],
         [
          "De ce",
-         "logica stă în SQL, versionată în Git, nu ascunsă în dashboard. Dashboard-ul doar afișează."
+         "Un pipeline fără documentație e o datorie pentru colegul care îl preia. Runbook-ul transformă incidentele trecute în pași pe care îi poate urma oricine."
         ],
         [
          "Verificare",
-         "fiecare view răspunde la una dintre întrebările de la pasul 1."
-        ]
-       ]
-      },
-      {
-       "n": 15,
-       "title": "Dashboard-ul",
-       "rows": [
-        [
-         "Ce faci",
-         "adaugi Metabase în docker-compose.yml, îl conectezi la Postgres și construiești patru grafice: EUR/RON și USD/RON în timp, variația zilnică, media lunară, costul facturii simulate. Adaugi un card „ultima actualizare”."
-        ],
-        [
-         "De ce",
-         "servirea înseamnă că datele ajung la oameni într-o formă utilă. Cardul de prospețime arată dacă datele sunt de azi, deci dacă te poți baza pe ele."
-        ],
-        [
-         "Verificare",
-         "sub fiecare grafic scrii o propoziție despre decizia pe care o susține."
-        ]
-       ]
-      },
-      {
-       "n": 16,
-       "title": "README și publicare",
-       "rows": [
-        [
-         "Ce faci",
-         "README cu problema, diagrama, cele trei comenzi de rulare, modelul de date, deciziile (de ce upsert, de ce raw separat), limitările și o captură a dashboard-ului."
-        ],
-        [
-         "Verificare",
-         "altcineva poate rula proiectul doar urmând README-ul."
+         "Un coleg (sau tu, într-un folder gol) pornește proiectul doar din README și găsește în runbook răspunsul pentru „jobul a picat”."
         ]
        ]
       }
@@ -334,387 +370,458 @@
     }
    ],
    "done": [
-    "<code>docker compose up -d</code> și comanda de backfill încarcă istoricul din 2020",
-    "Rularea zilnică merge singură",
-    "Rulările repetate nu dublează datele",
-    "Verificările de calitate și log-ul funcționează",
-    "Testele trec",
-    "Dashboard-ul are patru grafice și cardul de prospețime",
-    "README-ul e complet"
+    "Rularea zilnică încarcă automat zilele lipsă, iar rerularea nu dublează nimic",
+    "Istoricul din 2024 e complet: un rând per locație per zi",
+    "Verificările critice opresc jobul și lasă un mesaj clar în <code>meta.pipeline_run</code>",
+    "CI-ul rulează ruff și pytest la fiecare PR; <code>main</code> e protejat",
+    "Incidentul de limită are postmortem și o remediere testată",
+    "Coloana nouă a intrat printr-o migrare, cu backfill și contract actualizat",
+    "Dashboard-ul arată prospețimea și atribuirea sursei",
+    "Un coleg pornește proiectul doar din README și runbook"
    ],
-   "impactHtml": "<ul><li>Pentru business: achizițiile văd zilnic, fără copiat manual de pe site-ul BNR, cât costă în RON plățile în valută și cât de mult variază cursul. Asta susține planificarea bugetului și alegerea momentului plății.</li><li>Pentru carieră: proiectul acoperă cerințele tipice dintr-un anunț de Junior Data Engineer: Python, SQL, PostgreSQL, Docker, Git, ETL și calitatea datelor.</li></ul>",
-   "ideas": "<ol><li>ETL = extract, transform, load, în module separate pe care le testezi și le reiei independent.</li><li>Granularitatea și cheia primară se decid înaintea codului.</li><li>Upsert-ul face pipeline-ul idempotent, deci sigur de rerulat.</li><li>Datele brute păstrate îți permit să reprocesezi fără sursă.</li><li>Calitatea se verifică automat, nu din ochi.</li></ol>",
-   "misc": "<ul><li>„Dacă scriptul n-a dat eroare, datele sunt bune.” Multiplicatorul HUF nu produce nicio eroare, dar strică cifrele.</li><li>„ETL înseamnă doar să copiez date.” Partea grea e contractul: granularitate, tipuri, unități, duplicate.</li><li>„cron e orchestrare.” cron doar pornește un script la o oră fixă; nu știe de dependențe, reîncercări sau backfill.</li><li>„Lipsa cursului în weekend e o eroare.” E comportamentul normal al sursei: îl documentezi și îl tratezi explicit.</li><li>„pandas merge pentru orice volum.” Pentru zeci de milioane de rânduri treci la DuckDB, Polars sau Spark.</li></ul>",
-   "explore": "<ul><li>Mută programarea în GitHub Actions, cu baza într-un Postgres găzduit cu plan gratuit: jobul rulează și cu laptopul închis, cum cere roadmap-ul tău.</li><li>Înlocuiește pandas cu Polars sau DuckDB și compară timpii.</li><li>Adaugă o a doua sursă, în JSON (de exemplu Open-Meteo), ca să-ți modularizezi codul.</li><li>Trimite o alertă pe email sau Telegram când pică o verificare.</li><li>Adaugă calendarul sărbătorilor legale, ca să deosebești lipsa normală a cursului de cea anormală.</li></ul>"
+   "impactHtml": "<ul><li>Pentru echipa de analiză: vremea zilnică fără muncă manuală, cu o regulă clară de prospețime și cu alertă când ceva lipsește.</li><li>Pentru tine: ai parcurs un ciclu complet de tichete, de la spike la postmortem. Exact asta descrii la interviu când ești întrebat „povestește-mi un pipeline pe care l-ai construit”.</li><li>Pentru proiectele următoare: tabelul de vreme pentru New York intră direct în Proiectul 2.</li></ul>",
+   "ideas": "<ol><li>Constrângerile sursei (limite, întârzieri, licență) se află înainte de cod, într-un spike.</li><li>Contractul de date fixează granularitatea, cheia și unitățile.</li><li>Upsert-ul face pipeline-ul idempotent, deci sigur la reîncercări și backfill.</li><li>Fereastra glisantă absoarbe datele întârziate sau revizuite.</li><li>Verificările critice opresc jobul; avertismentele doar informează.</li><li>Fiecare schimbare trece prin PR, teste și CI.</li><li>Incidentele se termină cu o remediere și un postmortem, nu doar cu „l-am rulat din nou”.</li></ol>",
+   "misc": "<ul><li>„Dacă API-ul a răspuns 200, datele sunt bune.” Un răspuns valid poate avea goluri sau valori provizorii.</li><li>„Rulez doar ziua de ieri.” Ultimele zile se pot schimba; fără fereastră păstrezi valori provizorii.</li><li>„Reîncercările rezolvă orice eroare.” La o limită depășită, reîncercările consumă și mai mult; trebuie să te oprești.</li><li>„cron e orchestrare.” cron doar pornește un script; auditul, reluarea și alertele le construiești tu.</li><li>„Documentația o scriu la final.” Contractul se scrie primul, iar runbook-ul crește cu fiecare incident.</li></ul>",
+   "explore": "<ul><li>Mută stocarea brută în fișiere Parquet partiționate pe dată și compară cu <code>jsonb</code>.</li><li>Adaugă o a doua sursă publică cu altă formă (de exemplu, alt endpoint Open-Meteo) prin aceeași interfață de extractor.</li><li>Înlocuiește scripturile cu un DAG Airflow, pregătire pentru Proiectul 2.</li><li>Adaugă o alertă pe email sau Telegram când rularea are status <code>failed</code>.</li></ul>"
   },
   {
    "id": "p2",
    "num": 2,
    "level": "Mid",
-   "title": "Data warehouse Medallion cu dbt și Airflow",
-   "lead": "<p>Construiești un data warehouse care încarcă zilnic, incremental, datele unui magazin online, le curăță în straturi și le servește ca star schema. Efort estimat: 40–60 de ore. Dovedește modelare dimensională, ELT, dbt, Airflow, încărcare incrementală, istoric SCD2, testare și CI/CD.</p>",
-   "lo": 40,
-   "hi": 60,
-   "impact": "Finanțele au o singură sursă de adevăr pentru vânzări și livrări, în RON și în valută; tu dovedești modelare dimensională, dbt, Airflow și CI.",
-   "analogy": "<p>Gândește-te la o bibliotecă. Cărțile sosesc în cutii și le pui pe raft exact cum au venit, cu data sosirii (bronze). Bibliotecarii le repară, elimină dublurile și le pun etichete standard (silver). Apoi le aranjează pe secțiuni, cu index, ca cititorul să găsească imediat ce caută (gold). dbt e manualul de proceduri al bibliotecarilor, iar Airflow e șeful de tură care pornește fiecare activitate la timp și sună alarma când ceva nu merge.</p>",
-   "scenario": "<p>Un marketplace brazilian vrea o singură sursă de adevăr pentru vânzări, livrări și recenzii. Folosești setul public Olist: circa 100.000 de comenzi din 2016–2018, cu produse, clienți și recenzii (<a href=\"https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce\" target=\"_blank\" rel=\"noopener\">Kaggle</a>). Le încarci într-o bază tranzacțională Postgres și le „reiei” zi cu zi, ca și cum comenzile ar sosi acum. Finanțele vor rapoartele și în RON, cu cursul BNR din Proiectul 1.</p>",
-   "arch": "<figure><div class=\"fw\"><svg viewBox=\"0 0 760 492\" role=\"img\" aria-label=\"Datele urcă zilnic prin bronze, silver și gold până în dashboard\" class=\"diagram\"><defs><marker id=\"ar492\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto\"><path d=\"M0 0L10 5L0 10z\" class=\"ah\"/></marker></defs><text x=\"24\" y=\"34\" class=\"dt\">Datele urcă zilnic prin bronze, silver și gold până în dashboard</text><rect x=\"24\" y=\"148\" width=\"712\" height=\"232\" rx=\"8\" class=\"tint\"/><text x=\"380\" y=\"172\" class=\"bn\">Airflow · DAG olist_daily, zilnic</text><text x=\"380\" y=\"190\" class=\"bb\">reîncercări, backfill, alerte la eșec</text><path d=\"M140 116V268\" class=\"ln\" marker-end=\"url(#ar2)\"/><path d=\"M620 116V268\" class=\"ln\" marker-end=\"url(#ar2)\"/><path d=\"M240 304H280\" class=\"ln\" marker-end=\"url(#ar2)\"/><path d=\"M480 304H520\" class=\"ln\" marker-end=\"url(#ar2)\"/><path d=\"M620 340V412\" class=\"ln\" marker-end=\"url(#ar2)\"/><path d=\"M140 412V380\" class=\"ln ds\" marker-end=\"url(#ar2)\"/><text x=\"152\" y=\"232\" text-anchor=\"start\" class=\"bb\">extract_load · watermark</text><text x=\"608\" y=\"232\" text-anchor=\"end\" class=\"bb\">as-of join pe curs</text><text x=\"260.0\" y=\"296\" text-anchor=\"middle\" class=\"bb\">dbt</text><text x=\"500.0\" y=\"296\" text-anchor=\"middle\" class=\"bb\">dbt</text><text x=\"152\" y=\"400\" text-anchor=\"start\" class=\"bb\">verifică codul la fiecare PR</text><rect x=\"40\" y=\"60\" width=\"200\" height=\"56\" rx=\"8\" class=\"bx\"/><text x=\"140.0\" y=\"84\" class=\"bn\">Postgres OLTP · Olist</text><text x=\"140.0\" y=\"100\" class=\"bb\">comenzi reluate zi cu zi</text><rect x=\"520\" y=\"60\" width=\"200\" height=\"56\" rx=\"8\" class=\"bx\"/><text x=\"620.0\" y=\"84\" class=\"bn\">Curs BNR · Proiectul 1</text><text x=\"620.0\" y=\"100\" class=\"bb\">cursul BRL pe zile bancare</text><rect x=\"40\" y=\"268\" width=\"200\" height=\"72\" rx=\"8\" class=\"bx\"/><text x=\"140.0\" y=\"292\" class=\"bn\">bronze</text><text x=\"140.0\" y=\"308\" class=\"bb\">append-only, cu metadate</text><text x=\"140.0\" y=\"324\" class=\"bb\">fiecare versiune păstrată</text><rect x=\"280\" y=\"268\" width=\"200\" height=\"72\" rx=\"8\" class=\"bx\"/><text x=\"380.0\" y=\"292\" class=\"bn\">silver</text><text x=\"380.0\" y=\"308\" class=\"bb\">stg_: curățat, deduplicat</text><text x=\"380.0\" y=\"324\" class=\"bb\">snapshot SCD2 pe sellers</text><rect x=\"520\" y=\"268\" width=\"200\" height=\"72\" rx=\"8\" class=\"bx main\"/><text x=\"620.0\" y=\"292\" class=\"bn\">gold</text><text x=\"620.0\" y=\"308\" class=\"bb m\">fct_orders, fct_order_items</text><text x=\"620.0\" y=\"324\" class=\"bb m\">dim_*, star schema + teste</text><rect x=\"520\" y=\"412\" width=\"200\" height=\"56\" rx=\"8\" class=\"bx\"/><text x=\"620.0\" y=\"436\" class=\"bn\">Metabase</text><text x=\"620.0\" y=\"452\" class=\"bb\">dashboard vânzări, livrări</text><rect x=\"40\" y=\"412\" width=\"200\" height=\"56\" rx=\"8\" class=\"bx\"/><text x=\"140.0\" y=\"436\" class=\"bn\">GitHub Actions · CI</text><text x=\"140.0\" y=\"452\" class=\"bb\">ruff, sqlfluff, dbt build</text></svg></div><figcaption>arhitectura Proiectului 2 · 2 surse, 3 straturi, Airflow peste tot fluxul</figcaption></figure><p>Airflow rulează zilnic extragerea incrementală și dbt; datele urcă din bronze în silver și gold, iar Metabase citește doar din gold. CI-ul verifică orice schimbare de cod înainte să ajungă pe main.</p>",
-   "tools": "<div class=\"tw\"><table><tr><th>Unealtă</th><th>Rolul în proiect</th></tr><tr><td>Postgres, două baze în Docker</td><td>Sistemul sursă (OLTP) și data warehouse-ul</td></tr><tr><td>Python</td><td>Simularea sursei și extragerea incrementală</td></tr><tr><td>dbt Core 1.12 + dbt-postgres</td><td>Transformări, teste, snapshot-uri, documentație</td></tr><tr><td>Airflow 3.4 (Docker Compose oficial)</td><td>Orchestrare: ordine, reîncercări, backfill, alerte</td></tr><tr><td>Metabase</td><td>Dashboard pe stratul gold</td></tr><tr><td>GitHub Actions, pre-commit, ruff, sqlfluff</td><td>CI: verificarea fiecărei schimbări</td></tr></table></div>",
-   "repo": "",
+   "title": "Depozit de date lunar: cursele de taxi din New York",
+   "lo": 45,
+   "hi": 65,
+   "lead": "<p>Ești Data Engineer mid. Construiești un depozit de date pe datele publice reale ale NYC Taxi &amp; Limousine Commission: fișiere Parquet lunare cu milioane de curse, publicate cu întârziere, cu schema care se schimbă în timp. Primești 18 tichete: kickoff cu stakeholderii, profilare, design, dbt, Airflow, backfill, schema drift, o sursă republicată, optimizare, CI și livrare. Efort estimat: 45–65 de ore.</p>",
+   "impact": "Echipa de mobilitate vede lunar cererea de taxi pe zile și cartiere, cu metrici definite o singură dată, iar fiecare cifră se poate urmări până la fișierul sursă.",
+   "analogy": "<p>Ești bibliotecarul unei arhive de ziare. Ediția fiecărei luni sosește cu întârziere, uneori cu pagini noi. Nu arunci ediția veche când vine una corectată: o pui deoparte și o înlocuiești în raft doar pe aceea. Nu rescrii articolele: pui etichete pe cele cu greșeli, ca cititorul să aleagă. Iar cititorii primesc un rezumat lunar, nu toată arhiva.</p>",
+   "scenario": "<p>Echipa de mobilitate a unui oraș vrea să înțeleagă cererea de taxi galben din New York și legătura ei cu vremea. Sursa e reală și publică: TLC publică datele în fișiere Parquet lunare, de obicei cu aproximativ două luni de întârziere, și avertizează că schema se poate schimba. Din 2025 a apărut, de exemplu, coloana <code>cbd_congestion_fee</code>. Datele vin de la furnizorii de tehnologie din taxiuri, deci conțin și valori imposibile.</p><p>Nu inventezi valori și nu estimezi cifre în documentație: orice număr (rânduri, anomalii, durate) e rezultatul unei interogări pe care o poți arăta.</p>",
+   "arch": "<figure><div class=\"fw\"><svg viewBox=\"0 0 760 584\" role=\"img\" aria-label=\"Fișierele lunare TLC devin un raport verificat\" class=\"diagram\"><defs><marker id=\"ar2\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto\"><path d=\"M0 0L10 5L0 10z\" class=\"ah\"/></marker></defs><text x=\"24\" y=\"34\" class=\"dt\">Fișierele lunare TLC devin un raport verificat</text><path d=\"M364 120V152\" class=\"ln\" marker-end=\"url(#ar2)\"/><path d=\"M364 208V240\" class=\"ln\" marker-end=\"url(#ar2)\"/><path d=\"M364 296V328\" class=\"ln\" marker-end=\"url(#ar2)\"/><path d=\"M364 384V416\" class=\"ln\" marker-end=\"url(#ar2)\"/><path d=\"M364 472V504\" class=\"ln\" marker-end=\"url(#ar2)\"/><rect x=\"232\" y=\"64\" width=\"264\" height=\"56\" rx=\"8\" class=\"bx\"/><text x=\"364.0\" y=\"88\" class=\"bn\">NYC TLC · Parquet lunar</text><text x=\"364.0\" y=\"104\" class=\"bb\">publicat cu ~2 luni întârziere</text><rect x=\"232\" y=\"152\" width=\"264\" height=\"56\" rx=\"8\" class=\"bx\"/><text x=\"364.0\" y=\"176\" class=\"bn\">ingest + manifest</text><text x=\"364.0\" y=\"192\" class=\"bb\">HEAD, descărcare atomică, ETag</text><rect x=\"232\" y=\"240\" width=\"264\" height=\"56\" rx=\"8\" class=\"bx\"/><text x=\"364.0\" y=\"264\" class=\"bn\">lake/raw/yellow/year=/month=</text><text x=\"364.0\" y=\"280\" class=\"bb\">fișierele originale, neatinse</text><rect x=\"232\" y=\"328\" width=\"264\" height=\"56\" rx=\"8\" class=\"bx\"/><text x=\"364.0\" y=\"352\" class=\"bn\">dbt staging</text><text x=\"364.0\" y=\"368\" class=\"bb\">tipuri, coduri, semnale de calitate</text><rect x=\"232\" y=\"416\" width=\"264\" height=\"56\" rx=\"8\" class=\"bx\"/><text x=\"364.0\" y=\"440\" class=\"bn\">fct_trips · dim_zone · dim_date</text><text x=\"364.0\" y=\"456\" class=\"bb\">incremental pe lună, idempotent</text><rect x=\"232\" y=\"504\" width=\"264\" height=\"56\" rx=\"8\" class=\"bx main\"/><text x=\"364.0\" y=\"528\" class=\"bn\">mart → Postgres → Metabase</text><text x=\"364.0\" y=\"544\" class=\"bb m\">cererea zilnică × cartier × vreme</text><rect x=\"24\" y=\"152\" width=\"170\" height=\"56\" rx=\"8\" class=\"bx\"/><text x=\"109.0\" y=\"176\" class=\"bn\">Airflow lunar</text><text x=\"109.0\" y=\"192\" class=\"bb\">sensor, reîncercări, backfill</text><path d=\"M194 180H232\" class=\"ln\" marker-end=\"url(#ar2)\"/><rect x=\"534\" y=\"152\" width=\"202\" height=\"56\" rx=\"8\" class=\"bx\"/><text x=\"635.0\" y=\"176\" class=\"bn\">reconciliere</text><text x=\"635.0\" y=\"192\" class=\"bb\">detectează republicări</text><path d=\"M496 180H534\" class=\"ln ds\" marker-end=\"url(#ar2)\"/><rect x=\"24\" y=\"328\" width=\"170\" height=\"56\" rx=\"8\" class=\"bx\"/><text x=\"109.0\" y=\"352\" class=\"bn\">seeds</text><text x=\"109.0\" y=\"368\" class=\"bb\">zone, coduri TLC</text><path d=\"M194 356H232\" class=\"ln\" marker-end=\"url(#ar2)\"/><rect x=\"534\" y=\"416\" width=\"202\" height=\"56\" rx=\"8\" class=\"bx\"/><text x=\"635.0\" y=\"440\" class=\"bn\">teste dbt + CI</text><text x=\"635.0\" y=\"456\" class=\"bb\">severitate error / warn</text><path d=\"M496 444H534\" class=\"ln ds\" marker-end=\"url(#ar2)\"/><rect x=\"24\" y=\"504\" width=\"170\" height=\"56\" rx=\"8\" class=\"bx\"/><text x=\"109.0\" y=\"528\" class=\"bn\">vremea NYC</text><text x=\"109.0\" y=\"544\" class=\"bb\">din Proiectul 1</text><path d=\"M194 532H232\" class=\"ln\" marker-end=\"url(#ar2)\"/></svg></div></figure>",
+   "tools": "<div class=\"tw\"><table><tr><th>Unealtă</th><th>Rolul în proiect</th></tr><tr><td>Python, requests</td><td>Ingestie lunară și manifest</td></tr><tr><td>DuckDB</td><td>Profilare și depozit local, citire directă din Parquet</td></tr><tr><td>dbt Core cu dbt-duckdb</td><td>Staging, modele incrementale, teste, contracte, documentație</td></tr><tr><td>Apache Airflow (Docker Compose oficial)</td><td>Orchestrare lunară, sensor, backfill</td></tr><tr><td>PostgreSQL + Metabase</td><td>Serving și dashboard</td></tr><tr><td>GitHub Actions, sqlfluff, ruff, pre-commit</td><td>CI și reguli de review</td></tr></table></div>",
+   "repo": "<div class=\"code\"><button class=\"cp\" type=\"button\">Copiază</button><pre>nyc-taxi-warehouse/\n├── docker-compose.yaml   Airflow + Postgres serving + Metabase\n├── Dockerfile            imaginea Airflow cu dbt-duckdb\n├── dags/nyc_taxi_monthly.py\n├── ingest/               head, download, manifest, reconcile\n├── lake/raw/yellow/year=YYYY/month=MM/\n├── nyc_taxi/             proiectul dbt\n│   ├── seeds/            zone, coduri TLC\n│   ├── models/staging/\n│   ├── models/marts/\n│   └── tests/\n├── notebooks/01_profiling.ipynb\n├── docs/                 metrics, design, adr, runbook, operations\n└── .github/              ci.yml, pull_request_template.md</pre></div>",
    "phases": [
     {
-     "name": "Faza A · Design înainte de cod",
+     "name": "Sprint 1 · Kickoff și design",
      "steps": [
       {
        "n": 1,
-       "title": "Definește KPI-urile",
+       "title": "<span class=\"tk k-req\">DE-201 · Cerere nouă</span> Kickoff: definește metricile cu stakeholderii",
        "rows": [
         [
-         "Ce faci",
-         "scrii 5–6 întrebări de business și formula exactă a fiecărui KPI: venit zilnic, valoarea medie a comenzii, procentul livrărilor la timp, zilele de livrare pe stat, scorul recenziei după întârziere, top categorii. Fixezi și prospețimea: datele de ieri sunt gata la 06:00."
+         "Cerere",
+         "Product owner-ul echipei de mobilitate: „Vrem să înțelegem cererea de taxi galben din New York: câte curse pe zi, pe cartiere, cât costă o cursă, cât lasă oamenii bacșiș și dacă vremea schimbă ceva. Raport lunar, cu tot istoricul din 2023.”"
+        ],
+        [
+         "Criterii de acceptare",
+         "<ul><li><code>docs/metrics.md</code>: fiecare metrică cu definiția exactă (numărător, numitor, filtre, coloana de timp folosită)</li><li>Prospețimea scrisă explicit: datele TLC apar lunar, de obicei cu ~2 luni întârziere, deci raportul nu poate fi „la zi”</li><li>Lista întrebărilor deschise trimisă product owner-ului (de exemplu: cursele cu distanță 0 intră în medie?)</li></ul>"
         ],
         [
          "De ce",
-         "KPI-urile decid ce fapte și ce dimensiuni îți trebuie. O formulă scrisă evită trei fișiere Excel cu trei cifre diferite."
+         "Cea mai scumpă greșeală e o metrică calculată corect, dar cu altă definiție decât crede business-ul. Prospețimea reală a sursei trebuie spusă din prima zi, ca să nu promiți un dashboard zilnic peste date lunare."
         ],
         [
          "Verificare",
-         "fiecare KPI are o definiție de o propoziție, cu numărătorul și numitorul."
+         "Product owner-ul (sau tu, citind ca el) poate calcula fiecare metrică doar din definiție, fără să te întrebe ceva."
+        ],
+        [
+         "Capcană",
+         "Nu presupune ce înseamnă un cod (tip de plată, tarif). Codurile sunt în dicționarul TLC; le copiezi de acolo, nu din memorie."
         ]
        ]
       },
       {
        "n": 2,
-       "title": "Profilează sursa",
+       "title": "<span class=\"tk k-spike\">DE-202 · Spike</span> Profilarea unei luni de date reale",
        "rows": [
         [
-         "Ce faci",
-         "descarci CSV-urile și le explorezi într-un notebook cu DuckDB, care interoghează fișierele CSV direct cu SQL. Notezi cheile, relațiile, valorile lipsă și duplicatele."
+         "Cerere",
+         "Team lead: „Înainte de model, uită-te la date. Vreau să știu ce e ciudat în ele, cu cifre măsurate, nu cu impresii.”"
+        ],
+        [
+         "Criterii de acceptare",
+         "<ul><li>Notebook <code>notebooks/01_profiling.ipynb</code> pe un fișier lunar descărcat</li><li>Pentru fiecare coloană: tip, procent de nuluri, minim și maxim</li><li>Numărate (nu estimate): curse cu distanță ≤ 0, tarif negativ, sosire înainte de plecare, plecare în afara lunii fișierului</li><li>Concluziile în <code>docs/profiling.md</code>, fiecare cu interogarea care a produs-o</li></ul>"
         ],
         [
          "De ce",
-         "profilarea îți spune ce reguli de curățare îți trebuie în silver. La Olist găsești, de exemplu, multe duplicate în tabela de geolocație, categorii în portugheză (cu tabel de traducere) și comenzi plătite în mai multe tranșe."
+         "Profilarea îți arată ce reguli de calitate ai nevoie. Datele TLC vin de la furnizorii de tehnologie din taxiuri, deci te aștepți la valori imposibile; profilarea îți spune câte și unde."
         ],
         [
          "Verificare",
-         "ai o diagramă a relațiilor dintre tabele și o listă cu 8–10 probleme de calitate."
+         "Fiecare afirmație din <code>docs/profiling.md</code> are lângă ea interogarea SQL care o reproduce."
         ]
        ]
       },
       {
        "n": 3,
-       "title": "Proiectează star schema (gold)",
+       "title": "<span class=\"tk k-doc\">DE-203 · Documentare</span> Design: arhitectura, modelul stea și ADR-urile",
        "rows": [
         [
-         "Ce faci",
-         "desenezi faptele și dimensiunile. <code>fct_order_items</code> are granularitatea „un produs într-o comandă”, iar <code>fct_orders</code> „o comandă”, cu metricile de livrare. Dimensiunile sunt <code>dim_customer</code>, <code>dim_product</code>, <code>dim_seller</code> și <code>dim_date</code>. Decizi care dimensiuni păstrează istoricul (SCD Type 2)."
+         "Cerere",
+         "Team lead: „Scrie un design doc scurt. Îl discutăm la ședința de arhitectură înainte să construiești.”"
+        ],
+        [
+         "Criterii de acceptare",
+         "<ul><li><code>docs/design.md</code>: straturile raw → staging → marts, diagrama și strategia de încărcare (pe lună, idempotentă)</li><li>Modelul: <code>fct_trips</code> (1 rând = 1 cursă), <code>dim_zone</code>, <code>dim_date</code>, <code>mart_daily_demand</code> (1 rând = zi × cartier)</li><li>ADR-uri: de ce DuckDB local, de ce fișiere Parquet partiționate, de ce Airflow</li></ul>"
         ],
         [
          "De ce",
-         "star schema pune evenimentele măsurabile (faptele) în centru și contextul (cine, ce, unde, când) în jur. Granularitatea declarată previne dublarea sumelor la join-uri."
+         "Granularitatea fiecărui tabel e cea mai importantă decizie de design. Un ADR păstrează motivul unei alegeri, ca peste un an să nu o refaci din neștiință."
         ],
         [
          "Verificare",
-         "pentru fiecare KPI poți arăta tabelele și coloanele din care se calculează."
-        ]
-       ]
-      },
-      {
-       "n": 4,
-       "title": "Scrie deciziile de arhitectură",
-       "rows": [
-        [
-         "Ce faci",
-         "în docs/architecture.md fixezi straturile (bronze, silver, gold), convențiile de nume (stg_, int_, fct_, dim_), coloanele de metadate (_loaded_at, _batch_id) și strategia de încărcare a fiecărui tabel. Adaugi un ADR (Architecture Decision Record) scurt: „De ce ELT cu dbt pe Postgres”."
-        ],
-        [
-         "De ce",
-         "deciziile scrise țin proiectul consecvent și sunt material excelent de interviu."
-        ],
-        [
-         "Verificare",
-         "fiecare decizie are o alternativă respinsă și motivul respingerii."
+         "Un coleg poate spune, doar din design doc, cum ar adăuga taxiurile verzi fără să strice nimic."
         ]
        ]
       }
      ]
     },
     {
-     "name": "Faza B · Infrastructura",
+     "name": "Sprint 2 · Platformă și ingestie",
      "steps": [
       {
-       "n": 5,
-       "title": "Pornește platforma în Docker Compose",
+       "n": 4,
+       "title": "<span class=\"tk k-chore\">DE-204 · Setup</span> Platforma locală: Airflow și lacul de date",
        "rows": [
         [
-         "Ce faci",
-         "pornești de la docker-compose.yaml-ul oficial Airflow și adaugi trei servicii: postgres-oltp (sursa), postgres-dwh (warehouse) și Metabase. Pentru pachete, construiești o imagine proprie (<code>FROM apache/airflow:3.4.x</code>), în care pui dbt într-un mediu virtual separat. Docker are nevoie de minimum 4 GB RAM pentru Airflow, ideal 8 GB pe macOS (<a href=\"https://airflow.apache.org/docs/apache-airflow/3.4.0/howto/docker-compose/index.html\" target=\"_blank\" rel=\"noopener\">Airflow în Docker</a>)."
+         "Cerere",
+         "Platform engineer-ul: „Pornește Airflow din Compose-ul oficial. Datele brute le ții într-un folder montat, structurat ca un bucket.”"
+        ],
+        [
+         "Criterii de acceptare",
+         "<ul><li>Airflow pornit din <code>docker-compose.yaml</code>-ul oficial, interfața pe <code>localhost:8080</code></li><li>Folderul <code>lake/</code> montat în containere, cu structura <code>raw/yellow/year=YYYY/month=MM/</code></li><li>Imagine Airflow proprie (<code>Dockerfile</code>) cu duckdb și dbt-duckdb</li></ul>"
         ],
         [
          "De ce",
-         "toată platforma pornește cu o comandă, la fel pe orice calculator. Mediul separat evită conflictele de pachete dintre dbt și Airflow, care din 3.4 folosește implicit driverul psycopg3 (<a href=\"https://airflow.apache.org/docs/apache-airflow/3.4.1/release_notes.html\" target=\"_blank\" rel=\"noopener\">note de lansare</a>)."
+         "Compose-ul oficial îți dă o platformă apropiată de producție. Structura <code>year=/month=</code> e convenția Hive, pe care o înțeleg DuckDB, Spark și orice motor de query, deci mutarea pe S3 mai târziu nu schimbă nimic."
         ],
         [
          "Verificare",
-         "interfața Airflow răspunde la localhost:8080 (utilizator și parolă implicite: airflow), iar DBeaver se conectează la ambele baze."
+         "DAG-ul de exemplu rulează din interfață, iar un fișier pus în <code>lake/</code> e vizibil din containerul worker."
+        ]
+       ]
+      },
+      {
+       "n": 5,
+       "title": "<span class=\"tk k-feat\">DE-205 · Feature</span> Ingestia lunară: verifică, descarcă, înregistrează",
+       "rows": [
+        [
+         "Cerere",
+         "Team lead: „Fișierul unei luni poate să nu existe încă. Jobul trebuie să verifice, să descarce o singură dată și să știe ce a descărcat.”"
         ],
         [
-         "Capcană",
-         "multe tutoriale vechi folosesc imagini Bitnami, care din septembrie 2025 nu mai primesc actualizări gratuite (<a href=\"https://www.docker.com/blog/broadcoms-new-bitnami-restrictions-migrate-easily-with-docker/\" target=\"_blank\" rel=\"noopener\">Docker</a>). Folosește imaginile oficiale."
+         "Criterii de acceptare",
+         "<ul><li>Verificarea disponibilității cu o cerere <code>HEAD</code> pe URL-ul lunii (200 = există)</li><li>Descărcare în <code>lake/raw/yellow/year=YYYY/month=MM/</code>, cu scriere într-un fișier temporar și redenumire la final</li><li>Manifest <code>lake/_manifest.csv</code> (sau tabel): lună, URL, <code>ETag</code>, <code>Content-Length</code>, data descărcării, număr de rânduri</li></ul>"
+        ],
+        [
+         "De ce",
+         "Ingestia „o singură dată, atomic, înregistrat” e baza oricărui lac de date. <code>ETag</code>-ul și dimensiunea îți spun mai târziu dacă sursa a republicat fișierul."
+        ],
+        [
+         "Verificare",
+         "Rulezi pentru o lună existentă și pentru una viitoare: prima se descarcă și apare în manifest, a doua se termină fără eroare cu mesajul „încă nepublicat”."
         ]
        ]
       },
       {
        "n": 6,
-       "title": "Simulează sistemul sursă",
+       "title": "<span class=\"tk k-feat\">DE-206 · Feature</span> Datele de referință: zonele de taxi și vremea",
        "rows": [
         [
-         "Ce faci",
-         "seed_oltp.py creează tabelele tranzacționale, cu coloanele created_at și updated_at, și încarcă istoricul până la o dată de start (de exemplu 2017-01-01). simulate_day.py avansează o zi: inserează comenzile zilei și schimbă statusul comenzilor livrate în ziua aceea, cu un updated_at nou."
+         "Cerere",
+         "Analistul: „Vreau cartierele, nu ID-uri de zonă. Și vremea zilnică din New York, din tabelul vostru de vreme.”"
+        ],
+        [
+         "Criterii de acceptare",
+         "<ul><li><code>taxi_zone_lookup.csv</code> descărcat de la TLC și încărcat ca seed dbt</li><li>Codurile de plată și de tarif copiate din dicționarul TLC în seed-uri, cu sursa notată</li><li>Vremea New York din Proiectul 1 expusă ca sursă (sau reextrasă direct din Open-Meteo cu același client)</li></ul>"
         ],
         [
          "De ce",
-         "datele reale se schimbă, iar comenzile își schimbă statusul. Asta te obligă să tratezi actualizări, nu doar inserări, adică esența încărcării incrementale. Scriptul e idempotent: rerulat pentru aceeași zi, nu dublează nimic."
+         "Datele de referință sunt mici, dar fiecare raport depinde de ele. Le versionezi în repo, cu sursa, ca o schimbare de cod să le poată actualiza controlat."
         ],
         [
          "Verificare",
-         "după trei zile simulate, max(updated_at) avansează și unele comenzi vechi au status nou."
-        ]
-       ]
-      }
-     ]
-    },
-    {
-     "name": "Faza C · Ingestie (extract + load)",
-     "steps": [
-      {
-       "n": 7,
-       "title": "Extragere incrementală în bronze",
-       "rows": [
-        [
-         "Ce faci",
-         "pentru fiecare tabel citești ultimul watermark (cel mai mare updated_at deja încărcat) dintr-un tabel de control. Extragi doar rândurile mai noi, le adaugi în bronze cu _loaded_at și _batch_id și actualizezi watermark-ul în aceeași tranzacție, doar după succes."
-        ],
-        [
-         "De ce",
-         "incremental înseamnă că muți doar ce s-a schimbat, deci rapid și ieftin. Bronze append-only păstrează fiecare versiune a unui rând, ca să poți reconstrui orice. Watermark-ul actualizat la final face ca o rulare picată la jumătate să nu piardă date."
-        ],
-        [
-         "Verificare",
-         "o a doua rulare fără date noi adaugă 0 rânduri; o comandă actualizată apare în bronze în două versiuni."
+         "Fiecare <code>PULocationID</code> și <code>DOLocationID</code> din luna profilată are corespondent în seed-ul de zone; cele fără corespondent sunt numărate și explicate."
         ]
        ]
       },
       {
-       "n": 8,
-       "title": "Tabelele de referință",
+       "n": 7,
+       "title": "<span class=\"tk k-feat\">DE-207 · Feature</span> Proiectul dbt și sursele",
        "rows": [
         [
-         "Ce faci",
-         "tabelele mici și rar schimbate, cum e traducerea categoriilor, le încarci complet la fiecare rulare sau ca dbt seeds."
+         "Cerere",
+         "Team lead: „Toate transformările trăiesc în dbt, cu surse declarate și verificare de prospețime.”"
+        ],
+        [
+         "Criterii de acceptare",
+         "<ul><li><code>dbt init</code> cu adaptorul dbt-duckdb, profil spre <code>warehouse.duckdb</code></li><li>Sursa <code>raw.yellow</code> citește Parquet-urile din lac prin glob</li><li>Prospețimea definită realist: avertisment dacă ultima lună încărcată e mai veche de ~3 luni</li><li><code>dbt debug</code> și <code>dbt source freshness</code> trec</li></ul>"
         ],
         [
          "De ce",
-         "nu orice tabel merită încărcare incrementală. Mai simplu înseamnă mai puține bug-uri."
+         "dbt aduce în SQL ce are codul: versiuni, teste, documentație, dependențe. Prospețimea definită după realitatea sursei (publicare lunară, cu întârziere) evită alertele false."
         ],
         [
          "Verificare",
-         "docs/architecture.md are un tabel cu strategia fiecărui tabel sursă: complet sau incremental, cheia, coloana de watermark."
+         "<code>dbt run</code> pe un model de test care face <code>select count(*)</code> din sursă întoarce același număr ca manifestul."
         ]
        ]
       }
      ]
     },
     {
-     "name": "Faza D · Transformare cu dbt",
+     "name": "Sprint 3 · Modelare și teste",
      "steps": [
       {
-       "n": 9,
-       "title": "Inițializează proiectul dbt",
+       "n": 8,
+       "title": "<span class=\"tk k-feat\">DE-208 · Feature</span> Staging: tipuri, nume, coduri și semnalizarea calității",
        "rows": [
         [
-         "Ce faci",
-         "<code>dbt init</code>, profilul către postgres-dwh, iar sursele bronze declarate în sources.yml cu reguli de prospețime (avertisment după 24 de ore, eroare după 48). Instalezi pachetul dbt_utils. Folosește dbt Core 1.12, varianta Python, cu suport activ până în iulie 2027; dbt v2 a apărut în septembrie 2026, deci verifică întâi dacă suportă Postgres (<a href=\"https://docs.getdbt.com/docs/core-versions\" target=\"_blank\" rel=\"noopener\">versiuni dbt</a>)."
+         "Cerere",
+         "Analistul: „Nu ștergeți cursele ciudate fără să-mi spuneți. Vreau să pot alege dacă le exclud.”"
+        ],
+        [
+         "Criterii de acceptare",
+         "<ul><li><code>stg_yellow_trips</code>: nume în <code>snake_case</code>, tipuri corecte, durata cursei calculată</li><li>Coduri decodate prin seed-uri</li><li>Coloane-semnal (<code>is_valid</code>, <code>invalid_reason</code>) în loc de ștergere</li><li>O cheie surogat pe cursă, documentată (setul de date nu are un ID de cursă)</li></ul>"
         ],
         [
          "De ce",
-         "în dbt, fiecare model e un SELECT versionat în Git. dbt deduce ordinea de rulare din funcțiile ref() și source() și desenează lineage-ul."
+         "În staging curăți forma, nu decizi pentru business. Semnalizarea păstrează datele și face excluderea o alegere vizibilă în metrică, nu o pierdere tăcută."
         ],
         [
          "Verificare",
-         "<code>dbt debug</code> trece, iar <code>dbt source freshness</code> raportează vârsta datelor."
+         "Suma <code>count(*)</code> pe <code>is_valid</code> în staging e egală cu numărul de rânduri din sursă: nimic nu dispare."
+        ],
+        [
+         "Capcană",
+         "Duplicatele exacte pot exista în date reale. Nu „rezolva” unicitatea forțat; măsoară, documentează, decide."
+        ]
+       ]
+      },
+      {
+       "n": 9,
+       "title": "<span class=\"tk k-feat\">DE-209 · Feature</span> Schema drift: coloane noi și tipuri schimbate",
+       "rows": [
+        [
+         "Cerere",
+         "Alertă din CI: încărcarea unei luni din 2025 are o coloană în plus, <code>cbd_congestion_fee</code>. TLC avertizează că schema Parquet se poate schimba ca să fie standardizată."
+        ],
+        [
+         "Criterii de acceptare",
+         "<ul><li>Citirea surselor tolerează coloane noi (<code>union_by_name</code>)</li><li>Coloana nouă apare în staging cu <code>NULL</code> pentru lunile dinainte de 2025, documentat</li><li>Contract dbt pe modelul de staging: o schimbare de tip pică build-ul în loc să treacă tăcut</li><li>Un test care compară schema fiecărei luni noi cu cea așteptată și raportează diferențele</li></ul>"
+        ],
+        [
+         "De ce",
+         "Sursele externe își schimbă schema fără să te întrebe. Scopul e să tolerezi ce e sigur (o coloană nouă) și să pici zgomotos la ce e periculos (un tip schimbat)."
+        ],
+        [
+         "Verificare",
+         "Încarci o lună din 2024 și una din 2025: ambele intră, iar raportul de schemă arată exact diferența."
         ]
        ]
       },
       {
        "n": 10,
-       "title": "Silver: modelele de staging",
+       "title": "<span class=\"tk k-feat\">DE-210 · Feature</span> Faptul incremental, partiționat pe lună",
        "rows": [
         [
-         "Ce faci",
-         "câte un model stg_ pentru fiecare tabel sursă. Redenumești coloanele, pui tipurile corecte, păstrezi doar ultima versiune a fiecărei chei (ROW_NUMBER() pe cheie, după updated_at descrescător) și standardizezi textele, de exemplu orașele și categoriile traduse."
+         "Cerere",
+         "Team lead: „Nu reconstruim tot istoricul la fiecare lună nouă. Încarcă doar luna, iar reîncărcarea ei să fie sigură.”"
+        ],
+        [
+         "Criterii de acceptare",
+         "<ul><li><code>fct_trips</code> ca model incremental care înlocuiește complet luna procesată (strategia <code>delete+insert</code> pe coloana lunii)</li><li><code>dim_zone</code> și <code>dim_date</code> construite din seed-uri și dintr-un date spine</li><li>Variabila dbt <code>month</code> decide ce lună se procesează</li></ul>"
         ],
         [
          "De ce",
-         "silver conține date curate, dar încă la granularitatea sursei. Toate modelele gold citesc din silver, deci o regulă de curățare se aplică peste tot la fel."
+         "Încărcarea pe partiții face costul unei rulări proporțional cu luna, nu cu istoricul. Înlocuirea completă a partiției păstrează idempotența: aceeași lună rulată de două ori dă același rezultat."
         ],
         [
          "Verificare",
-         "testele unique și not_null pe cheile modelelor stg_ trec."
+         "Rulezi aceeași lună de două ori: numărul de rânduri din <code>fct_trips</code> pentru acea lună rămâne același, iar celelalte luni nu se ating."
+        ],
+        [
+         "Capcană",
+         "Unele curse au plecarea în altă lună decât fișierul. Decide (și documentează) dacă luna partiției e luna fișierului sau a plecării; altfel reîncărcarea poate șterge rânduri dintr-o lună vecină."
         ]
        ]
       },
       {
        "n": 11,
-       "title": "Snapshot-uri (SCD Type 2)",
+       "title": "<span class=\"tk k-feat\">DE-211 · Feature</span> Mart-ul pentru raport: cererea zilnică și vremea",
        "rows": [
         [
-         "Ce faci",
-         "un dbt snapshot pe vânzători (sellers), cu strategia timestamp pe updated_at."
+         "Cerere",
+         "Product owner-ul: „Vreau un singur tabel din care analistul face toate graficele.”"
+        ],
+        [
+         "Criterii de acceptare",
+         "<ul><li><code>mart_daily_demand</code>: 1 rând = zi × cartier de plecare, cu metricile din DE-201</li><li>Legătura cu vremea zilnică din New York</li><li>Excluderea curselor invalide făcută prin filtrul documentat în definiții</li><li>Fiecare coloană descrisă în YAML</li></ul>"
         ],
         [
          "De ce",
-         "SCD2 păstrează istoria și răspunde la „în ce oraș era vânzătorul când a vândut?”. Fără el, rapoartele vechi se rescriu retroactiv când se schimbă un atribut."
+         "Mart-ul e interfața cu business-ul: stabil, documentat, la granularitatea întrebărilor. Când definiția și codul folosesc aceleași cuvinte, discuțiile despre „cifre diferite” dispar."
         ],
         [
          "Verificare",
-         "schimbi manual orașul unui vânzător în sursă; după pipeline, snapshot-ul are două rânduri pentru el, cu dbt_valid_from și dbt_valid_to."
+         "Pentru o zi aleasă, recalculezi la mână o metrică din <code>fct_trips</code> și obții aceeași valoare ca în mart."
         ]
        ]
       },
       {
        "n": 12,
-       "title": "Gold: fapte și dimensiuni",
+       "title": "<span class=\"tk k-feat\">DE-212 · Feature</span> Teste de date cu severitate",
        "rows": [
         [
-         "Ce faci",
-         "construiești <code>dim_date</code> (cu dbt_utils.date_spine), dimensiunile cu chei surogat și faptele ca modele incrementale, cu unique_key. Pentru RON, extinzi întâi backfill-ul din Proiectul 1 la 2016–2018. Apoi legi fiecare comandă de cursul BRL cu un „as-of join”: ultimul curs publicat până la data comenzii."
+         "Cerere",
+         "Team lead: „Fiecare regulă din profilare devine test. Decide ce oprește livrarea și ce doar avertizează.”"
+        ],
+        [
+         "Criterii de acceptare",
+         "<ul><li>Teste generice: <code>unique</code> și <code>not_null</code> pe chei, <code>relationships</code> spre zone, <code>accepted_values</code> pe coduri</li><li>Teste proprii: sosire ≥ plecare pentru cursele valide; fiecare lună încărcată are rânduri în fiecare zi a lunii</li><li>Severitate <code>error</code> pentru ce strică metricile, <code>warn</code> pentru restul, cu motivul scris</li></ul>"
         ],
         [
          "De ce",
-         "modelele incrementale procesează doar zilele noi. As-of join-ul acoperă weekendurile și sărbătorile, când BNR nu publică. Cheile surogat separă warehouse-ul de cheile sistemului sursă."
+         "Testele de date verifică datele, nu codul. Severitatea decide dacă un raport iese sau nu, deci e o decizie de business, nu tehnică."
         ],
         [
          "Verificare",
-         "totalul venitului din fct_order_items este egal cu totalul din sursă (test de reconciliere), iar nicio comandă nu rămâne fără curs."
+         "<code>dbt build</code> pe o lună trece. Când strici intenționat o regulă, build-ul pică pe testul potrivit."
         ]
        ]
       },
       {
        "n": 13,
-       "title": "Teste și documentație",
+       "title": "<span class=\"tk k-feat\">DE-213 · Feature</span> DAG-ul lunar în Airflow",
        "rows": [
         [
-         "Ce faci",
-         "adaugi teste generice (unique, not_null, relationships, accepted_values pentru status) și teste proprii, cum ar fi „data livrării ≥ data comenzii” sau „nicio valoare negativă”. Alegi severitatea, warn sau error. Scrii descrieri în YAML și generezi documentația cu <code>dbt docs generate</code>."
+         "Cerere",
+         "Platform engineer-ul: „Pune totul într-un DAG lunar. Dacă fișierul nu există încă, așteaptă, nu pica.”"
+        ],
+        [
+         "Criterii de acceptare",
+         "<ul><li>DAG <code>nyc_taxi_monthly</code>: sensor de disponibilitate → ingestie → <code>dbt build</code> pe lună → verificări → notificare</li><li>Luna procesată derivată din <code>data_interval</code>, nu din ora curentă</li><li>Reîncercări cu pauză și timeout pe sensor (în mod <code>reschedule</code>)</li><li>Notificare la eșec (log, email sau webhook)</li></ul>"
         ],
         [
          "De ce",
-         "testele sunt contractul automat al datelor. Lineage-ul îți arată ce dashboard se strică dacă modifici o coloană."
+         "Un sensor transformă „datele nu sunt încă publicate” dintr-o eroare într-o așteptare. Folosirea intervalului logic face fiecare rulare reproductibilă și backfill-ul posibil."
         ],
         [
          "Verificare",
-         "<code>dbt build</code> trece și vezi graful de lineage de la bronze până la fct_orders."
+         "Declanșezi manual DAG-ul pentru o lună publicată: totul e verde. Pentru o lună nepublicată, sensorul așteaptă și se oprește la timeout cu mesaj clar."
         ]
        ]
       }
      ]
     },
     {
-     "name": "Faza E · Orchestrare cu Airflow",
+     "name": "Sprint 4 · Operare și livrare",
      "steps": [
       {
        "n": 14,
-       "title": "DAG-ul zilnic",
+       "title": "<span class=\"tk k-ops\">DE-214 · Operare</span> Backfill: din 2023 până la ultima lună publicată",
        "rows": [
         [
-         "Ce faci",
-         "scrii DAG-ul olist_daily cu decoratorii dag și task din <code>airflow.sdk</code>: simulate_day → extract_load (un task pe tabel, în paralel) → dbt source freshness → dbt build → notificare. Setezi <code>schedule=&quot;@daily&quot;</code>, două reîncercări cu pauză, un timeout pe task și un callback de alertă la eșec."
+         "Cerere",
+         "Product owner-ul: „Avem nevoie de tot istoricul din 2023 pentru raportul de luni.”"
+        ],
+        [
+         "Criterii de acceptare",
+         "<ul><li>Backfill rulat prin Airflow, lună cu lună, cu paralelism limitat</li><li>Durata și numărul de rânduri pe lună notate (măsurate, nu estimate)</li><li>Manifestul și testele arată toate lunile complete</li></ul>"
         ],
         [
          "De ce",
-         "Airflow știe ce cron nu știa: dependențe, reîncercări, istoricul rulărilor, backfill și alerte."
+         "Un backfill bine făcut folosește exact codul de producție și poate fi oprit și reluat. Măsurătorile îți dau bazele pentru estimări viitoare."
         ],
         [
          "Verificare",
-         "strici intenționat un test dbt, iar DAG-ul se oprește la pasul corect și primești alerta."
+         "Fiecare lună din interval are un rând în manifest și trece testele. O lună rulată din nou nu schimbă numărul de rânduri."
         ]
        ]
       },
       {
        "n": 15,
-       "title": "Idempotență și backfill",
+       "title": "<span class=\"tk k-inc\">DE-215 · Incident</span> Incident: sursa a republicat o lună",
        "rows": [
         [
-         "Ce faci",
-         "fiecare task lucrează pe intervalul de date al rulării (data_interval_start, data_interval_end), primit din context, nu pe ora curentă. Rulezi un backfill de 7 zile, din interfața Airflow, și rerulezi o zi."
+         "Cerere",
+         "Analistul: „Totalul pentru o lună veche nu mai seamănă cu cel de pe site-ul TLC.” La verificare, <code>ETag</code>-ul fișierului de pe server diferă de cel din manifest."
+        ],
+        [
+         "Criterii de acceptare",
+         "<ul><li>Un job de reconciliere compară <code>ETag</code> și dimensiunea fiecărei luni cu manifestul</li><li>La diferență: luna se descarcă din nou și se reprocesează doar ea; versiunea veche se păstrează pentru comparație</li><li>Diferența de rânduri raportată analistului; postmortem scurt</li></ul>"
         ],
         [
          "De ce",
-         "un DAG bazat pe intervalul de date poate reprocesa orice zi din trecut fără efecte secundare."
+         "Sursele „finale” nu sunt întotdeauna finale. Un manifest cu amprente îți permite să detectezi schimbările și să reprocesezi țintit, fără să reîncarci tot."
         ],
         [
          "Verificare",
-         "rerularea aceleiași zile nu schimbă numărul de rânduri din gold."
+         "Simulezi incidentul modificând <code>ETag</code>-ul din manifest: reconcilierea detectează luna și o reprocesează, iar restul lunilor rămân neatinse."
         ]
        ]
-      }
-     ]
-    },
-    {
-     "name": "Faza F · Servire, CI/CD, documentare",
-     "steps": [
+      },
       {
        "n": 16,
-       "title": "Dashboard-ul pe gold",
+       "title": "<span class=\"tk k-req\">DE-216 · Cerere nouă</span> Cerere: „dashboard-ul e lent”",
        "rows": [
         [
-         "Ce faci",
-         "în Metabase construiești dashboard-ul „Vânzări și livrări”: venit în BRL și RON, valoarea medie a comenzii, procentul livrărilor la timp, întârzierile pe stat, scorul recenziei după zilele de întârziere, top categorii."
+         "Cerere",
+         "Analistul: „Graficul pe 2 ani se încarcă greu.”"
+        ],
+        [
+         "Criterii de acceptare",
+         "<ul><li>Interogarea lentă identificată și măsurată (timp înainte)</li><li>O soluție aplicată: agregare suplimentară, materializare ca tabel, sortare după dată, sau filtrare corectă pe partiții</li><li>Timpul după, măsurat pe aceeași interogare și notat în PR</li></ul>"
         ],
         [
          "De ce",
-         "dashboard-ul citește doar din gold, unde fiecare KPI are o singură definiție."
+         "Optimizarea începe cu o măsurătoare, nu cu o bănuială. De cele mai multe ori câștigul vine din a citi mai puține date, nu din hardware."
         ],
         [
          "Verificare",
-         "fiecare KPI se potrivește cu o interogare SQL scrisă de mână, iar fiecare grafic are o propoziție despre decizia pe care o susține."
+         "PR-ul are „înainte/după” cu aceeași interogare și aceeași mașină."
         ]
        ]
       },
       {
        "n": 17,
-       "title": "CI în GitHub Actions",
+       "title": "<span class=\"tk k-feat\">DE-217 · Feature</span> CI pentru dbt și regulile de code review",
        "rows": [
         [
-         "Ce faci",
-         "un workflow pe fiecare pull request rulează ruff (Python) și sqlfluff (SQL, cu templater-ul dbt), pornește un Postgres ca service container și rulează <code>dbt build</code> pe un set mic de date de test. Protejezi branch-ul main: merge doar cu CI verde."
+         "Cerere",
+         "Team lead: „Vreau CI pe fiecare PR și un checklist de review, ca să nu mai discutăm stilul în comentarii.”"
+        ],
+        [
+         "Criterii de acceptare",
+         "<ul><li>Workflow: <code>ruff</code>, <code>sqlfluff lint</code> și <code>dbt build</code> pe o lună mică, la fiecare PR</li><li><code>.github/pull_request_template.md</code> cu: ce, de ce, cum am testat, impact pe date</li><li><code>pre-commit</code> pentru verificări locale</li></ul>"
         ],
         [
          "De ce",
-         "CI e robotul care verifică fiecare schimbare înainte să ajungă în producție. E diferența dintre un proiect personal și lucrul într-o echipă de date."
+         "CI-ul și template-ul de PR mută discuțiile de stil în unelte și lasă review-ul pentru logică și impact. „Impact pe date” obligă autorul să se gândească la consumatori."
         ],
         [
          "Verificare",
-         "un pull request cu un test stricat e blocat automat."
+         "Un PR cu SQL formatat greșit pică pe sqlfluff; unul care strică un test pică pe <code>dbt build</code>."
         ]
        ]
       },
       {
        "n": 18,
-       "title": "Documentație și runbook",
+       "title": "<span class=\"tk k-doc\">DE-218 · Documentare</span> Livrarea: serving, dashboard și documentație",
        "rows": [
         [
-         "Ce faci",
-         "README cu arhitectura, pornirea, modelul de date și definițiile KPI. În docs/runbook.md scrii ce faci când pică extragerea, când prospețimea e roșie și cum rulezi un backfill."
+         "Cerere",
+         "Product owner-ul: „Analistul folosește Metabase. Și vrem documentația modelului.”"
+        ],
+        [
+         "Criterii de acceptare",
+         "<ul><li>Mart-ul copiat după fiecare rulare într-un PostgreSQL de serving (tabel mic, agregat), citit de Metabase</li><li>Dashboard cu: curse pe zi, tarif mediu, procent bacșiș, curse pe vreme ploioasă vs uscată, cu nota despre întârzierea sursei</li><li><code>dbt docs</code> generat, runbook pentru: lună nepublicată, schema drift, republicare, backfill</li></ul>"
         ],
         [
          "De ce",
-         "runbook-ul e planul de reacție pentru date, la fel ca planul de reacție dintr-un plan de control: ce faci și cine face, când apare abaterea."
+         "Separarea depozitului de stratul de serving e un tipar des întâlnit: depozitul e pentru transformări, serving-ul pentru citiri rapide. Documentația dbt arată linia de la sursă la grafic."
         ],
         [
          "Verificare",
-         "cineva nou poate trata un incident doar cu runbook-ul."
+         "Metabase citește doar din serving, iar fiecare grafic are sub el decizia pe care o susține și data ultimei luni disponibile."
         ]
        ]
       }
@@ -722,453 +829,529 @@
     }
    ],
    "done": [
-    "O singură comandă pornește sursa, warehouse-ul, Airflow și Metabase",
-    "DAG-ul zilnic trece, cu reîncercări și alerte",
-    "Bronze e append-only cu watermark, silver e deduplicat, gold e în star schema",
-    "Există cel puțin un snapshot SCD2 și un model incremental",
-    "Există cel puțin 20 de teste dbt, plus reconcilierea cu sursa",
-    "Backfill-ul de 7 zile și rerularea idempotentă sunt demonstrate",
-    "CI blochează pull request-urile stricate",
-    "Dashboard-ul, definițiile KPI și runbook-ul sunt gata"
+    "Metricile au definiții scrise, aprobate și folosite identic în cod",
+    "Ingestia e atomică, idempotentă și are manifest cu ETag",
+    "Tot istoricul din 2023 e încărcat; fiecare lună trece testele",
+    "Schema drift-ul e tolerat pentru coloane noi și pică zgomotos pentru tipuri schimbate",
+    "Reconcilierea detectează o lună republicată și o reprocesează țintit",
+    "DAG-ul lunar așteaptă publicarea, reîncearcă și anunță eșecurile",
+    "CI-ul rulează sqlfluff, ruff și dbt build pe fiecare PR",
+    "Dashboard-ul citește din serving și arată ultima lună disponibilă"
    ],
-   "impactHtml": "<ul><li>Pentru business: o singură sursă de adevăr pentru vânzări și livrări, cu KPI-uri calculate la fel pentru toată lumea. Legătura dintre întârzieri și recenziile proaste susține decizii concrete: alt transportator, discuții cu vânzătorii care întârzie, promisiuni de livrare realiste.</li><li>Pentru carieră: acoperi nucleul unui rol de Mid Data Engineer: ELT, dbt, Airflow, modelare dimensională, încărcare incrementală și CI/CD.</li></ul>",
-   "ideas": "<ol><li>ELT: încarci datele brute, apoi le transformi în warehouse cu SQL versionat.</li><li>Medallion separă responsabilitățile: istoric brut, date curate, date pentru business.</li><li>Granularitatea faptelor și dimensiunile comune dau cifre corecte și consecvente.</li><li>Încărcarea incrementală cere watermark, deduplicare și idempotență.</li><li>Testele, CI-ul și lineage-ul transformă încrederea în date într-un proces automat.</li></ol>",
-   "misc": "<ul><li>„dbt înlocuiește Airflow.” dbt transformă date în warehouse; Airflow orchestrează tot fluxul, inclusiv extragerea și notificările.</li><li>„Medallion înseamnă trei copii inutile ale datelor.” Fiecare strat are alt scop și alt consumator; bronze e asigurarea ta de reprocesare.</li><li>„Incremental e mereu mai bun.” Aduce complexitate: actualizări, date întârziate, duplicate. Tabelele mici merg reîncărcate complet.</li><li>„Dacă testele dbt trec, datele sunt corecte.” Testele prind doar ce ai gândit să testezi; reconcilierea cu sursa și monitorizarea le completează.</li><li>„Star schema e depășită în cloud.” E încă standardul pentru BI; tabelele late (One Big Table) sunt o alternativă pentru cazuri anume.</li></ul>",
-   "explore": "<ul><li>Folosește Astronomer Cosmos, ca fiecare model dbt să devină un task Airflow separat, cu reîncercări proprii.</li><li>Mută warehouse-ul în cloud (BigQuery, Snowflake sau Databricks): de obicei se schimbă profilul dbt și câteva funcții SQL.</li><li>Adaugă contracte de model în dbt (<code>contract: enforced</code>), ca schema să nu se schimbe pe ascuns.</li><li>Încearcă dlt (data load tool) pentru o ingestie declarativă.</li><li>Adaugă Elementary pentru observabilitatea modelelor dbt.</li></ul>"
+   "impactHtml": "<ul><li>Pentru echipa de mobilitate: un raport lunar cu definiții stabile, în care fiecare cifră se poate verifica până la fișierul sursă.</li><li>Pentru tine: ai lucrat cu probleme pe care un depozit de producție le are des: întârzieri, republicări, schema drift, backfill, performanță.</li><li>Pentru Proiectul 3: tiparele de idempotență, contracte și reconciliere se aplică și în streaming.</li></ul>",
+   "ideas": "<ol><li>Metricile se definesc cu stakeholderii înainte de cod.</li><li>Profilarea dă regulile de calitate, cu cifre măsurate.</li><li>Datele brute rămân neatinse; transformările se pot reface oricând.</li><li>În staging semnalizezi, nu ștergi.</li><li>Încărcarea pe partiții face rularea proporțională cu luna și sigură la rerulare.</li><li>Schema drift: tolerezi ce e sigur, pici la ce e periculos.</li><li>Un manifest cu amprente transformă „sursa s-a schimbat” într-o reprocesare țintită.</li></ol>",
+   "misc": "<ul><li>„Datele publice oficiale sunt curate.” Ele reflectă ce au trimis furnizorii; profilarea îți arată ce e imposibil.</li><li>„Un fișier publicat nu se mai schimbă.” Sursele pot republica; ai nevoie de reconciliere.</li><li>„Incremental înseamnă doar rânduri noi.” Fără înlocuirea partiției, o rerulare dublează datele.</li><li>„Testele dbt sunt teste de cod.” Ele verifică datele; severitatea e o decizie de business.</li><li>„Optimizez adăugând resurse.” De obicei câștigi citind mai puține date.</li></ul>",
+   "explore": "<ul><li>Adaugă taxiurile verzi ca a doua sursă cu aceeași structură și vezi cât cod refolosești.</li><li>Mută lacul pe un bucket S3 și citește-l cu DuckDB prin <code>httpfs</code>.</li><li>Înlocuiește copierea în Postgres cu un instrument BI care citește direct DuckDB.</li><li>Adaugă teste de anomalie: o lună cu mult mai puține curse decât precedenta ridică avertisment.</li></ul>"
   },
   {
    "id": "p3",
    "num": 3,
    "level": "Senior",
-   "title": "Platformă de streaming pentru FPY pe o linie de producție",
-   "lead": "<p>Construiești o platformă care urmărește în timp real First Pass Yield-ul unei fabrici simulate: evenimentele de test trec prin Kafka și Spark, ajung într-un lakehouse Delta Lake și pe un ecran Grafana cu alerte. Efort estimat: 80–120 de ore. Dovedește streaming, lakehouse, arhitectură, infrastructură ca și cod, observabilitate, costuri și decizii argumentate.</p>",
-   "lo": 80,
-   "hi": 120,
-   "impact": "Calitatea vede FPY-ul pe linie și pe stație în sub un minut și primește alertă când scade sub prag; tu dovedești streaming, lakehouse și arhitectură argumentată.",
-   "analogy": "<p>Imaginează-ți banda de bagaje dintr-un aeroport (Kafka). Fiecare stație de test pune pe bandă un bilețel cu rezultatul, iar bilețelele nu dispar după citire: rămân pe bandă câteva zile și oricine le poate reciti. Un operator (Spark Streaming) le citește continuu, aruncă dublurile, așteaptă puțin bilețelele întârziate (watermark) și numără la fiecare minut câte produse au trecut din prima. Toate bilețelele ajung într-o arhivă mare și ieftină, cu catalog (lakehouse), iar pe un ecran mare (Grafana) vezi FPY-ul live și auzi alarma când scade.</p>",
-   "scenario": "<p>O fabrică simulată are 3 linii de asamblare HUD, fiecare cu 4 stații de test la final de linie. Fiecare test trimite un eveniment: serial, linie, stație, variantă (LHD sau RHD), operator (pseudonim), valori măsurate, rezultat (PASS sau FAIL), cod de defect și ora testului. Calitatea vrea FPY pe linie și pe stație cu cel mult un minut întârziere, alertă când FPY-ul pe 15 minute scade sub prag și Pareto-ul defectelor pe tură. Toate datele sunt sintetice, generate de tine, fără date din fabrică.</p>",
-   "arch": "<figure><div class=\"fw\"><svg viewBox=\"0 0 760 672\" role=\"img\" aria-label=\"Un test ajunge pe ecran în sub un minut și rămâne în lakehouse\" class=\"diagram\"><defs><marker id=\"ar672\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto\"><path d=\"M0 0L10 5L0 10z\" class=\"ah\"/></marker></defs><text x=\"24\" y=\"34\" class=\"dt\">Un test ajunge pe ecran în sub un minut și rămâne în lakehouse</text><path d=\"M364 120V152\" class=\"ln\" marker-end=\"url(#ar3)\"/><path d=\"M364 208V240\" class=\"ln\" marker-end=\"url(#ar3)\"/><path d=\"M364 296V328\" class=\"ln\" marker-end=\"url(#ar3)\"/><path d=\"M364 384V416\" class=\"ln\" marker-end=\"url(#ar3)\"/><path d=\"M364 472V504\" class=\"ln\" marker-end=\"url(#ar3)\"/><path d=\"M364 560V592\" class=\"ln\" marker-end=\"url(#ar3)\"/><path d=\"M544 268H496\" class=\"ln\" marker-end=\"url(#ar3)\"/><path d=\"M496 356H544\" class=\"ln\" marker-end=\"url(#ar3)\"/><path d=\"M496 444H544\" class=\"ln\" marker-end=\"url(#ar3)\"/><path d=\"M496 620H544\" class=\"ln\" marker-end=\"url(#ar3)\"/><path d=\"M184 620H232\" class=\"ln\" marker-end=\"url(#ar3)\"/><path d=\"M184 268H232\" class=\"ln ds\"/><path d=\"M184 356H232\" class=\"ln ds\"/><path d=\"M184 444H232\" class=\"ln ds\"/><text x=\"374\" y=\"228\" text-anchor=\"start\" class=\"bb\">Spark job 1</text><text x=\"374\" y=\"316\" text-anchor=\"start\" class=\"bb\">Spark job 2</text><text x=\"374\" y=\"404\" text-anchor=\"start\" class=\"bb\">Spark job 3</text><rect x=\"232\" y=\"64\" width=\"264\" height=\"56\" rx=\"8\" class=\"bx\"/><text x=\"364.0\" y=\"88\" class=\"bn\">Simulator Python</text><text x=\"364.0\" y=\"104\" class=\"bb\">3 linii × 4 stații, evenimente JSON</text><rect x=\"232\" y=\"152\" width=\"264\" height=\"56\" rx=\"8\" class=\"bx\"/><text x=\"364.0\" y=\"176\" class=\"bn\">Kafka · eol.test.results</text><text x=\"364.0\" y=\"192\" class=\"bb\">6 partiții, cheie = stația</text><rect x=\"232\" y=\"240\" width=\"264\" height=\"56\" rx=\"8\" class=\"bx\"/><text x=\"364.0\" y=\"264\" class=\"bn\">bronze · Delta</text><text x=\"364.0\" y=\"280\" class=\"bb\">evenimente brute + offset-uri</text><rect x=\"232\" y=\"328\" width=\"264\" height=\"56\" rx=\"8\" class=\"bx\"/><text x=\"364.0\" y=\"352\" class=\"bn\">silver · Delta</text><text x=\"364.0\" y=\"368\" class=\"bb\">validat, deduplicat, watermark</text><rect x=\"232\" y=\"416\" width=\"264\" height=\"56\" rx=\"8\" class=\"bx\"/><text x=\"364.0\" y=\"440\" class=\"bn\">gold · Delta</text><text x=\"364.0\" y=\"456\" class=\"bb\">FPY pe ferestre de 1 și 15 min</text><rect x=\"232\" y=\"504\" width=\"264\" height=\"56\" rx=\"8\" class=\"bx\"/><text x=\"364.0\" y=\"528\" class=\"bn\">Postgres · serving</text><text x=\"364.0\" y=\"544\" class=\"bb\">upsert prin foreachBatch</text><rect x=\"232\" y=\"592\" width=\"264\" height=\"56\" rx=\"8\" class=\"bx main\"/><text x=\"364.0\" y=\"616\" class=\"bn\">Grafana</text><text x=\"364.0\" y=\"632\" class=\"bb m\">FPY live, Pareto, alerte</text><rect x=\"24\" y=\"240\" width=\"160\" height=\"232\" rx=\"8\" class=\"bx\"/><text x=\"104.0\" y=\"264\" class=\"bn\">Stocare Delta</text><text x=\"104.0\" y=\"280\" class=\"bb\">disc local, apoi</text><text x=\"104.0\" y=\"296\" class=\"bb\">S3 prin Terraform</text><rect x=\"24\" y=\"592\" width=\"160\" height=\"56\" rx=\"8\" class=\"bx\"/><text x=\"104.0\" y=\"616\" class=\"bn\">Prometheus</text><text x=\"104.0\" y=\"632\" class=\"bb\">lag, joburi Spark</text><rect x=\"544\" y=\"240\" width=\"192\" height=\"56\" rx=\"8\" class=\"bx\"/><text x=\"640.0\" y=\"264\" class=\"bn\">Airflow · batch</text><text x=\"640.0\" y=\"280\" class=\"bb\">compactare, reprocesare</text><rect x=\"544\" y=\"328\" width=\"192\" height=\"56\" rx=\"8\" class=\"bx\"/><text x=\"640.0\" y=\"352\" class=\"bn\">carantină</text><text x=\"640.0\" y=\"368\" class=\"bb\">invalide, cu motivul</text><rect x=\"544\" y=\"416\" width=\"192\" height=\"56\" rx=\"8\" class=\"bx\"/><text x=\"640.0\" y=\"440\" class=\"bn\">DuckDB</text><text x=\"640.0\" y=\"456\" class=\"bb\">analize ad-hoc pe Delta</text><rect x=\"544\" y=\"592\" width=\"192\" height=\"56\" rx=\"8\" class=\"bx\"/><text x=\"640.0\" y=\"616\" class=\"bn\">Email / Telegram</text><text x=\"640.0\" y=\"632\" class=\"bb\">alertă la FPY sub prag</text></svg></div><figcaption>arhitectura Proiectului 3 · fluxul live la mijloc, componentele de suport pe laterale</figcaption></figure><p>Coloana din mijloc e drumul live al unui eveniment, de la simulator la Grafana. În stânga stau stocarea și monitorizarea, iar în dreapta joburile batch, carantina, analizele ad-hoc și alertele.</p>",
-   "tools": "<div class=\"tw\"><table><tr><th>Unealtă</th><th>Rolul în proiect</th></tr><tr><td>Python: simulator, producer confluent-kafka, pydantic</td><td>Generarea evenimentelor și validarea contractului</td></tr><tr><td>Apache Kafka 4.3, imaginea apache/kafka (mod KRaft)</td><td>Transportul evenimentelor</td></tr><tr><td>Spark Structured Streaming (PySpark 4.1) + Delta Lake 4.3</td><td>Procesarea în flux și tabelele lakehouse</td></tr><tr><td>PostgreSQL + Grafana</td><td>Servirea live și alertele</td></tr><tr><td>Prometheus + kafka-exporter</td><td>Monitorizarea platformei</td></tr><tr><td>Airflow, din Proiectul 2</td><td>Joburi batch: rapoarte, compactare, reprocesare</td></tr><tr><td>DuckDB</td><td>Interogări ad-hoc pe tabelele Delta</td></tr><tr><td>Terraform + AWS S3, sau Databricks Free Edition</td><td>Cloud și infrastructură ca și cod</td></tr><tr><td>GitHub Actions + pytest</td><td>CI și teste</td></tr></table></div>",
-   "repo": "",
+   "title": "Platformă de streaming: activitatea Wikipedia în timp real",
+   "lo": 70,
+   "hi": 100,
+   "lead": "<p>Ești Data Engineer senior. Construiești și operezi o platformă de streaming pe un flux public real: EventStreams de la Wikimedia, care transmite live fiecare schimbare de pe wiki-urile publice. Primești 21 de tichete: SLO-uri, spike cu măsurători reale, design, Kafka, producer rezistent la reconectări, Spark Structured Streaming cu Delta Lake, serving, alertare, observabilitate, două incidente, reprocesare, schimbare de schemă, test de încărcare și predare. Efort estimat: 70–100 de ore.</p>",
+   "impact": "Echipa de cercetare vede în timp real activitatea de editare pe fiecare wiki și e anunțată la valuri neobișnuite, cu garanții măsurate de latență, fără pierderi și fără duplicate.",
+   "analogy": "<p>Ești dispecerul unei stații de radio care transmite non-stop știri din toată lumea. Le înregistrezi pe toate pe bandă (Kafka), ca să nu pierzi nimic dacă un redactor iese din cameră. Notezi unde ai rămas pe bandă, ca după o pană de curent să continui exact de acolo. Știrile repetate le elimini. Faci un rezumat la fiecare minut, iar când o regiune trimite brusc de zece ori mai multe știri decât de obicei, suni redactorul-șef.</p>",
+   "scenario": "<p>O echipă de cercetare a comunității vrea să urmărească live activitatea de editare de pe wiki-urile Wikimedia: volum pe wiki, ponderea boților, pagini noi și valuri neobișnuite. Sursa e reală și publică: EventStreams, un flux Server-Sent Events, susținut în spate de Kafka, care poate relua conexiunea de la ultimul eveniment primit și poate retrimite un istoric limitat (aproximativ 7–31 de zile, după stream). Serviciul cere un User-Agent descriptiv; fără el, răspunde cu 403.</p><p>Nu există generator de date și nicio cifră inventată: debitul, latența, pragul de alertă și capacitatea le măsori pe fluxul real și le notezi cu ora măsurătorii.</p>",
+   "arch": "<figure><div class=\"fw\"><svg viewBox=\"0 0 760 584\" role=\"img\" aria-label=\"Fluxul live Wikimedia devine agregate, alerte și dashboard\" class=\"diagram\"><defs><marker id=\"ar3\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto\"><path d=\"M0 0L10 5L0 10z\" class=\"ah\"/></marker></defs><text x=\"24\" y=\"34\" class=\"dt\">Fluxul live Wikimedia devine agregate, alerte și dashboard</text><path d=\"M364 120V152\" class=\"ln\" marker-end=\"url(#ar3)\"/><path d=\"M364 208V240\" class=\"ln\" marker-end=\"url(#ar3)\"/><path d=\"M364 296V328\" class=\"ln\" marker-end=\"url(#ar3)\"/><path d=\"M364 384V416\" class=\"ln\" marker-end=\"url(#ar3)\"/><path d=\"M364 472V504\" class=\"ln\" marker-end=\"url(#ar3)\"/><rect x=\"232\" y=\"64\" width=\"264\" height=\"56\" rx=\"8\" class=\"bx\"/><text x=\"364.0\" y=\"88\" class=\"bn\">EventStreams · SSE</text><text x=\"364.0\" y=\"104\" class=\"bb\">recentchange, live, istoric 7–31 zile</text><rect x=\"232\" y=\"152\" width=\"264\" height=\"56\" rx=\"8\" class=\"bx\"/><text x=\"364.0\" y=\"176\" class=\"bn\">producer</text><text x=\"364.0\" y=\"192\" class=\"bb\">User-Agent, checkpoint Last-Event-ID</text><rect x=\"232\" y=\"240\" width=\"264\" height=\"56\" rx=\"8\" class=\"bx\"/><text x=\"364.0\" y=\"264\" class=\"bn\">Kafka · wiki.recentchange.raw</text><text x=\"364.0\" y=\"280\" class=\"bb\">buffer, key = wiki, retenție</text><rect x=\"232\" y=\"328\" width=\"264\" height=\"56\" rx=\"8\" class=\"bx\"/><text x=\"364.0\" y=\"352\" class=\"bn\">Spark: bronze → silver</text><text x=\"364.0\" y=\"368\" class=\"bb\">append; parsare, event_time, dedup</text><rect x=\"232\" y=\"416\" width=\"264\" height=\"56\" rx=\"8\" class=\"bx\"/><text x=\"364.0\" y=\"440\" class=\"bn\">gold · Delta</text><text x=\"364.0\" y=\"456\" class=\"bb\">ferestre 1 min / 1 h, MERGE</text><rect x=\"232\" y=\"504\" width=\"264\" height=\"56\" rx=\"8\" class=\"bx main\"/><text x=\"364.0\" y=\"528\" class=\"bn\">Postgres serving → Grafana</text><text x=\"364.0\" y=\"544\" class=\"bb m\">dashboard live și alerte</text><rect x=\"24\" y=\"152\" width=\"170\" height=\"56\" rx=\"8\" class=\"bx\"/><text x=\"109.0\" y=\"176\" class=\"bn\">checkpoint</text><text x=\"109.0\" y=\"192\" class=\"bb\">reluare fără pierderi</text><path d=\"M194 180H232\" class=\"ln\" marker-end=\"url(#ar3)\"/><rect x=\"534\" y=\"240\" width=\"202\" height=\"56\" rx=\"8\" class=\"bx\"/><text x=\"635.0\" y=\"264\" class=\"bn\">DLQ</text><text x=\"635.0\" y=\"280\" class=\"bb\">evenimente invalide</text><path d=\"M496 268H534\" class=\"ln ds\" marker-end=\"url(#ar3)\"/><rect x=\"24\" y=\"328\" width=\"170\" height=\"56\" rx=\"8\" class=\"bx\"/><text x=\"109.0\" y=\"352\" class=\"bn\">Airflow</text><text x=\"109.0\" y=\"368\" class=\"bb\">OPTIMIZE, VACUUM</text><path d=\"M194 356H232\" class=\"ln ds\" marker-end=\"url(#ar3)\"/><rect x=\"534\" y=\"328\" width=\"202\" height=\"56\" rx=\"8\" class=\"bx\"/><text x=\"635.0\" y=\"352\" class=\"bn\">Prometheus</text><text x=\"635.0\" y=\"368\" class=\"bb\">lag, debit, prospețime</text><path d=\"M496 356H534\" class=\"ln ds\" marker-end=\"url(#ar3)\"/><rect x=\"24\" y=\"416\" width=\"170\" height=\"56\" rx=\"8\" class=\"bx\"/><text x=\"109.0\" y=\"440\" class=\"bn\">reprocesare</text><text x=\"109.0\" y=\"456\" class=\"bb\">replaceWhere, time travel</text><path d=\"M194 444H232\" class=\"ln ds\" marker-end=\"url(#ar3)\"/></svg></div></figure>",
+   "tools": "<div class=\"tw\"><table><tr><th>Unealtă</th><th>Rolul în proiect</th></tr><tr><td>Python: requests-sse, confluent-kafka, jsonschema</td><td>Producer SSE → Kafka, validare, DLQ</td></tr><tr><td>Apache Kafka (KRaft) + Kafka UI</td><td>Buffer, decuplare, reluare</td></tr><tr><td>Spark Structured Streaming + Delta Lake</td><td>Bronze, silver, gold; watermark, deduplicare, MERGE, time travel</td></tr><tr><td>PostgreSQL + Grafana</td><td>Serving, dashboard, alerte</td></tr><tr><td>Prometheus + kafka-exporter</td><td>Observabilitate: lag, debit</td></tr><tr><td>Airflow</td><td>Mentenanța Delta</td></tr><tr><td>Terraform, AWS S3, GitHub Actions cu OIDC</td><td>Opțional: infrastructură și CI/CD</td></tr></table></div>",
+   "repo": "<div class=\"code\"><button class=\"cp\" type=\"button\">Copiază</button><pre>wiki-stream-platform/\n├── docker-compose.yml     kafka, kafka-ui, postgres, grafana, prometheus, exporter\n├── producer/              sse → kafka, checkpoint, validare, dlq\n├── streaming/\n│   ├── bronze.py\n│   ├── silver.py\n│   └── gold.py\n├── contracts/             schema acceptată, versiuni\n├── dags/delta_maintenance.py\n├── monitoring/            prometheus.yml, dashboards, reguli de alertă\n├── infra/                 terraform (opțional)\n├── tests/\n└── docs/                  requirements, design, adr, runbooks, postmortems, capacity, catalog</pre></div>",
    "phases": [
     {
-     "name": "Faza A · Design: un senior decide înainte să scrie cod",
+     "name": "Sprint 0 · Cerințe și design",
      "steps": [
       {
        "n": 1,
-       "title": "Cerințele non-funcționale și SLO-urile",
+       "title": "<span class=\"tk k-req\">DE-301 · Cerere nouă</span> Cerința: monitorizare live a editărilor de pe Wikipedia",
        "rows": [
         [
-         "Ce faci",
-         "în docs/requirements.md scrii ținte măsurabile. Latența de la test la ecran: sub 60 de secunde. Volumul: 12 stații × un test la 10 secunde, plus un test de vârf de 50 de ori mai mare. Retenția: Kafka 7 zile, lakehouse ani. Corectitudinea: fără dubluri în FPY, evenimente întârziate acceptate până la 15 minute."
+         "Cerere",
+         "Echipa de cercetare a comunității: „Vrem să vedem în timp real cât se editează pe fiecare wiki, cât din activitate vine de la boți și să fim anunțați când o wiki are un val neobișnuit de editări.”"
+        ],
+        [
+         "Criterii de acceptare",
+         "<ul><li><code>docs/requirements.md</code> cu SLO-uri măsurabile: latență eveniment → dashboard, pierderi zero la reconectare, duplicate zero în agregate</li><li>Ce înseamnă „val neobișnuit” formulat ca regulă calculabilă, cu pragul stabilit din date măsurate (DE-312), nu ales la întâmplare</li><li>Ce nu intră în scop (de exemplu, analiza conținutului editărilor)</li></ul>"
         ],
         [
          "De ce",
-         "la nivel senior, arhitectura decurge din cerințe, nu din unelte la modă. Cifrele îți spun dacă ai nevoie de streaming."
+         "Un sistem de streaming fără SLO-uri nu poate fi operat: nu știi când e „stricat”. Regula de alertă scrisă înainte de cod te obligă să ai datele de care are nevoie."
         ],
         [
          "Verificare",
-         "fiecare SLO are un număr și un mod de măsurare."
+         "Fiecare SLO are lângă el metrica și locul unde o vei măsura."
         ]
        ]
       },
       {
        "n": 2,
-       "title": "Contractul de date",
+       "title": "<span class=\"tk k-spike\">DE-302 · Spike</span> Spike: înțelege EventStreams și măsoară fluxul real",
        "rows": [
         [
-         "Ce faci",
-         "definești schema evenimentului în JSON Schema: câmpuri obligatorii, tipuri, unități, un event_id unic (UUID, pentru deduplicare), event_time (când s-a făcut testul) separat de ingest_time și schema_version. Regula de evoluție: doar câmpuri noi, opționale."
+         "Cerere",
+         "Team lead: „Înainte de arhitectură, conectează-te la flux, citește documentația și măsoară. Vreau cifre reale despre debit, nu estimări.”"
+        ],
+        [
+         "Criterii de acceptare",
+         "<ul><li>Notă de descoperire: protocolul SSE, URL-ul <code>https://stream.wikimedia.org/v2/stream/recentchange</code>, reluarea cu <code>Last-Event-ID</code>, parametrul <code>since</code> (istoric de aproximativ 7–31 de zile, după stream), evenimentele „canary”, politica User-Agent</li><li>Câmpurile folosite, din schema oficială: <code>meta.id</code>, <code>meta.dt</code>, <code>meta.domain</code>, <code>type</code>, <code>bot</code>, <code>wiki</code>, <code>title</code>, <code>length</code>, <code>$schema</code></li><li>Debitul măsurat timp de 10 minute (evenimente pe secundă: medie și maxim), scris cu ora măsurătorii</li></ul>"
         ],
         [
          "De ce",
-         "contractul de date e acordul dintre producător și consumatori. Fără el, o schimbare la o stație strică toată platforma."
+         "Debitul real decide numărul de partiții și resursele. Mecanismul de reluare decide cum garantezi „fără pierderi”. Fără spike, ai alege la întâmplare."
         ],
         [
          "Verificare",
-         "un exemplu valid trece validarea, iar trei exemple invalide sunt respinse."
+         "Un script mic afișează evenimente reale și numără câte sosesc pe secundă; cifrele din notă vin din rularea lui."
+        ],
+        [
+         "Capcană",
+         "Fără un User-Agent descriptiv, serviciul răspunde cu 403. S-a întâmplat real în august 2025 unor clienți care nu îl setau."
         ]
        ]
       },
       {
        "n": 3,
-       "title": "Deciziile de arhitectură (ADR)",
+       "title": "<span class=\"tk k-doc\">DE-303 · Documentare</span> Design doc, ADR-uri și contractul de date",
        "rows": [
         [
-         "Ce faci",
-         "scrii 3–4 ADR-uri: de ce Kafka (față de scrierea direct în bază), de ce Spark Structured Streaming (față de Flink sau un consumer Python), de ce Delta Lake (față de Iceberg sau Parquet simplu), de ce Postgres pentru servire (față de ClickHouse)."
+         "Cerere",
+         "Team lead: „Ședința de arhitectură e joi. Vreau design doc-ul și ADR-urile cu cel puțin o alternativă respinsă fiecare.”"
+        ],
+        [
+         "Criterii de acceptare",
+         "<ul><li><code>docs/design.md</code>: diagrama, garanțiile (at-least-once la intrare, deduplicare în procesare), unde stă starea fiecărei componente</li><li>ADR-uri: Kafka ca buffer intern, Spark Structured Streaming, Delta Lake, PostgreSQL pentru serving</li><li>Contract de date pe baza schemei oficiale, cu versiunea <code>$schema</code> acceptată</li></ul>"
         ],
         [
          "De ce",
-         "un senior e evaluat după calitatea compromisurilor, nu după numărul de unelte. Scrii onest și când o unealtă e prea mare pentru volumul tău."
+         "Design doc-ul scoate la iveală întrebările grele înainte de cod: ce se întâmplă la o reconectare, unde se deduplică, cine deține starea. ADR-urile păstrează alternativele respinse."
         ],
         [
          "Verificare",
-         "fiecare ADR are cel puțin un dezavantaj asumat al variantei alese."
+         "Pentru fiecare componentă, design doc-ul răspunde la „ce se întâmplă dacă pică 1 oră?”."
         ]
        ]
       }
      ]
     },
     {
-     "name": "Faza B · Generare și ingestie",
+     "name": "Sprint 1 · Ingestie",
      "steps": [
       {
        "n": 4,
-       "title": "Simulatorul de producție",
+       "title": "<span class=\"tk k-chore\">DE-304 · Setup</span> Kafka local, cu interfață de inspecție",
        "rows": [
         [
-         "Ce faci",
-         "un script Python generează evenimente pentru 3 linii × 4 stații. Parametrii, setați din linia de comandă: rata de defecte a fiecărei stații, o stație care se degradează treptat, retestări (FAIL, apoi PASS la retest), dubluri, evenimente trimise cu 5–15 minute întârziere și, rar, câmpuri corupte."
+         "Cerere",
+         "Platform engineer-ul: „Kafka în KRaft, fără ZooKeeper. Și o interfață ca să vedem topicurile.”"
+        ],
+        [
+         "Criterii de acceptare",
+         "<ul><li>Kafka (imaginea <code>apache/kafka</code>) și Kafka UI în Docker Compose</li><li>Topicurile <code>wiki.recentchange.raw</code> și <code>wiki.recentchange.dlq</code>, cu numărul de partiții justificat de debitul măsurat în DE-302</li><li>Retenție setată explicit și notată în design</li></ul>"
         ],
         [
          "De ce",
-         "ai nevoie de date „realist de murdare” ca să testezi exact problemele pe care platforma trebuie să le rezolve."
+         "Kafka e bufferul care decuplează sursa de procesare: dacă Spark se oprește, evenimentele așteaptă. Partițiile și retenția sunt decizii de capacitate, deci le legi de măsurători."
         ],
         [
          "Verificare",
-         "evenimentele respectă contractul, iar „modul degradare” pornește pe o stație aleasă."
+         "<code>kafka-topics.sh --describe</code> arată partițiile și retenția alese; topicurile apar în interfață."
         ]
        ]
       },
       {
        "n": 5,
-       "title": "Kafka local",
+       "title": "<span class=\"tk k-feat\">DE-305 · Feature</span> Producer-ul: din SSE în Kafka, fără pierderi la reconectare",
        "rows": [
         [
-         "Ce faci",
-         "în Docker Compose pornești imaginea oficială apache/kafka (<a href=\"https://kafka.apache.org/43/getting-started/docker/\" target=\"_blank\" rel=\"noopener\">Kafka în Docker</a>) și o interfață web pentru Kafka. Din versiunea 4.0, Kafka rulează doar în mod KRaft, fără ZooKeeper (<a href=\"https://kafka.apache.org/blog/2025/03/18/apache-kafka-4.0.0-release-announcement/\" target=\"_blank\" rel=\"noopener\">Kafka 4.0</a>). Creezi topicul eol.test.results cu 6 partiții și retenție de 7 zile, plus eol.test.results.dlq pentru mesajele respinse."
+         "Cerere",
+         "Team lead: „Producer-ul e cea mai fragilă piesă. Trebuie să supraviețuiască deconectărilor și restarturilor fără să piardă evenimente.”"
+        ],
+        [
+         "Criterii de acceptare",
+         "<ul><li>User-Agent descriptiv pe fiecare conexiune</li><li>Fiecare eveniment publicat cu <code>key = wiki</code>, <code>acks=all</code>, <code>enable.idempotence=true</code></li><li><code>Last-Event-ID</code> salvat periodic (fișier sau topic de checkpoint) după confirmarea scrierii în Kafka, și folosit la repornire</li><li>Evenimentele canary filtrate</li></ul>"
         ],
         [
          "De ce",
-         "Kafka e un jurnal distribuit: mesajele rămân după citire, iar fiecare consumator își ține singur poziția (offset-ul). Partițiile dau paralelism, iar cheia station_id păstrează ordinea evenimentelor fiecărei stații."
+         "Garanția „fără pierderi” vine din ordine: salvezi poziția doar după ce Kafka a confirmat. Prețul e că la repornire pot apărea duplicate, de aceea deduplici mai departe, în DE-309."
         ],
         [
          "Verificare",
-         "în interfața web vezi topicul, partițiile și mesajele."
+         "Oprești producer-ul 2 minute și îl pornești: în Kafka nu există goluri de timp, iar duplicatele (același <code>meta.id</code>) sunt puține și le poți număra."
+        ],
+        [
+         "Capcană",
+         "Dacă salvezi poziția înainte de confirmarea Kafka, o cădere între cele două pierde evenimente fără urmă."
         ]
        ]
       },
       {
        "n": 6,
-       "title": "Producer-ul",
+       "title": "<span class=\"tk k-feat\">DE-306 · Feature</span> Validare și dead-letter queue",
        "rows": [
         [
-         "Ce faci",
-         "simulatorul publică în Kafka prin biblioteca confluent-kafka: cheia e station_id, valoarea e JSON-ul, cu <code>acks=all</code> și producer idempotent. Un callback de livrare scrie în log orice eroare."
+         "Cerere",
+         "Team lead: „Nu vreau ca un eveniment ciudat să oprească tot fluxul. Dar nici să dispară.”"
+        ],
+        [
+         "Criterii de acceptare",
+         "<ul><li>Validare minimă în producer: JSON valid și câmpurile obligatorii din contract</li><li>Evenimentele invalide merg în <code>wiki.recentchange.dlq</code>, cu motivul și eventul original</li><li>Contor de evenimente în DLQ, vizibil în monitorizare</li></ul>"
         ],
         [
          "De ce",
-         "<code>acks=all</code> și producer-ul idempotent fac ca reîncercările să nu piardă și să nu dubleze mesaje. Aceeași cheie ajunge mereu în aceeași partiție, deci ordinea pe stație e garantată."
-        ],
-        [
-         "Indiciu",
-         "obiectul Producer are metoda produce(), care pune mesajul într-un buffer, și metoda flush(), care așteaptă până pleacă tot din buffer."
+         "DLQ-ul separă „date greșite” de „sistem stricat”. Fluxul continuă, iar evenimentele problemă rămân pentru analiză și reprocesare."
         ],
         [
          "Verificare",
-         "după 5 minute de simulare, numărul de mesaje din topic e egal cu numărul trimis, citit din log."
+         "Trimiți manual un mesaj invalid în fluxul de test: ajunge în DLQ cu motivul, iar restul continuă."
         ]
        ]
       }
      ]
     },
     {
-     "name": "Faza C · Procesare în flux: bronze → silver → gold",
+     "name": "Sprint 2 · Procesare și serving",
      "steps": [
       {
        "n": 7,
-       "title": "Mediul Spark",
+       "title": "<span class=\"tk k-chore\">DE-307 · Setup</span> Mediul Spark cu Delta Lake",
        "rows": [
         [
-         "Ce faci",
-         "instalezi PySpark și delta-spark în versiuni compatibile, după tabelul oficial Delta; de exemplu PySpark 4.1.x cu Delta Lake 4.3.x (<a href=\"https://docs.delta.io/releases/\" target=\"_blank\" rel=\"noopener\">compatibilitate Delta</a>). Spark 4 cere Java 17 sau mai nou (<a href=\"https://spark.apache.org/releases/spark-release-4-0-0.html\" target=\"_blank\" rel=\"noopener\">Spark 4.0</a>). Pachetul pentru Kafka (spark-sql-kafka) are exact versiunea Spark."
+         "Cerere",
+         "Platform engineer-ul: „Alege versiuni compatibile din tabelul oficial Delta. Fără ghicit.”"
+        ],
+        [
+         "Criterii de acceptare",
+         "<ul><li>Java 17, PySpark și delta-spark în versiuni compatibile, conform tabelului Delta</li><li>Pachetul Kafka pentru Spark în aceeași versiune ca Spark</li><li>Un test care scrie și citește un tabel Delta mic</li></ul>"
         ],
         [
          "De ce",
-         "majoritatea erorilor de început în Spark vin din versiuni nepotrivite între Spark, Delta, Scala și Java. Le fixezi o dată și le scrii în README."
+         "Incompatibilitățile de versiuni sunt o cauză des întâlnită de zile pierdute. Tabelul oficial de compatibilitate e sursa, nu un tutorial vechi."
         ],
         [
          "Verificare",
-         "un script mic scrie și citește un tabel Delta local."
+         "Scriptul de test scrie un tabel Delta și îl citește înapoi, iar <code>DESCRIBE HISTORY</code> arată o versiune."
         ]
        ]
       },
       {
        "n": 8,
-       "title": "Kafka → bronze",
+       "title": "<span class=\"tk k-feat\">DE-308 · Feature</span> Bronze: Kafka în Delta, append",
        "rows": [
         [
-         "Ce faci",
-         "un job Structured Streaming citește topicul (readStream, formatul kafka) și scrie append în tabelul Delta bronze.eol_events: valoarea brută ca text, cheia, partiția, offset-ul, timestamp-ul Kafka și ingest_time. Fiecare job are propriul director de checkpoint, iar trigger-ul rulează la 10–30 de secunde."
+         "Cerere",
+         "Team lead: „Primul strat păstrează tot, exact cum a venit, plus metadatele Kafka.”"
+        ],
+        [
+         "Criterii de acceptare",
+         "<ul><li>Job de streaming care citește din <code>wiki.recentchange.raw</code> și scrie în <code>lakehouse/bronze/recentchange</code></li><li>Coloane: <code>value</code> ca text, <code>key</code>, <code>partition</code>, <code>offset</code>, timestamp Kafka, <code>ingest_date</code></li><li>Checkpoint propriu; partiționare pe <code>ingest_date</code></li></ul>"
         ],
         [
          "De ce",
-         "bronze păstrează exact ce a venit, inclusiv mesajele stricate, ca să poți reprocesa oricând. Checkpoint-ul memorează offset-urile, deci după un restart jobul continuă exact de unde a rămas."
+         "Bronze e asigurarea ta: orice bug din straturile următoare se repară reprocesând din bronze. Checkpoint-ul ține minte offset-urile, deci repornirea continuă de unde a rămas."
         ],
         [
          "Verificare",
-         "oprești brutal jobul și îl repornești; rândurile din bronze se potrivesc cu offset-urile, fără pierderi și fără dubluri."
-        ],
-        [
-         "Capcană",
-         "ține tabelele Delta pe disc local până la Faza E. Nu folosi MinIO ca S3 local: din octombrie 2025 nu mai are imagini Docker oficiale, iar din decembrie 2025 e în mentenanță (<a href=\"https://itsfoss.com/news/minio-moves-away-from-open-source/\" target=\"_blank\" rel=\"noopener\">It&#x27;s FOSS</a>). Dacă vrei totuși un S3 local, SeaweedFS e alternativa cea mai apropiată."
+         "Oprești și repornești jobul: numărul de rânduri crește continuu, iar pentru fiecare partiție offset-urile din bronze nu au goluri."
         ]
        ]
       },
       {
        "n": 9,
-       "title": "Bronze → silver: validare și deduplicare",
+       "title": "<span class=\"tk k-feat\">DE-309 · Feature</span> Silver: parsare, timp de eveniment și deduplicare",
        "rows": [
         [
-         "Ce faci",
-         "un al doilea stream citește bronze, parsează JSON-ul cu schema (from_json) și aplică regulile contractului. Evenimentele invalide merg în quarantine.eol_events, cu motivul respingerii. Cele valide trec prin withWatermark pe event_time (15 minute) și dropDuplicatesWithinWatermark pe event_id, apoi ajung în silver.eol_events."
+         "Cerere",
+         "Team lead: „Producer-ul garantează cel puțin o dată. Aici transformăm asta în exact o dată, pentru analiză.”"
+        ],
+        [
+         "Criterii de acceptare",
+         "<ul><li>Parsare cu schema din contract; rândurile care nu se parsează merg în carantină</li><li><code>event_time</code> din <code>meta.dt</code>, separat de timpul de procesare</li><li>Deduplicare după <code>meta.id</code>, cu watermark</li><li>Normalizare: <code>wiki</code>, <code>type</code>, <code>bot</code>, diferența de lungime <code>length.new − length.old</code></li></ul>"
         ],
         [
          "De ce",
-         "watermark-ul spune cât aștepți datele întârziate și limitează memoria necesară deduplicării. Carantina te ajută să nu pierzi datele proaste și să nu strici datele bune."
+         "Timpul evenimentului spune când s-a întâmplat ceva, nu când a ajuns la tine; agregatele se fac pe el. Watermark-ul limitează câtă stare ține Spark pentru deduplicare."
         ],
         [
          "Verificare",
-         "dublurile trimise intenționat nu apar în silver, iar mesajele corupte apar în carantină, cu motiv."
+         "Publici intenționat același eveniment de două ori în Kafka: în silver apare o singură dată."
         ]
        ]
       },
       {
        "n": 10,
-       "title": "Logica FPY",
+       "title": "<span class=\"tk k-feat\">DE-310 · Feature</span> Gold: agregatele de activitate",
        "rows": [
         [
-         "Ce faci",
-         "definești formal FPY-ul: pentru fiecare serial și stație contează doar primul test. Marchezi primul test în silver, de exemplu cu un MERGE în foreachBatch care inserează perechea serial–stație doar dacă nu există. Apoi agregi pe ferestre de 1 și 15 minute, pe linie și stație: unități testate, unități trecute din prima, FPY."
+         "Cerere",
+         "Echipa de cercetare: „Vrem pe minut și pe oră: editări pe wiki, procentul de boți, pagini noi și volumul de text schimbat.”"
+        ],
+        [
+         "Criterii de acceptare",
+         "<ul><li>Ferestre de 1 minut și 1 oră pe <code>event_time</code>, pe <code>wiki</code></li><li>Metrici: editări, pagini noi (<code>type = \"new\"</code>), procent boți, suma diferenței absolute de lungime</li><li>Top pagini editate pe oră, ca tabel separat</li><li>Agregatele actualizate corect când sosesc evenimente întârziate, în limita watermark-ului</li></ul>"
         ],
         [
          "De ce",
-         "aici vezi diferența dintre timpul evenimentului și timpul procesării, plus ferestrele și starea. Retestările ar umfla FPY-ul dacă nu le tratezi separat."
+         "Gold răspunde direct la întrebările business-ului. Ferestrele pe timpul evenimentului, cu watermark, dau rezultate corecte chiar dacă evenimentele sosesc în altă ordine."
         ],
         [
          "Verificare",
-         "un test pytest, pe un DataFrame mic, arată că un produs FAIL urmat de un retest PASS nu se numără „trecut din prima”."
+         "Pentru un minut din trecut, recalculezi metricile din silver cu o interogare batch și obții aceleași valori ca în gold."
         ]
        ]
       },
       {
        "n": 11,
-       "title": "Servirea live: Postgres + Grafana",
+       "title": "<span class=\"tk k-feat\">DE-311 · Feature</span> Serving și dashboard live",
        "rows": [
         [
-         "Ce faci",
-         "agregatele pe ferestre se scriu prin foreachBatch, cu upsert, în tabelul Postgres serving.fpy_1min (cheia: începutul ferestrei, linia, stația). În Grafana, conectat la Postgres, faci panouri pentru FPY-ul live pe linie și stație și pentru Pareto-ul defectelor din ultima oră."
+         "Cerere",
+         "Echipa de cercetare: „Dashboard-ul trebuie să se actualizeze singur și să se încarce repede.”"
+        ],
+        [
+         "Criterii de acceptare",
+         "<ul><li>Agregatele de 1 minut copiate în PostgreSQL cu upsert, în <code>foreachBatch</code></li><li>Grafana conectată la Postgres: activitate pe wiki, procent boți, pagini noi, top pagini</li><li>Un panou de prospețime: vârsta ultimului minut din serving</li><li>Atribuirea sursei pe dashboard</li></ul>"
         ],
         [
          "De ce",
-         "lakehouse-ul e pentru istoric și analize, iar un ecran live are nevoie de o bază rapidă pe date mici. Upsert-ul face scrierea idempotentă: un micro-batch reprocesat nu dublează nimic."
+         "Lacul e optimizat pentru volume mari, nu pentru zeci de citiri pe secundă. Un tabel mic de serving, actualizat incremental, ține dashboard-ul rapid."
         ],
         [
          "Verificare",
-         "pornești „modul degradare” în simulator, iar FPY-ul stației scade vizibil în Grafana în mai puțin de un minut."
+         "Dashboard-ul se reîmprospătează singur, iar vârsta ultimului minut rămâne sub SLO-ul din DE-301."
         ]
        ]
       },
       {
        "n": 12,
-       "title": "Alertarea",
+       "title": "<span class=\"tk k-feat\">DE-312 · Feature</span> Alerta pentru valuri de editări",
        "rows": [
         [
-         "Ce faci",
-         "o regulă de alertă în Grafana trimite o notificare (email sau Telegram) când FPY-ul pe 15 minute al unei stații scade sub prag. Regula se aplică doar dacă stația a testat un minim de unități, de exemplu 20."
+         "Cerere",
+         "Echipa de cercetare: „Pragul să nu fie ales din burtă. Vrem să știm de ce e acolo.”"
+        ],
+        [
+         "Criterii de acceptare",
+         "<ul><li>Nivelul obișnuit al fiecărei wiki calculat din date reale (de exemplu, mediana pe ultimele ore din serving)</li><li>Regula: rata curentă depășește de k ori nivelul obișnuit, cu volum minim; k ales după ce te uiți la câte alerte ar fi produs pe istoricul tău</li><li>Alerta trimisă într-un contact point (email sau Telegram), testată</li></ul>"
         ],
         [
          "De ce",
-         "volumul minim previne alarmele false: 2 teste cu un FAIL înseamnă 50% FPY, dar nu o problemă reală. O alertă bună cere o acțiune."
+         "O alertă bună e rară și utilă. Pragul ales din istoric îți spune dinainte câte alerte vei primi; altfel echipa ajunge să le ignore."
         ],
         [
          "Verificare",
-         "alerta pornește la degradare și se închide singură când stația revine."
+         "Pe istoricul colectat, calculezi câte alerte ar fi apărut cu pragul ales. Notezi numărul în PR, iar contact point-ul trece testul de trimitere."
         ]
        ]
       }
      ]
     },
     {
-     "name": "Faza D · Lakehouse, batch și calitate",
+     "name": "Sprint 3 · Operare",
      "steps": [
       {
        "n": 13,
-       "title": "Joburi batch cu Airflow",
+       "title": "<span class=\"tk k-ops\">DE-313 · Operare</span> Observabilitate: lag, debit și prospețime",
        "rows": [
         [
-         "Ce faci",
-         "refolosești Airflow din Proiectul 2. Un DAG zilnic generează raportul pe tură (FPY, top 5 defecte, stațiile cu probleme) în gold.daily_shift_quality, rulează OPTIMIZE și VACUUM pe tabelele Delta și verifică procentul din carantină (sub 1%)."
+         "Cerere",
+         "SRE-ul echipei: „Vreau să văd sănătatea sistemului dintr-o privire și să fiu anunțat înainte să afle utilizatorii.”"
+        ],
+        [
+         "Criterii de acceptare",
+         "<ul><li>Prometheus și kafka-exporter în Compose; consumer lag pe topic și partiție</li><li>Dashboard „Sănătatea platformei”: debit de intrare, lag, mesaje în DLQ, prospețimea fiecărui strat</li><li>Alerte: lag în creștere pentru mai mult de câteva minute; prospețime peste SLO</li></ul>"
         ],
         [
          "De ce",
-         "streaming-ul scrie multe fișiere mici, care încetinesc interogările; compactarea le unește. Platformele reale combină streaming-ul pentru live cu batch-ul pentru rapoarte și mentenanță."
+         "Monitorizezi simptomele pe care le simte utilizatorul (prospețime, latență) și cauzele care le preced (lag). Fără ele, afli de probleme de la echipa de cercetare."
         ],
         [
          "Verificare",
-         "numărul de fișiere al tabelului scade după OPTIMIZE, iar raportul zilnic apare singur."
+         "Oprești jobul Spark 3 minute: lag-ul crește pe dashboard, iar alerta se declanșează și apoi se rezolvă după repornire."
         ]
        ]
       },
       {
        "n": 14,
-       "title": "Reprocesare și time travel",
+       "title": "<span class=\"tk k-ops\">DE-314 · Operare</span> Mentenanța tabelelor Delta",
        "rows": [
         [
-         "Ce faci",
-         "introduci intenționat un bug în logica FPY, îl corectezi și reprocesezi o zi din bronze cu un job batch care rescrie doar intervalul afectat (opțiunea replaceWhere). Compari versiunea veche cu cea nouă prin time travel în Delta."
+         "Cerere",
+         "SRE-ul: „Streaming-ul face multe fișiere mici. Programează compactarea și curățarea.”"
+        ],
+        [
+         "Criterii de acceptare",
+         "<ul><li>DAG Airflow zilnic: <code>OPTIMIZE</code> pe bronze, silver și gold; <code>VACUUM</code> cu retenție aleasă conștient</li><li>Numărul de fișiere și dimensiunea medie, înainte și după, notate</li></ul>"
         ],
         [
          "De ce",
-         "în producție, bug-urile se întâmplă. Platforma trebuie să poată reface istoricul în siguranță."
+         "Fișierele mici încetinesc citirile și cresc costurile. Retenția din <code>VACUUM</code> decide cât de departe în trecut poți face time travel, deci e o decizie de operare, nu un detaliu."
         ],
         [
          "Verificare",
-         "ai un runbook testat, „Cum reprocesez ziua X”."
+         "Numărul de fișiere scade după <code>OPTIMIZE</code>, iar interogarea de verificare din DE-310 dă același rezultat."
         ]
        ]
       },
       {
        "n": 15,
-       "title": "Evoluția schemei",
+       "title": "<span class=\"tk k-inc\">DE-315 · Incident</span> Incident: 403 de la EventStreams",
        "rows": [
         [
-         "Ce faci",
-         "adaugi în simulator un câmp nou, opțional, firmware_version, cu schema_version 2. Actualizezi contractul, iar pipeline-ul merge mai departe fără oprire."
+         "Cerere",
+         "Alertă de prospețime: nu mai intră evenimente. Logul producer-ului arată răspunsuri HTTP 403 cu un mesaj care cere un User-Agent și respectarea politicii pentru roboți."
+        ],
+        [
+         "Criterii de acceptare",
+         "<ul><li>Cauza identificată (de exemplu, User-Agent pierdut într-o refactorizare sau o bibliotecă actualizată)</li><li>Remediere și test automat care verifică antetul trimis</li><li>Golul recuperat cu <code>Last-Event-ID</code> sau <code>since</code>; verificat că nu există goluri</li><li>Postmortem și pas nou în runbook</li></ul>"
         ],
         [
          "De ce",
-         "sursele se schimbă mereu. Un pipeline matur primește schimbările compatibile și le respinge pe cele incompatibile."
+         "Acesta e un incident real din ecosistem: în august 2025, clienții fără User-Agent au primit 403. Un test pentru o regulă externă previne repetarea."
         ],
         [
          "Verificare",
-         "evenimentele v1 și v2 coexistă în silver, iar un eveniment fără un câmp obligatoriu ajunge în carantină."
+         "Testul pică dacă cineva scoate antetul. După recuperare, numărul de evenimente pe minut nu are o gaură în intervalul incidentului."
         ]
        ]
       },
       {
        "n": 16,
-       "title": "Interogări ad-hoc pe lakehouse",
+       "title": "<span class=\"tk k-inc\">DE-316 · Incident</span> Incident: producer-ul a stat oprit două ore",
        "rows": [
         [
-         "Ce faci",
-         "dintr-un notebook citești tabelele Delta cu DuckDB (extensia delta) și faci Pareto-ul defectelor pe o lună și comparația LHD față de RHD."
+         "Cerere",
+         "Mașina care rula producer-ul a repornit noaptea, iar procesul n-a pornit automat. Dashboard-ul are o gaură de două ore."
+        ],
+        [
+         "Criterii de acceptare",
+         "<ul><li>Recuperarea intervalului din istoricul serviciului (<code>since</code> sau ultimul checkpoint), cât timp e în fereastra de istoric</li><li>Deduplicarea din silver absoarbe suprapunerea; agregatele din gold se recalculează pentru interval</li><li>Producer-ul pornește automat după restart (politica <code>restart</code> din Compose sau un serviciu de sistem)</li></ul>"
         ],
         [
          "De ce",
-         "lakehouse-ul folosește formate deschise, deci motoare diferite citesc aceleași date fără copiere: Spark pentru procesare, DuckDB pentru analize rapide."
+         "Istoricul limitat al sursei (aproximativ 7–31 de zile) e fereastra în care un incident se poate repara complet. Dincolo de ea, datele sunt pierdute, deci timpul de reacție contează."
         ],
         [
          "Verificare",
-         "FPY-ul calculat în DuckDB e egal cu cel din Spark pentru aceeași zi."
+         "După recuperare, numărul de evenimente pe minut în intervalul incidentului arată ca în zilele obișnuite, iar numărul de duplicate din silver e zero."
+        ]
+       ]
+      },
+      {
+       "n": 17,
+       "title": "<span class=\"tk k-ops\">DE-317 · Operare</span> Reprocesare după un bug în gold",
+       "rows": [
+        [
+         "Cerere",
+         "Echipa de cercetare: „Procentul de boți pare prea mic din săptămâna trecută.” Găsești un bug: un filtru greșit pe <code>bot</code>."
+        ],
+        [
+         "Criterii de acceptare",
+         "<ul><li>Bug-ul reparat, cu test care l-ar fi prins</li><li>Intervalul afectat recalculat din silver și rescris în gold cu <code>replaceWhere</code></li><li>Diferența înainte/după măsurată cu time travel și comunicată</li></ul>"
+        ],
+        [
+         "De ce",
+         "Straturile bronze și silver fac reparațiile posibile fără să reciteşti sursa. Time travel îți dă dovada exactă a ce s-a schimbat."
+        ],
+        [
+         "Verificare",
+         "Interogarea pe <code>versionAsOf</code> arată valorile vechi, iar cea curentă le arată pe cele corecte, doar pentru intervalul afectat."
+        ]
+       ]
+      },
+      {
+       "n": 18,
+       "title": "<span class=\"tk k-req\">DE-318 · Cerere nouă</span> Schimbare de schemă la sursă",
+       "rows": [
+        [
+         "Cerere",
+         "Contractul acceptă o anumită versiune <code>$schema</code>. Monitorizarea arată evenimente cu o versiune nouă sau un câmp nou."
+        ],
+        [
+         "Criterii de acceptare",
+         "<ul><li>Versiunile <code>$schema</code> numărate în silver și afișate în monitorizare</li><li>Regula: câmpuri noi opționale acceptate (evoluție de schemă în Delta), schimbări incompatibile trimise în carantină cu alertă</li><li>Contractul actualizat, cu data</li></ul>"
+        ],
+        [
+         "De ce",
+         "Schemele evoluează. Diferența dintre o schimbare compatibilă și una incompatibilă decide dacă fluxul continuă sau se oprește controlat."
+        ],
+        [
+         "Verificare",
+         "Injectezi în topicul de test un eveniment cu un câmp nou: intră în silver. Unul cu un tip schimbat ajunge în carantină și declanșează alerta."
+        ]
+       ]
+      },
+      {
+       "n": 19,
+       "title": "<span class=\"tk k-ops\">DE-319 · Operare</span> Test de încărcare prin reluarea istoricului",
+       "rows": [
+        [
+         "Cerere",
+         "SRE-ul: „Câte evenimente pe secundă putem procesa? Vreau un număr măsurat, nu o estimare.”"
+        ],
+        [
+         "Criterii de acceptare",
+         "<ul><li>Un consumator de test pornit cu <code>since</code> cu câteva ore în urmă, care citește istoricul cât de repede poate</li><li>Debitul maxim și latența p95 măsurate, cu resursele folosite</li><li>Ajustări (partiții, <code>trigger</code>, <code>spark.sql.shuffle.partitions</code>) cu tabel înainte/după</li></ul>"
+        ],
+        [
+         "De ce",
+         "Reluarea istoricului e un test de încărcare cu date reale, fără generator inventat. Rezultatul îți spune de câte ori poți crește volumul înainte să ai nevoie de resurse noi."
+        ],
+        [
+         "Verificare",
+         "Tabelul din <code>docs/capacity.md</code> are, pentru fiecare configurație, debitul și latența măsurate și raportul față de debitul normal din DE-302."
+        ],
+        [
+         "Capcană",
+         "Folosește istoricul cu moderație și un singur consumator: e un serviciu public, iar politica cere să nu-l suprasoliciți."
         ]
        ]
       }
      ]
     },
     {
-     "name": "Faza E · Producție: observabilitate, cloud, CI/CD",
+     "name": "Sprint 4 · Cloud și predare",
      "steps": [
       {
-       "n": 17,
-       "title": "Observabilitatea platformei",
-       "rows": [
-        [
-         "Ce faci",
-         "Prometheus colectează consumer lag-ul (prin kafka-exporter) și metricile joburilor Spark. În Grafana faci dashboard-ul „Sănătatea platformei”, cu alerte pentru lag și pentru prospețime (ultimul eveniment din silver mai vechi de 2 minute)."
-        ],
-        [
-         "De ce",
-         "trebuie să deosebești „datele sunt proaste” de „pipeline-ul s-a oprit” înainte să observe utilizatorul. Consumer lag-ul arată câte mesaje ai rămas în urmă."
-        ],
-        [
-         "Indiciu",
-         "obiectul StreamingQuery are proprietatea lastProgress, cu rândurile procesate pe secundă și durata ultimului micro-batch."
-        ],
-        [
-         "Verificare",
-         "oprești jobul Spark și în câteva minute primești alerta de lag sau de prospețime."
-        ]
-       ]
-      },
-      {
-       "n": 18,
-       "title": "Cloud cu Terraform",
-       "rows": [
-        [
-         "Ce faci",
-         "deschizi un cont AWS și setezi imediat un buget cu alertă. Conturile noi primesc 100 USD credit la înscriere și încă până la 100 USD din activități, pe un plan gratuit de cel mult 6 luni (<a href=\"https://aws.amazon.com/about-aws/whats-new/2025/07/aws-free-tier-credits-month-free-plan\" target=\"_blank\" rel=\"noopener\">AWS</a>). Cu Terraform creezi un bucket S3 (versionare, criptare, acces public blocat) și un utilizator IAM cu drepturi doar pe el. Muți tabelele Delta pe S3 și rulezi <code>terraform destroy</code> la final de sesiune."
-        ],
-        [
-         "De ce",
-         "infrastructura ca și cod e reproductibilă, revizuită în pull request și ștearsă cu o comandă, deci costurile rămân sub control. Drepturile minime limitează paguba unei chei scăpate."
-        ],
-        [
-         "Verificare",
-         "<code>terraform plan</code> arată exact resursele așteptate, iar jobul scrie în S3."
-        ],
-        [
-         "",
-         "Atenție: Delta pe S3 e sigur când scrie un singur driver Spark; pentru scrieri concurente din mai multe clustere, urmează ghidul Delta pentru S3."
-        ],
-        [
-         "",
-         "Variantă fără AWS: Databricks Free Edition. Are doar compute serverless, acces la internet limitat la domenii de încredere și cel mult 5 task-uri de job simultane (<a href=\"https://docs.databricks.com/aws/en/getting-started/free-edition-limitations\" target=\"_blank\" rel=\"noopener\">limitele Free Edition</a>). Kafka-ul tău local nu e accesibil de acolo, așa că rulezi simulatorul într-un notebook care scrie fișiere JSON, iar Auto Loader le citește ca stream. E și ideea proiectului Lakehouse din roadmap-ul Data With Baraa."
-        ]
-       ]
-      },
-      {
-       "n": 19,
-       "title": "CI/CD și testare",
-       "rows": [
-        [
-         "Ce faci",
-         "workflow-ul din GitHub Actions rulează ruff, pytest (transformările Spark pe DataFrame-uri mici, în mod local) și validarea contractului, plus <code>terraform fmt</code>, <code>terraform validate</code> și <code>terraform plan</code> pe pull request. Credențialele AWS vin prin OIDC, nu ca chei salvate în repo. Un test de integrare pornește Docker Compose, rulează simulatorul 2 minute și verifică numărătorile."
-        ],
-        [
-         "De ce",
-         "în streaming, un bug ajunge în producție în câteva secunde. Testele automate sunt plasa de siguranță."
-        ],
-        [
-         "Verificare",
-         "un pull request cu o schimbare incompatibilă de schemă e blocat."
-        ]
-       ]
-      },
-      {
        "n": 20,
-       "title": "Test de încărcare și costuri",
+       "title": "<span class=\"tk k-ops\">DE-320 · Operare</span> Opțional: infrastructura în cloud, ca cod",
        "rows": [
         [
-         "Ce faci",
-         "rulezi simulatorul de 50 de ori mai repede și măsori latența de la eveniment la Postgres, lag-ul, CPU-ul și memoria. Ajustezi numărul de partiții, intervalul trigger-ului și partițiile de shuffle. Estimezi costul lunar în cloud pentru volumul real: GB stocați, cereri, compute."
+         "Cerere",
+         "Team lead: „Pregătim mutarea lacului în cloud. Infrastructura doar prin Terraform, cu buget și fără chei în GitHub.”"
+        ],
+        [
+         "Criterii de acceptare",
+         "<ul><li>Bucket S3 cu versionare, criptare și acces public blocat, creat cu Terraform</li><li>Alertă de buget activă înainte de orice resursă</li><li>CI: <code>terraform fmt</code>, <code>validate</code>, <code>plan</code> la fiecare PR, cu autentificare OIDC</li><li><code>terraform destroy</code> documentat și testat</li></ul>"
         ],
         [
          "De ce",
-         "un senior știe unde cedează sistemul și cât costă. Cifrele măsurate intră în README."
+         "Infrastructura ca cod face mediile reproductibile și revizuibile. OIDC elimină cheile de lungă durată din repo. Bugetul te protejează de surprize."
         ],
         [
          "Verificare",
-         "ai un tabel „volum → latență” cu cifre din testele tale."
+         "<code>terraform plan</code> rulează în CI fără secrete AWS stocate, iar <code>destroy</code> lasă contul fără resurse."
         ]
        ]
       },
       {
        "n": 21,
-       "title": "Documentația de producție",
+       "title": "<span class=\"tk k-doc\">DE-321 · Documentare</span> Predarea: runbook-uri, catalog și tura de gardă",
        "rows": [
         [
-         "Ce faci",
-         "README cu arhitectura, ADR-urile, SLO-urile și runbook-urile (Kafka căzut, job Spark oprit, lag mare, reprocesare, schemă nouă). Adaugi un catalog de date: descrierea fiecărui tabel, proprietarul, prospețimea. Scrii regulile de securitate: secretele, drepturile IAM, pseudonimizarea operatorului."
+         "Cerere",
+         "Team lead: „Din luna viitoare intră și alți colegi în tura de gardă. Trebuie să poată opera sistemul fără tine.”"
+        ],
+        [
+         "Criterii de acceptare",
+         "<ul><li>README cu pornirea în 3 comenzi și diagrama</li><li>Runbook pentru fiecare alertă: ce înseamnă, cum verifici, cum repari, când escaladezi</li><li>Catalog: fiecare tabel cu descriere, proprietar, prospețime, granularitate</li><li>Postmortem-urile din DE-315 și DE-316 legate din runbook</li></ul>"
         ],
         [
          "De ce",
-         "un sistem fără documentație de operare nu e gata de producție."
+         "Un sistem e gata când poate fi operat de altcineva. Runbook-urile legate direct de alerte scurtează timpul de reparare."
         ],
         [
          "Verificare",
-         "cineva nou poate opera platforma o zi doar cu runbook-urile."
+         "Un coleg (sau tu, după o săptămână de pauză) rezolvă un incident simulat folosind doar runbook-ul."
         ]
        ]
       }
@@ -1176,37 +1359,20 @@
     }
    ],
    "done": [
-    "Simulatorul, Kafka, Spark, Postgres și Grafana pornesc din Docker Compose",
-    "Bronze, silver și gold se actualizează continuu, iar checkpoint-urile supraviețuiesc unui restart",
-    "Dublurile și întârzierile sunt tratate, iar evenimentele invalide ajung în carantină",
-    "FPY-ul live apare în Grafana în sub 60 de secunde, cu alertă funcțională",
-    "DAG-ul zilnic face raportul pe tură, compactarea și verificările",
-    "Reprocesarea unei zile din bronze și schema v2 sunt demonstrate",
-    "Tabelele Delta rulează pe S3 (sau în Databricks), iar infrastructura e în Terraform",
-    "CI-ul, testul de încărcare, ADR-urile și runbook-urile sunt gata"
+    "SLO-urile sunt scrise și măsurate pe dashboard",
+    "Producer-ul supraviețuiește restarturilor fără goluri, verificat prin test",
+    "Silver nu are duplicate; gold se verifică printr-un calcul batch",
+    "Dashboard-ul live respectă SLO-ul de prospețime",
+    "Alerta de val are pragul justificat pe istoric și a fost testată",
+    "Monitorizarea arată lag, debit, DLQ și prospețime, cu alerte",
+    "Ambele incidente au postmortem, remediere testată și pas în runbook",
+    "Capacitatea e măsurată prin reluarea istoricului",
+    "Un coleg operează sistemul doar din runbook-uri"
    ],
-   "impactHtml": "<ul><li>Pentru business: o stație care se degradează devine vizibilă și alarmată în minute, nu în raportul de a doua zi, deci înainte să producă un lot mare de rebut. Istoricul complet permite analize de cauză (defect × variantă × stație), iar raportul pe tură se generează singur și poate alimenta direct ședința QRQC.</li><li>Pentru carieră: arăți competențe de Senior: arhitectură, streaming, lakehouse, infrastructură ca și cod, observabilitate, SLO-uri și costuri. Domeniul, calitatea în producția auto, îl cunoști din interior, iar asta te diferențiază la interviu.</li></ul>",
-   "ideas": "<ol><li>Streaming-ul se justifică doar când latența aduce valoare; aici, oprirea rebutului.</li><li>Timpul evenimentului, watermark-ul și checkpoint-ul fac streaming-ul corect.</li><li>Kafka e un jurnal cu retenție, deci mesajele se pot reciti.</li><li>Lakehouse-ul (Delta) combină fișiere ieftine cu tranzacții ACID și time travel.</li><li>O platformă de producție înseamnă cod, infrastructură, teste, observabilitate, runbook-uri și costuri.</li></ol>",
-   "misc": "<ul><li>„Streaming-ul e mereu mai bun decât batch-ul.” E mai scump și mai complex; îl folosești doar unde latența contează.</li><li>„Kafka e o coadă: mesajul dispare după citire.” Kafka e un jurnal: mesajele rămân până expiră retenția, iar mai mulți consumatori citesc independent.</li><li>„Exactly-once vine de la sine.” Depinde de tot lanțul: producer idempotent, checkpoint și o destinație tranzacțională sau idempotentă (Delta, upsert).</li><li>„Delta Lake e un format de fișier.” E un format de tabel: un jurnal de tranzacții peste fișiere Parquet.</li><li>„Pentru orice volum ai nevoie de Spark.” La 1–2 evenimente pe secundă ar ajunge un consumer Python cu Postgres. Alegi Spark ca să înveți scalarea și scrii asta onest în ADR.</li></ul>",
-   "explore": "<ul><li>Rescrie logica FPY în Apache Flink (PyFlink) și compară cu Spark.</li><li>Încearcă Apache Iceberg în locul Delta Lake.</li><li>Servește datele live din ClickHouse în loc de Postgres.</li><li>Mută platforma pe Kubernetes, local cu kind.</li><li>Adaugă detecția anomaliilor pe valorile măsurate, ca punte spre Data Science.</li><li>Testează modul Real-Time din Spark 4.3, care acum suportă și operații cu stare, și compară-l cu micro-batch-ul (<a href=\"https://databricks.com/blog/introducing-apache-spark-43-now-available-databricks-runtime-19\" target=\"_blank\" rel=\"noopener\">Databricks</a>).</li></ul>"
+   "impactHtml": "<ul><li>Pentru echipa de cercetare: activitate în timp real cu garanții măsurate și alerte în care se poate avea încredere.</li><li>Pentru tine: ai lucrat cu problemele reale ale unui sistem de streaming: reluare, duplicate, timp de eveniment, schema, capacitate, incidente, predare. Sunt subiectele unui interviu de Senior Data Engineer.</li><li>Pentru organizație: tiparul de platformă se poate refolosi pentru orice flux de evenimente.</li></ul>",
+   "ideas": "<ol><li>SLO-urile și regula de alertă se scriu înainte de cod.</li><li>Debitul și capacitatea se măsoară pe date reale, nu se estimează.</li><li>„Fără pierderi” vine din ordine: salvezi poziția după confirmare.</li><li>La intrare ai cel puțin o dată, iar în silver deduplici ca să obții exact o dată.</li><li>Agregatele se fac pe timpul evenimentului, cu watermark.</li><li>Bronze și time travel fac orice bug reparabil.</li><li>Istoricul limitat al sursei e fereastra ta de recuperare.</li><li>Un sistem e gata când îl poate opera altcineva.</li></ol>",
+   "misc": "<ul><li>„Kafka garantează exact o dată, deci nu am duplicate.” Reconectările la sursă și restarturile produc duplicate; le elimini explicit.</li><li>„Timpul de procesare e destul de bun.” Evenimentele întârziate ajung în fereastra greșită.</li><li>„Un prag de alertă se alege din experiență.” Fără istoric, nu știi câte alerte va produce.</li><li>„Streaming înseamnă că nu mai am nevoie de batch.” Reprocesarea, mentenanța și verificările sunt batch.</li><li>„Dacă sursa e publică, pot citi oricât.” Există politici de utilizare; le respecți.</li></ul>",
+   "explore": "<ul><li>Adaugă al doilea stream (de exemplu, crearea de pagini) cu același tipar.</li><li>Înlocuiește Spark cu Flink pentru gold și compară latența.</li><li>Publică gold-ul în S3 și interoghează-l cu DuckDB prin extensia delta.</li><li>Adaugă un model de detecție de anomalii și compară-l cu regula simplă.</li></ul>"
   }
- ],
- "intro": {
-  "overview": "<p>Cele trei proiecte construiesc același tip de sistem la scări tot mai mari: datele pleacă dintr-o sursă și ajung într-un dashboard care susține o decizie. Fă-le în ordine, pentru că fiecare refolosește ce ai construit în cel dinainte.</p><p>Legătura cu roadmap-urile tale din Notion:</p><ul><li>Proiectul 1 este proiectul din Etapa 4 a <a href=\"https://app.notion.com/p/3fc717110103812ea63bf19129b938f5\" target=\"_blank\" rel=\"noopener\">Master Roadmap</a>: API public → Python → PostgreSQL → dashboard, cu job programat.</li><li>Proiectul 2 reface <a href=\"https://app.notion.com/p/8c371711010383a2be5281b3fbfe194a\" target=\"_blank\" rel=\"noopener\">proiectul SQL Data Warehouse</a> din roadmap-ul Data With Baraa cu unelte moderne: dbt și Airflow.</li><li>Proiectul 3 extinde <a href=\"https://app.notion.com/p/a87717110103834282db818513c6287c\" target=\"_blank\" rel=\"noopener\">proiectul Lakehouse</a> din roadmap-ul Data With Baraa 2026 (Bronze/Silver/Gold cu PySpark) cu streaming și cloud.</li></ul><div class=\"tw\"><table><tr><th>Etapa din ciclul de viață</th><th>Proiectul 1 · Junior</th><th>Proiectul 2 · Mid</th><th>Proiectul 3 · Senior</th></tr><tr><td>Sursa</td><td>Fișier XML public: cursul BNR</td><td>Bază tranzacțională Postgres (date Olist) + cursul BNR din Proiectul 1</td><td>Evenimente de la stații de test, generate de un simulator</td></tr><tr><td>Ingestie</td><td>Script Python zilnic + încărcare istorică (backfill)</td><td>Încărcare incrementală cu watermark</td><td>Streaming prin Kafka</td></tr><tr><td>Stocare</td><td>PostgreSQL</td><td>Data warehouse Postgres cu straturile bronze, silver, gold</td><td>Lakehouse Delta Lake, local, apoi în cloud (S3)</td></tr><tr><td>Transformare</td><td>Python (pandas) + SQL</td><td>dbt: curățare, istoric SCD2, star schema</td><td>Spark Structured Streaming: deduplicare, ferestre de timp</td></tr><tr><td>Calitatea datelor</td><td>Verificări scrise în Python</td><td>Teste dbt, prospățime, reconciliere cu sursa</td><td>Contract de date, carantină, monitorizare</td></tr><tr><td>Orchestrare</td><td>cron</td><td>Airflow 3</td><td>Airflow pentru batch + joburi de streaming continue</td></tr><tr><td>Servire</td><td>Dashboard Metabase</td><td>Dashboard Metabase pe star schema</td><td>Grafana live cu alerte + interogări DuckDB</td></tr><tr><td>Inginerie (DevOps)</td><td>Git, Docker Compose, secrete în .env</td><td>+ CI în GitHub Actions, pre-commit</td><td>+ Terraform, Prometheus, test de încărcare</td></tr><tr><td>Efort estimat</td><td>15–25 ore</td><td>40–60 ore</td><td>80–120 ore</td></tr></table></div>",
-  "env": [
-   "Pe macOS, instalează Homebrew, Docker Desktop și Java 17 (Spark are nevoie de el în Proiectul 3). Pe Windows, lucrează în WSL2 cu Ubuntu, pentru că Airflow nu rulează nativ pe Windows.",
-   "Instalează Git și creează câte un repo public pe GitHub pentru fiecare proiect.",
-   "Instalează uv și folosește Python 3.12. uv creează pentru fiecare proiect un mediu virtual: o cutie izolată cu versiunile exacte ale pachetelor, ca proiectul să ruleze la fel pe orice calculator.",
-   "Instalează VS Code (extensiile Python, Docker, dbt Power User) și DBeaver, un client SQL în care vezi tabelele.",
-   "Pentru Proiectul 1 ajung 8 GB RAM. Pentru Proiectele 2 și 3, care pornesc multe containere deodată, țintește 16 GB."
-  ],
-  "how": "<ul><li>Fiecare pas are trei părți: <strong>Ce faci</strong>, <strong>De ce</strong> (conceptul din spate) și <strong>Verificare</strong> (cum știi că merge). Nu treci la pasul următor până nu trece verificarea.</li><li>Un pas terminat = un commit cu un mesaj clar, de exemplu „feat: extract BNR daily XML”.</li><li>Ține un fișier NOTES.md cu ce ai învățat și ce s-a stricat. Devine material de interviu.</li><li>Încearcă singur înainte să cauți cod gata făcut. Indiciile din pași îți spun ce obiecte și funcții să cauți.</li><li>Fiecare proiect are aceeași structură: scenariul, o analogie simplă, arhitectura, pașii, impactul, ideile-cheie, concepțiile greșite și explorarea suplimentară.</li></ul>"
- },
- "after": {
-  "html": "<p>Cele trei repo-uri devin portofoliul tău, adică cele trei repo-uri publice din Etapa 6 a Master Roadmap-ului. Prezintă-le ca pe niște produse, cu impactul măsurat.</p><ul><li>Ritmul: la 2–3 ore pe zi, cât prevede roadmap-ul, Proiectul 1 ia 1–2 săptămâni, Proiectul 2 cam 2–4 săptămâni, iar Proiectul 3 cam 4–9 săptămâni. Un proiect în lucru, cu README clar, se poate arăta la interviu.</li><li>Repo-ul: README cu problema, diagrama, pornirea în trei comenzi, deciziile și o captură a dashboard-ului. Fixează proiectele pe profilul GitHub.</li><li>CV-ul: rezultate măsurate, nu liste de unelte. De exemplu: „pipeline Kafka → Spark → Delta Lake, cu latența măsurată de X secunde la Y evenimente pe secundă”, cu cifrele tale reale.</li><li>Interviul: pentru fiecare proiect, povestea problemei, decizia grea, ce s-a stricat și cum ai reparat. Întrebările frecvente ating exact conceptele de aici: idempotență, SCD2, watermark, fișiere mici, exactly-once.</li></ul>"
- },
- "sources": {
-  "html": "<ul><li><a href=\"https://bnr.ro/apage.aspx?pid=7512\" target=\"_blank\" rel=\"noopener\">BNR: fișierele XML cu cursul de schimb</a></li><li><a href=\"https://packagist.org/packages/peterlupu/curs-bnr\" target=\"_blank\" rel=\"noopener\">curs-bnr: schimbarea namespace-ului BNR în 2026 și adresele fișierelor</a></li><li><a href=\"https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce\" target=\"_blank\" rel=\"noopener\">Kaggle: Brazilian E-Commerce Public Dataset by Olist</a></li><li><a href=\"https://airflow.apache.org/docs/apache-airflow/3.4.0/howto/docker-compose/index.html\" target=\"_blank\" rel=\"noopener\">Airflow 3.4: Running Airflow in Docker</a></li><li><a href=\"https://airflow.apache.org/docs/apache-airflow/3.4.1/release_notes.html\" target=\"_blank\" rel=\"noopener\">Airflow 3.4.1: note de lansare</a></li><li><a href=\"https://docs.getdbt.com/docs/core-versions\" target=\"_blank\" rel=\"noopener\">dbt: versiunile suportate</a></li><li><a href=\"https://www.docker.com/blog/broadcoms-new-bitnami-restrictions-migrate-easily-with-docker/\" target=\"_blank\" rel=\"noopener\">Docker: schimbările imaginilor Bitnami</a></li><li><a href=\"https://kafka.apache.org/43/getting-started/docker/\" target=\"_blank\" rel=\"noopener\">Kafka 4.3: imaginea Docker</a></li><li><a href=\"https://kafka.apache.org/blog/2025/03/18/apache-kafka-4.0.0-release-announcement/\" target=\"_blank\" rel=\"noopener\">Kafka 4.0: anunțul de lansare</a></li><li><a href=\"https://spark.apache.org/releases/spark-release-4-0-0.html\" target=\"_blank\" rel=\"noopener\">Spark 4.0: note de lansare</a></li><li><a href=\"https://databricks.com/blog/introducing-apache-spark-43-now-available-databricks-runtime-19\" target=\"_blank\" rel=\"noopener\">Databricks: Apache Spark 4.3</a></li><li><a href=\"https://docs.delta.io/releases/\" target=\"_blank\" rel=\"noopener\">Delta Lake: compatibilitatea cu Spark</a></li><li><a href=\"https://itsfoss.com/news/minio-moves-away-from-open-source/\" target=\"_blank\" rel=\"noopener\">It&#x27;s FOSS: MinIO trece în mentenanță</a></li><li><a href=\"https://docs.databricks.com/aws/en/getting-started/free-edition-limitations\" target=\"_blank\" rel=\"noopener\">Databricks Free Edition: limitări</a></li><li><a href=\"https://aws.amazon.com/about-aws/whats-new/2025/07/aws-free-tier-credits-month-free-plan\" target=\"_blank\" rel=\"noopener\">AWS Free Tier: planul cu credit din iulie 2025</a></li></ul><p></p>"
- },
- "title": "Data Engineering: 3 proiecte cap-coadă (Junior → Mid → Senior)"
+ ]
 }

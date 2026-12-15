@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Construiește index.html și Dashivo-DataEngineerDoingTasks_V1.1.html (self-contained) din src/ + content/. Rulează: python3 scripts/build.py"""
+"""Construiește index.html și Dashivo-DataEngineerDoingTasks_V2.html (self-contained) din src/ + content/. Rulează: python3 scripts/build.py"""
 import json, base64, pathlib, re
 R = pathlib.Path(__file__).resolve().parent.parent
 rd = lambda p: (R / p).read_text(encoding='utf-8')
-VERSION = 'V1.1'
+VERSION = 'V2'
 data = json.load(open(R / 'content/data.json', encoding='utf-8'))
 data['extras'] = json.load(open(R / 'content/extras.json', encoding='utf-8'))
 css = '\n'.join(rd(f'src/{f}') for f in ['fonts.css', 'dashivo/styles.css', 'dashivo/themes.css', 'dashivo/shell.css', 'app.css'])
@@ -15,7 +15,7 @@ js = "(() => {\n'use strict';\nconst DATA = %s;\nconst LOGO_SRC = %s;\nconst LOG
 js = re.sub(r'</script', r'<\\/script', js, flags=re.I)
 mark = b64('src/dashivo/assets/mark.png')
 html = f'''<!doctype html>
-<html lang="ro" data-theme="dashivo"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#c8000a"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="description" content="Dashivo Data Engineer Doing Tasks {VERSION}: trei proiecte cap-coadă (Junior, Mid, Senior), pas cu pas, cu progres bifabil."><title>Dashivo Data Engineer · Doing Tasks</title><link rel="icon" href="{mark}"><link rel="apple-touch-icon" href="{mark}"><style>{css}</style></head><body>
+<html lang="ro" data-theme="dashivo"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#c8000a"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="description" content="Dashivo Data Engineer Doing Tasks {VERSION}: trei proiecte ca în job (Junior, Mid, Senior), pe tichete, cu date publice reale."><title>Dashivo Data Engineer · Doing Tasks</title><link rel="icon" href="{mark}"><link rel="apple-touch-icon" href="{mark}"><style>{css}</style></head><body>
 <a class="skip-link" href="#view">Sari la conținut</a>
 <div class="app"><div class="back" id="back"></div><aside class="side" id="side" aria-label="Navigare principală"></aside><div class="main"><header class="top" id="top"></header><main class="page" id="view" tabindex="-1"></main></div></div>
 <noscript>Activează JavaScript pentru a vedea proiectele.</noscript>

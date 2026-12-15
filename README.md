@@ -1,20 +1,28 @@
 # Dashivo Data Engineer · Doing Tasks
 
-Trei proiecte cap-coadă pentru un Data Engineer (Junior → Mid → Senior), explicate pas cu pas, în stilul Dashivo. Fiecare pas are **Ce faci**, **De ce** și **Verificare**; îl bifezi doar când verificarea trece. Progresul se salvează în browser.
+Trei proiecte scrise ca munca de zi cu zi a unui Data Engineer (Junior → Mid → Senior), în stilul Dashivo. Fiecare proiect e o serie de **tichete**: cerere de la un stakeholder, criterii de acceptare, conceptul din spate, verificare, subpași bifabili și linkuri. Include spike-uri, pull request-uri, backfill, incidente cu postmortem, cereri noi și predare. Progresul se salvează în browser.
 
-- `Dashivo-DataEngineerDoingTasks_V1.1.html` - aplicația într-un singur fișier (se deschide direct în browser); `index.html` e aceeași pagină, pentru GitHub Pages
-- `content/data.json` - conținutul: scenarii, analogii, arhitecturi, pași, criterii „Gata când”, idei-cheie, concepții greșite, explorare, surse
-- `src/dashivo/` - sistemul vizual Dashivo, copiat nemodificat din celelalte proiecte (teme, logo, shell)
+**Regula datelor:** doar surse publice reale, fără date personale și fără valori inventate. Orice cifră din documentație se măsoară și se poate reproduce.
+
+- Aplicația online: https://afilipv08.github.io/Dashvio-Data-Engineer-DoingTasks/
+- `Dashivo-DataEngineerDoingTasks_V2.html` - aplicația într-un singur fișier; `index.html` e aceeași pagină, pentru GitHub Pages
+- `content/data.json`, `content/extras.json` - conținutul: proiecte, tichete, subpași, linkuri
+- `src/dashivo/` - sistemul vizual Dashivo (teme, logo, shell)
 - `src/app.js`, `src/app.css` - paginile și calculele (progres, ore rămase, estimări)
-- Reconstruire după modificări: `python3 scripts/build.py`
+- Reconstruire: `python3 scripts/build.py`
 
 ## Proiectele
 
-1. **Junior** - pipeline ETL pentru cursul valutar BNR (Python, PostgreSQL, Docker, cron, Metabase)
-2. **Mid** - data warehouse Medallion cu dbt și Airflow, pe datele Olist
-3. **Senior** - platformă de streaming pentru FPY (Kafka, Spark Structured Streaming, Delta Lake, Grafana)
+1. **Junior · Ingestie zilnică dintr-un API public: vremea** - Open-Meteo → PostgreSQL; idempotență, fereastră glisantă, calitate, CI, programare, incident de limită de apeluri (14 tichete)
+2. **Mid · Depozit de date lunar: cursele de taxi din New York** - NYC TLC Parquet → lac de date → dbt + DuckDB → Airflow → serving + Metabase; schema drift, republicare, backfill (18 tichete)
+3. **Senior · Platformă de streaming: activitatea Wikipedia în timp real** - Wikimedia EventStreams → Kafka → Spark Structured Streaming + Delta → Postgres + Grafana; SLO-uri, reluare fără pierderi, deduplicare, observabilitate, incidente (21 de tichete)
+
+## Atribuire
+
+Date meteo: Open-Meteo.com (CC BY 4.0). Curse: NYC Taxi & Limousine Commission. Evenimente: Wikimedia EventStreams.
 
 ## Versiuni
 
-- **V1** (2026-12-14): primele trei proiecte, 55 de pași bifabili, diagrame, criterii „Gata când”, estimări din ore rămase și ritm, 3 teme Dashivo.
-- **V1.1** (2026-12-15): la fiecare pas apar subpași practici bifabili (comenzi concrete, salvați în browser) și linkuri către tot ce îți trebuie: pagini de instalare, documentație, tutoriale, surse. Pregătirea mediului are și ea linkuri.
+- **V1** (2026-12-14): primele trei proiecte, 55 de pași bifabili, diagrame, estimări din ore rămase și ritm, 3 teme Dashivo.
+- **V1.1** (2026-12-15): subpași practici bifabili și linkuri la fiecare pas.
+- **V2** (2026-12-15): proiecte rescrise de la zero ca munca reală de job: 53 de tichete (cereri, spike-uri, incidente, cereri noi, predare), doar surse publice reale (Open-Meteo, NYC TLC, Wikimedia EventStreams), fără date inventate. Progresul V1 nu se mai aplică (conținut nou).
