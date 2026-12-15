@@ -25,19 +25,4 @@ function h(tag, attrs, ...children) {
   for (const child of children.flat(Infinity)) if (child !== null && child !== undefined && child !== false) node.append(child);
   return node;
 }
-const themeTranslations = {
-  'Choose your design': 'Alege designul',
-  'Brand red menu · clean white cards': 'Meniu roșu · carduri albe',
-  'Dark navy · orange accent': 'Albastru închis · accent portocaliu',
-  'Warm cream · pastel tiles · black menu': 'Crem cald · carduri pastel · meniu negru',
-};
-const I18N = {
-  apply(root = document) {
-    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
-    while (walker.nextNode()) {
-      const t = walker.currentNode;
-      if (themeTranslations[t.textContent]) t.textContent = themeTranslations[t.textContent];
-    }
-  },
-};
 const normalize = value => String(value).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();

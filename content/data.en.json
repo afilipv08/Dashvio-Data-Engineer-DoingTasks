@@ -1,0 +1,1378 @@
+{
+ "title": "Data Engineering: 3 projects as on the job (Junior → Mid → Senior)",
+ "intro": {
+  "overview": "<p>Three projects, Junior → Mid → Senior, written like the real work of a Data Engineer: you receive tickets from people with concrete needs, clarify them, build, open pull requests, operate, solve incidents and hand over. Each project uses a different real public source:</p><ul><li><strong>Project 1</strong>: a REST API (Open-Meteo) called daily.</li><li><strong>Project 2</strong>: large monthly Parquet files (NYC TLC), in a data warehouse.</li><li><strong>Project 3</strong>: a live event stream (Wikimedia EventStreams), in streaming.</li></ul><p><strong>The data rule:</strong> no personal or company data is used and no values are invented. Everything that lands in the tables comes from the source. Any figure in your documentation (rows, anomalies, throughput, durations, thresholds) you measure and can reproduce with a query.</p>",
+  "env": [
+   "On macOS, install Homebrew, Docker Desktop and Java 17 (Spark needs it in Project 3). On Windows, work in WSL2 with Ubuntu.",
+   "Install Git and create one public GitHub repo for each project.",
+   "Install uv and use Python 3.12. uv creates an isolated virtual environment for each project, with the exact package versions.",
+   "Install VS Code (the Python, Docker and dbt Power User extensions) and DBeaver, a SQL client in which you can see the tables.",
+   "For Project 1, 8 GB of RAM is enough. For Projects 2 and 3, which start many containers at once, aim for 16 GB."
+  ],
+  "how": "<ul><li><strong>The ticket</strong> has: <em>Request</em> (what the person asks, in their words), <em>Acceptance criteria</em> (when it is done), <em>Why</em> (the concept), <em>Check</em> (how you prove it), tickable sub-steps and the links you need.</li><li><strong>The workflow</strong>, as in a team: branch <code>feature/DE-104-…</code> → small commits → a pull request with \"What / Why / How I tested / Impact on data\" → review (your own, with a checklist) → merge → run.</li><li><strong>Standup</strong>: in <code>WORKLOG.md</code> you write daily Yesterday / Today / Blockers. It becomes interview material.</li><li><strong>Incidents</strong> end with a blameless postmortem and a tested action, not just \"I ran it again\".</li><li>Tick a ticket only when its check passes. The sub-steps guide you, but the acceptance criteria decide.</li></ul>"
+ },
+ "after": {
+  "html": "<p>After the three projects you have three repos that show the day-to-day work of a Data Engineer, not just code that runs.</p><ul><li><strong>Portfolio</strong>: in every README put the diagram, the 3 start commands and a link to the postmortems. Technical recruiters read postmortems as proof of operational experience.</li><li><strong>Interview</strong>: prepare a STAR story from each incident (DE-112, DE-215, DE-315, DE-316): the situation, what you did, the measured result.</li><li><strong>Next step</strong>: move Project 2 or 3 to a cloud (S3 + a managed engine) and compare the cost with the local version, using measured figures.</li></ul>"
+ },
+ "sources": {
+  "html": "<ul><li><a href=\"https://open-meteo.com/en/docs/historical-weather-api\" target=\"_blank\" rel=\"noopener noreferrer\">Open-Meteo: Historical Weather API</a></li><li><a href=\"https://open-meteo.com/en/terms\" target=\"_blank\" rel=\"noopener noreferrer\">Open-Meteo: terms and limits</a></li><li><a href=\"https://openmeteo.substack.com/p/weather-data-for-multiple-locations\" target=\"_blank\" rel=\"noopener noreferrer\">Open-Meteo: free API limits</a></li><li><a href=\"https://www.nyc.gov/site/tlc/about/tlc-trip-record-data.page\" target=\"_blank\" rel=\"noopener noreferrer\">NYC TLC: Trip Record Data</a></li><li><a href=\"https://www.nyc.gov/assets/tlc/downloads/pdf/data_dictionary_trip_records_yellow.pdf\" target=\"_blank\" rel=\"noopener noreferrer\">Yellow Taxi data dictionary (PDF)</a></li><li><a href=\"https://www.nyc.gov/assets/tlc/downloads/pdf/trip_record_user_guide.pdf\" target=\"_blank\" rel=\"noopener noreferrer\">Trip Record User Guide (PDF)</a></li><li><a href=\"https://www.nyc.gov/assets/tlc/downloads/pdf/working_parquet_format.pdf\" target=\"_blank\" rel=\"noopener noreferrer\">TLC: Working With Parquet (PDF)</a></li><li><a href=\"https://d37ci6vzurychx.cloudfront.net/misc/taxi_zone_lookup.csv\" target=\"_blank\" rel=\"noopener noreferrer\">Taxi Zone Lookup (CSV)</a></li><li><a href=\"https://www.mediawiki.org/wiki/API:Recent_changes_stream\" target=\"_blank\" rel=\"noopener noreferrer\">MediaWiki: Recent changes stream</a></li><li><a href=\"https://www.mediawiki.org/wiki/EventStreams\" target=\"_blank\" rel=\"noopener noreferrer\">MediaWiki: EventStreams</a></li><li><a href=\"https://schema.wikimedia.org/repositories/primary/jsonschema/mediawiki/recentchange/latest.json\" target=\"_blank\" rel=\"noopener noreferrer\">recentchange schema (JSON Schema)</a></li><li><a href=\"https://www.mediawiki.org/wiki/Manual:RCFeed\" target=\"_blank\" rel=\"noopener noreferrer\">Manual:RCFeed (event fields)</a></li><li><a href=\"https://meta.wikimedia.org/wiki/User-Agent_policy\" target=\"_blank\" rel=\"noopener noreferrer\">Wikimedia: User-Agent policy</a></li><li><a href=\"https://phabricator.wikimedia.org/T402796\" target=\"_blank\" rel=\"noopener noreferrer\">Real incident: 403 without User-Agent (Phabricator T402796)</a></li><li><a href=\"https://kafka.apache.org/43/getting-started/docker/\" target=\"_blank\" rel=\"noopener noreferrer\">Kafka 4.3: Docker image</a></li><li><a href=\"https://docs.delta.io/releases/\" target=\"_blank\" rel=\"noopener noreferrer\">Delta Lake: Spark compatibility</a></li><li><a href=\"https://airflow.apache.org/docs/apache-airflow/stable/howto/docker-compose/index.html\" target=\"_blank\" rel=\"noopener noreferrer\">Airflow: official Docker Compose</a></li><li><a href=\"https://github.com/duckdb/dbt-duckdb\" target=\"_blank\" rel=\"noopener noreferrer\">dbt-duckdb (adapter)</a></li><li><a href=\"https://sre.google/sre-book/service-level-objectives/\" target=\"_blank\" rel=\"noopener noreferrer\">Google SRE: Service Level Objectives</a></li><li><a href=\"https://sre.google/sre-book/postmortem-culture/\" target=\"_blank\" rel=\"noopener noreferrer\">Google SRE: blameless postmortems</a></li></ul><p>Attribution: weather data is provided by Open-Meteo.com (CC BY 4.0). Trip data comes from the NYC Taxi &amp; Limousine Commission. Events come from Wikimedia EventStreams.</p>"
+ },
+ "projects": [
+  {
+   "id": "p1",
+   "num": 1,
+   "level": "Junior",
+   "title": "Daily ingestion from a public API: the weather",
+   "lo": 20,
+   "hi": 30,
+   "lead": "<p>You are a junior Data Engineer on a data team. You get 14 tickets for a daily pipeline that brings real weather data from the public Open-Meteo API into PostgreSQL, ready for analysis. You go through the whole life cycle of a real task: discovery, data contract, code, pull request, scheduling, incident, new request, documentation. Estimated effort: 20–30 hours.</p>",
+   "impact": "Analysts have, every morning, the weather of recent days for the tracked cities, without calling the API themselves. The table becomes the weather source for Project 2.",
+   "analogy": "<p>You are the person who brings the newspaper to the whole office every morning. You do not read it for them: you bring it on time, check that no pages are missing and put it in the same place so anyone can find it. If you brought it twice, you do not put two newspapers on the desk. If the printer corrected a page, you replace the old one. When the kiosk is closed, you tell the office and bring the paper the next day.</p>",
+   "scenario": "<p>An analytics team wants daily weather for a few cities, to join it with other data (in Project 2, with New York taxi trips). The source is the public Open-Meteo API: no key, free for non-commercial use, with call limits and data under the CC BY 4.0 licence. The archive data has a delay of a few days, and the latest days can change. These real constraints drive the design.</p><p>You invent no value: everything that lands in the database comes from the API, and any figure in your documentation (for example, how many rows change in the window) you measure yourself.</p>",
+   "arch": "<figure><div class=\"fw\"><svg viewBox=\"0 0 760 584\" role=\"img\" aria-label=\"A daily job carries the weather from the API to the dashboard\" class=\"diagram\"><defs><marker id=\"ar1\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto\"><path d=\"M0 0L10 5L0 10z\" class=\"ah\"/></marker></defs><text x=\"24\" y=\"34\" class=\"dt\">A daily job carries the weather from the API to the dashboard</text><path d=\"M364 120V152\" class=\"ln\" marker-end=\"url(#ar1)\"/><path d=\"M364 208V240\" class=\"ln\" marker-end=\"url(#ar1)\"/><path d=\"M364 296V328\" class=\"ln\" marker-end=\"url(#ar1)\"/><path d=\"M364 384V416\" class=\"ln\" marker-end=\"url(#ar1)\"/><path d=\"M364 472V504\" class=\"ln\" marker-end=\"url(#ar1)\"/><rect x=\"232\" y=\"64\" width=\"264\" height=\"56\" rx=\"8\" class=\"bx\"/><text x=\"364.0\" y=\"88\" class=\"bn\">Open-Meteo · /v1/archive</text><text x=\"364.0\" y=\"104\" class=\"bb\">JSON in columns, real data</text><rect x=\"232\" y=\"152\" width=\"264\" height=\"56\" rx=\"8\" class=\"bx\"/><text x=\"364.0\" y=\"176\" class=\"bn\">extract</text><text x=\"364.0\" y=\"192\" class=\"bb\">timeout, retries, call counter</text><rect x=\"232\" y=\"240\" width=\"264\" height=\"56\" rx=\"8\" class=\"bx\"/><text x=\"364.0\" y=\"264\" class=\"bn\">raw.api_response</text><text x=\"364.0\" y=\"280\" class=\"bb\">the untouched JSON, per run</text><rect x=\"232\" y=\"328\" width=\"264\" height=\"56\" rx=\"8\" class=\"bx\"/><text x=\"364.0\" y=\"352\" class=\"bn\">transform + quality</text><text x=\"364.0\" y=\"368\" class=\"bb\">rows, units, critical rules</text><rect x=\"232\" y=\"416\" width=\"264\" height=\"56\" rx=\"8\" class=\"bx\"/><text x=\"364.0\" y=\"440\" class=\"bn\">core.daily_weather</text><text x=\"364.0\" y=\"456\" class=\"bb\">upsert on (location, day)</text><rect x=\"232\" y=\"504\" width=\"264\" height=\"56\" rx=\"8\" class=\"bx main\"/><text x=\"364.0\" y=\"528\" class=\"bn\">mart + Metabase</text><text x=\"364.0\" y=\"544\" class=\"bb m\">views, freshness, charts</text><rect x=\"24\" y=\"152\" width=\"170\" height=\"56\" rx=\"8\" class=\"bx\"/><text x=\"109.0\" y=\"176\" class=\"bn\">schedule</text><text x=\"109.0\" y=\"192\" class=\"bb\">daily, 10-day window</text><path d=\"M194 180H232\" class=\"ln\" marker-end=\"url(#ar1)\"/><rect x=\"534\" y=\"152\" width=\"202\" height=\"56\" rx=\"8\" class=\"bx\"/><text x=\"635.0\" y=\"176\" class=\"bn\">meta.pipeline_run</text><text x=\"635.0\" y=\"192\" class=\"bb\">audit: status, rows</text><path d=\"M496 180H534\" class=\"ln ds\" marker-end=\"url(#ar1)\"/><rect x=\"534\" y=\"328\" width=\"202\" height=\"56\" rx=\"8\" class=\"bx\"/><text x=\"635.0\" y=\"352\" class=\"bn\">CI on PRs</text><text x=\"635.0\" y=\"368\" class=\"bb\">ruff + pytest</text><path d=\"M496 356H534\" class=\"ln ds\" marker-end=\"url(#ar1)\"/></svg></div></figure>",
+   "tools": "<div class=\"tw\"><table><tr><th>Tool</th><th>Role in the project</th></tr><tr><td>Python 3.12 with uv: requests, psycopg, pyyaml</td><td>Extract, transform, load</td></tr><tr><td>PostgreSQL in Docker Compose</td><td>Storage: raw, core, meta, mart</td></tr><tr><td>SQL: primary keys, upsert, window functions, views</td><td>Idempotency, checks, consumption</td></tr><tr><td>pytest, ruff, GitHub Actions</td><td>Tests and CI on every PR</td></tr><tr><td>cron or GitHub Actions schedule</td><td>Daily scheduling</td></tr><tr><td>Metabase</td><td>Dashboard for analysts</td></tr></table></div>",
+   "repo": "<div class=\"code\"><button class=\"cp\" type=\"button\">Copy</button><pre>weather-ingest/\n├── docker-compose.yml\n├── .env.example\n├── pyproject.toml\n├── config/locations.yaml\n├── sql/                 versioned migrations 001_…, 002_…\n├── src/weather_ingest/\n│   ├── extract.py\n│   ├── transform.py\n│   ├── load.py\n│   ├── quality.py\n│   └── main.py          --mode daily | backfill\n├── tests/\n├── docs/                contract, source-notes, runbook, postmortems\n├── WORKLOG.md           standup notes\n└── .github/workflows/ci.yml</pre></div>",
+   "phases": [
+    {
+     "name": "Sprint 1 · Onboarding and discovery",
+     "steps": [
+      {
+       "n": 1,
+       "title": "<span class=\"tk k-chore\">DE-101 · Setup</span> You get your laptop: environment and repo",
+       "rows": [
+        [
+         "Request",
+         "Message from the team lead: \"Welcome! Before tomorrow's standup you need Docker, Python and access to the repo. We work on branches, and code reaches <code>main</code> only through a pull request.\""
+        ],
+        [
+         "Acceptance criteria",
+         "<ul><li>Docker, uv (Python 3.12) and Git installed and verified</li><li>The <code>weather-ingest</code> repo created on GitHub, with a <code>README.md</code> and a <code>.gitignore</code></li><li><code>main</code> protected: merge only through a PR</li><li>A <code>WORKLOG.md</code> file created, with your first standup note</li></ul>"
+        ],
+        [
+         "Why",
+         "The first day on any team is about environment and rules. A repo with a protected <code>main</code> and a standup log gives you, from day one, the habits teams ask for: small, reviewed, traceable changes."
+        ],
+        [
+         "Check",
+         "<code>docker run hello-world</code>, <code>uv --version</code> and <code>git --version</code> work. A direct push to <code>main</code> is refused."
+        ]
+       ]
+      },
+      {
+       "n": 2,
+       "title": "<span class=\"tk k-spike\">DE-102 · Spike</span> Spike: understand the Open-Meteo source before writing code",
+       "rows": [
+        [
+         "Request",
+         "The data analyst: \"Every day we want the weather for a few cities, to join it with other data. Can you find out what Open-Meteo offers, how fresh the data is and what we are allowed to do with it?\""
+        ],
+        [
+         "Acceptance criteria",
+         "<ul><li>A discovery note in <code>docs/source-notes.md</code>: endpoint, required parameters, chosen daily variables, units, timezone, data delay, call limits, licence</li><li>A real response saved as an example in <code>docs/sample_response.json</code></li><li>The list of cities in <code>config/locations.yaml</code>: New York (you will use it in Project 2) plus 2–4 of your choice, with latitude, longitude and timezone</li></ul>"
+        ],
+        [
+         "Why",
+         "A spike is a time-boxed ticket in which you learn the source instead of delivering code. The source's constraints (limits, delays, licence) drive the design: how often you run, how much you reload, what attribution you show."
+        ],
+        [
+         "Check",
+         "The note answers, with a link to the docs: \"What data do we have, since when, with what delay, with what limits and under what licence?\""
+        ],
+        [
+         "Pitfall",
+         "The response comes in columns, not rows: a <code>time</code> vector and one vector per variable, plus <code>daily_units</code>. If you do not note the units now, you will guess them later."
+        ]
+       ]
+      },
+      {
+       "n": 3,
+       "title": "<span class=\"tk k-feat\">DE-103 · Feature</span> The data contract and the PostgreSQL schema",
+       "rows": [
+        [
+         "Request",
+         "Team lead: \"Before code, write the contract: what a row means, what the key is, what the units are. We review it in the PR.\""
+        ],
+        [
+         "Acceptance criteria",
+         "<ul><li><code>docs/data-contract.md</code>: the grain \"1 row = 1 location × 1 local day\", key <code>(location_id, obs_date)</code>, types, units, source, licence</li><li>PostgreSQL running in Docker Compose, with a persistent volume</li><li>Schemas <code>raw</code> (the received JSON, untouched), <code>core</code> (cleaned table), <code>meta</code> (run audit)</li><li>The table <code>core.daily_weather</code> with a primary key and the columns <code>source_model</code>, <code>loaded_at</code>, <code>run_id</code></li><li>A PR opened with a description and a review requested</li></ul>"
+        ],
+        [
+         "Why",
+         "The contract is the agreement between you and the consumers. The primary key guarantees one value per city per day, however many runs you do. The <code>raw</code> layer lets you reprocess without calling the API again."
+        ],
+        [
+         "Check",
+         "Insert the same row by hand twice: the second time you get a duplicate-key error. After <code>docker compose down</code> and <code>up</code>, the tables are still there."
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Sprint 2 · Build",
+     "steps": [
+      {
+       "n": 4,
+       "title": "<span class=\"tk k-feat\">DE-104 · Feature</span> The API client: timeout, retries, respecting limits",
+       "rows": [
+        [
+         "Request",
+         "Team lead: \"Write the extraction so a slow API or a temporary error does not break our night. And so we do not exceed the free limits.\""
+        ],
+        [
+         "Acceptance criteria",
+         "<ul><li>The function <code>fetch_daily(location, start, end)</code> with a timeout and 3 retries with growing pauses only for temporary errors (timeout, 5xx, 429)</li><li>One call per location and interval, not per day</li><li>The response saved to <code>raw.api_response</code> before any transformation</li><li>A <code>User-Agent</code> header that identifies the project</li></ul>"
+        ],
+        [
+         "Why",
+         "Extraction is the part you do not control. Retries cover transient errors, and saving the raw response separates \"I received data\" from \"I understood it\". You request a whole interval in one call to stay far below the limits."
+        ],
+        [
+         "Check",
+         "Run for New York over the last 7 days: <code>raw.api_response</code> gets 1 row with all the JSON. With a wrong URL the job fails with a clear message, without pointless retries on a 400."
+        ]
+       ]
+      },
+      {
+       "n": 5,
+       "title": "<span class=\"tk k-feat\">DE-105 · Feature</span> The transform: from columns to rows, with types and units",
+       "rows": [
+        [
+         "Request",
+         "The analyst: \"I need a simple table: city, date, temperatures in °C, precipitation in mm.\""
+        ],
+        [
+         "Acceptance criteria",
+         "<ul><li>A pure function <code>to_rows(payload, location_id)</code>, with no network or database access</li><li>Check the units in <code>daily_units</code> and stop if they are not the ones in the contract</li><li>Dates as the <code>date</code> type, missing values stay <code>NULL</code>, not 0</li></ul>"
+        ],
+        [
+         "Why",
+         "A transform without side effects is easy to test and can be run on the saved raw data at any time. Checking the units turns a silent assumption into a rule that fails loudly."
+        ],
+        [
+         "Check",
+         "For the example response from DE-102 you get exactly as many rows as the <code>time</code> vector has elements."
+        ]
+       ]
+      },
+      {
+       "n": 6,
+       "title": "<span class=\"tk k-feat\">DE-106 · Feature</span> Idempotent load and the audit of every run",
+       "rows": [
+        [
+         "Request",
+         "Team lead: \"If the job runs twice I do not want duplicated rows. And I want to see every run in the database: when, how much, with what result.\""
+        ],
+        [
+         "Acceptance criteria",
+         "<ul><li>An upsert with <code>INSERT … ON CONFLICT (location_id, obs_date) DO UPDATE</code></li><li>Loading one location in a single transaction</li><li>The row in <code>meta.pipeline_run</code> has the status <code>success</code> or <code>failed</code> with the error message</li></ul>"
+        ],
+        [
+         "Why",
+         "Idempotency means that rerunning gives the same result. Retries, backfills and repairs all rest on it. The audit table answers \"did it run? how much did it load?\" in the morning without reading logs."
+        ],
+        [
+         "Check",
+         "Run 3 times in a row: <code>count(*)</code> from <code>core.daily_weather</code> does not change, and <code>meta.pipeline_run</code> has 3 <code>success</code> rows."
+        ]
+       ]
+      },
+      {
+       "n": 7,
+       "title": "<span class=\"tk k-ops\">DE-107 · Ops</span> Backfill: history from 2024-01-01",
+       "rows": [
+        [
+         "Request",
+         "The analyst: \"For analysis I need history, at least from 2024.\""
+        ],
+        [
+         "Acceptance criteria",
+         "<ul><li>The command <code>--mode backfill --start 2024-01-01</code>, which requests data in monthly chunks</li><li>A pause between calls; the total number of calls computed beforehand and noted in the PR</li><li>The backfill uses the same functions as the daily run</li></ul>"
+        ],
+        [
+         "Why",
+         "Backfill is one of the most frequent operations tasks. Small chunks make it resumable: if it fails at month 9, you resume from month 9. You compute the calls beforehand so you do not exceed the limits."
+        ],
+        [
+         "Check",
+         "For each location you have one row per day, from 2024-01-01 to the last available day. You check with <code>count(*)</code> grouped by location and year, compared with the number of calendar days."
+        ]
+       ]
+      },
+      {
+       "n": 8,
+       "title": "<span class=\"tk k-feat\">DE-108 · Feature</span> The sliding window: reload the last few days",
+       "rows": [
+        [
+         "Request",
+         "In code review, the team lead: \"The latest days in the archive can change when the final data arrives. If you load only yesterday, you keep provisional values forever.\""
+        ],
+        [
+         "Acceptance criteria",
+         "<ul><li>The daily run requests the last 10 days, not only yesterday</li><li>The <code>source_model</code> column or a checksum shows when a row changed</li><li>A log report: how many rows were updated compared with the previous run</li></ul>"
+        ],
+        [
+         "Why",
+         "\"Late\" or \"revised\" data is normal in production. A sliding window plus an upsert absorbs it automatically, with no manual intervention. The number of changed rows shows how often it happens."
+        ],
+        [
+         "Check",
+         "Run today and tomorrow: in the log you see how many rows in the window were updated. No row is duplicated."
+        ],
+        [
+         "Pitfall",
+         "Do not assume a \"safe\" number of days without measuring it. Write down what you observed and revise the window after two weeks of runs."
+        ]
+       ]
+      },
+      {
+       "n": 9,
+       "title": "<span class=\"tk k-feat\">DE-109 · Feature</span> Quality checks that stop the job",
+       "rows": [
+        [
+         "Request",
+         "The analyst: \"Last week a city was missing and we only found out at the meeting. I want you to find out first.\""
+        ],
+        [
+         "Acceptance criteria",
+         "<ul><li>Critical: every location has one row for every day in the window (completeness)</li><li>Critical: <code>temp_min_c ≤ temp_max_c</code>; <code>precip_mm ≥ 0</code></li><li>Warning: values outside a plausible range that you justify in the contract</li><li>On a failed critical rule, the job exits with a non-zero code and a <code>failed</code> run</li></ul>"
+        ],
+        [
+         "Why",
+         "Quality checks turn \"the data looks odd\" into explicit rules. Splitting into critical and warning avoids ignored alerts: you stop the job only for what breaks decisions."
+        ],
+        [
+         "Check",
+         "Change a row by hand (minimum temperature above the maximum) and run the checks: the job fails and the message says which row and which rule."
+        ]
+       ]
+      },
+      {
+       "n": 10,
+       "title": "<span class=\"tk k-feat\">DE-110 · Feature</span> Tests and CI on every pull request",
+       "rows": [
+        [
+         "Request",
+         "Team lead: \"From now on, no PR without green tests. Set up the CI.\""
+        ],
+        [
+         "Acceptance criteria",
+         "<ul><li>Unit tests for <code>to_rows</code> on the response saved in DE-102 (no network)</li><li>An integration test with PostgreSQL as a service container, which checks idempotency</li><li>A GitHub Actions workflow: <code>ruff check</code> and <code>pytest</code> on every PR</li></ul>"
+        ],
+        [
+         "Why",
+         "Tests on a saved response are fast and stable because they do not depend on the API. CI turns rules into an automatic barrier, not a promise."
+        ],
+        [
+         "Check",
+         "A PR with a deliberately broken test has a red check and cannot be merged."
+        ]
+       ]
+      },
+      {
+       "n": 11,
+       "title": "<span class=\"tk k-ops\">DE-111 · Ops</span> Daily scheduling and logs",
+       "rows": [
+        [
+         "Request",
+         "The analyst: \"I want yesterday's data every morning, at 07:00 my time, without having to ask you.\""
+        ],
+        [
+         "Acceptance criteria",
+         "<ul><li>A job scheduled daily (GitHub Actions <code>schedule</code> against a hosted Postgres, or a local cron)</li><li>Structured logs: <code>run_id</code>, location, rows, duration</li><li>A README with the schedule, with the timezone made explicit</li></ul>"
+        ],
+        [
+         "Why",
+         "The schedule is part of the contract. Watch the timezones: cron in GitHub Actions runs in UTC, while the days in the data are each city's local days."
+        ],
+        [
+         "Check",
+         "After two mornings, <code>meta.pipeline_run</code> has two scheduled runs with <code>success</code>, and the last loaded day is the expected one."
+        ],
+        [
+         "Pitfall",
+         "On GitHub, scheduled jobs can start late at busy hours. Do not promise an exact time in the contract; promise \"by\"."
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Sprint 3 · Operations and delivery",
+     "steps": [
+      {
+       "n": 12,
+       "title": "<span class=\"tk k-inc\">DE-112 · Incident</span> Incident: last night's job failed",
+       "rows": [
+        [
+         "Request",
+         "The morning alert: the run has the status <code>failed</code>. In <code>meta.pipeline_run.error</code> the API's response reads: <code>Daily API request limit exceeded. Please try again tomorrow.</code>"
+        ],
+        [
+         "Acceptance criteria",
+         "<ul><li>A written diagnosis: what happened, when, why (for example, another process on the same IP or a backfill launched the same day)</li><li>Remediation: a call counter per day that stops the job before the limit</li><li>Recovery: the day's run repeated after the limit resets; the sliding window covers the gap</li><li>A blameless postmortem in <code>docs/postmortems/</code></li></ul>"
+        ],
+        [
+         "Why",
+         "Incidents are part of the job. What matters is to communicate fast, fix the cause rather than the symptom, and write down what you learned. The sliding window from DE-108 means recovery needs no manual work."
+        ],
+        [
+         "Check",
+         "You simulate the incident (a mock that answers with this message): the job fails cleanly, with no retries that burn even more calls, and the next day it recovers the missing days by itself."
+        ]
+       ]
+      },
+      {
+       "n": 13,
+       "title": "<span class=\"tk k-req\">DE-113 · New request</span> New request: maximum wind speed",
+       "rows": [
+        [
+         "Request",
+         "The analyst: \"Could we also add the maximum wind speed? I need it on the history too.\""
+        ],
+        [
+         "Acceptance criteria",
+         "<ul><li>The column <code>wind_max_kmh</code> added through a versioned SQL migration</li><li>The variable <code>wind_speed_10m_max</code> added to the extraction; the unit checked in <code>daily_units</code></li><li>A backfill for the new column only, over the whole history</li><li>The data contract updated, with the date of the change</li></ul>"
+        ],
+        [
+         "Why",
+         "Schema changes are everyday work. Versioned migrations make the change repeatable on any environment, and the contract tells consumers since when the column exists."
+        ],
+        [
+         "Check",
+         "The new column has values over the whole history. The old tests pass, and a new one covers the column."
+        ]
+       ]
+      },
+      {
+       "n": 14,
+       "title": "<span class=\"tk k-doc\">DE-114 · Docs</span> Delivery: views, dashboard, documentation and handover",
+       "rows": [
+        [
+         "Request",
+         "The analyst: \"How do I use the data? Where do I see whether it is up to date?\""
+        ],
+        [
+         "Acceptance criteria",
+         "<ul><li>Views in the <code>mart</code> schema: the last 30 days, monthly averages, deviations from the month's average</li><li>A Metabase dashboard with freshness (the last loaded day) and 3–4 charts, with the attribution \"Weather data by Open-Meteo.com\"</li><li>A README with the 3-command start; <code>docs/runbook.md</code> for: failed job, limit exceeded, backfill, new column</li><li>A 5-minute demo recorded or written as steps</li></ul>"
+        ],
+        [
+         "Why",
+         "A pipeline without documentation is a debt for the colleague who takes it over. The runbook turns past incidents into steps anyone can follow."
+        ],
+        [
+         "Check",
+         "A colleague (or you, in an empty folder) starts the project from the README alone and finds in the runbook the answer to \"the job failed\"."
+        ]
+       ]
+      }
+     ]
+    }
+   ],
+   "done": [
+    "The daily run automatically loads missing days, and a rerun duplicates nothing",
+    "The history from 2024 is complete: one row per location per day",
+    "Critical checks stop the job and leave a clear message in <code>meta.pipeline_run</code>",
+    "CI runs ruff and pytest on every PR; <code>main</code> is protected",
+    "The limit incident has a postmortem and a tested remediation",
+    "The new column went in through a migration, with a backfill and an updated contract",
+    "The dashboard shows freshness and the source attribution",
+    "A colleague starts the project from the README and runbook alone"
+   ],
+   "impactHtml": "<ul><li>For the analytics team: daily weather without manual work, with a clear freshness rule and an alert when something is missing.</li><li>For you: you have gone through a full cycle of tickets, from spike to postmortem. This is exactly what you describe in an interview when asked \"tell me about a pipeline you built\".</li><li>For the next projects: the weather table for New York feeds straight into Project 2.</li></ul>",
+   "ideas": "<ol><li>The source's constraints (limits, delays, licence) are learned before code, in a spike.</li><li>The data contract fixes the grain, the key and the units.</li><li>The upsert makes the pipeline idempotent, so safe for retries and backfill.</li><li>The sliding window absorbs late or revised data.</li><li>Critical checks stop the job; warnings only inform.</li><li>Every change goes through a PR, tests and CI.</li><li>Incidents end with a fix and a postmortem, not just \"I ran it again\".</li></ol>",
+   "misc": "<ul><li>\"If the API answered 200, the data is good.\" A valid response can have gaps or provisional values.</li><li>\"I only run yesterday.\" The latest days can change; without a window you keep provisional values.</li><li>\"Retries solve any error.\" On an exceeded limit, retries burn even more; you have to stop.</li><li>\"cron is orchestration.\" cron only starts a script; audit, resume and alerts you build yourself.</li><li>\"I will write the documentation at the end.\" The contract is written first, and the runbook grows with every incident.</li></ul>",
+   "explore": "<ul><li>Move the raw storage into Parquet files partitioned by date and compare with <code>jsonb</code>.</li><li>Add a second public source with a different shape (for example, another Open-Meteo endpoint) behind the same extractor interface.</li><li>Replace the scripts with an Airflow DAG, as preparation for Project 2.</li><li>Add an email or Telegram alert when a run has the status <code>failed</code>.</li></ul>"
+  },
+  {
+   "id": "p2",
+   "num": 2,
+   "level": "Mid",
+   "title": "Monthly data warehouse: New York taxi trips",
+   "lo": 45,
+   "hi": 65,
+   "lead": "<p>You are a mid-level Data Engineer. You build a data warehouse on the real public data of the NYC Taxi &amp; Limousine Commission: monthly Parquet files with millions of trips, published with a delay and with a schema that changes over time. You get 18 tickets: a kickoff with stakeholders, profiling, design, dbt, Airflow, backfill, schema drift, a republished source, optimization, CI and delivery. Estimated effort: 45–65 hours.</p>",
+   "impact": "The mobility team sees taxi demand monthly by day and neighbourhood, with metrics defined once, and every figure can be traced to the source file.",
+   "analogy": "<p>You are the librarian of a newspaper archive. Each month's edition arrives late, sometimes with new pages. You do not throw away the old edition when a corrected one comes: you put it aside and replace only that one on the shelf. You do not rewrite articles: you put labels on the ones with mistakes, so the reader can choose. And readers get a monthly summary, not the whole archive.</p>",
+   "scenario": "<p>A city mobility team wants to understand the demand for yellow taxis in New York and its link to the weather. The source is real and public: TLC publishes the data in monthly Parquet files, usually about two months late, and warns that the schema can change. From 2025, for example, the column <code>cbd_congestion_fee</code> appeared. The data comes from the technology providers in the taxis, so it also contains impossible values.</p><p>You invent no values and estimate no figures in the documentation: every number (rows, anomalies, durations) is the result of a query you can show.</p>",
+   "arch": "<figure><div class=\"fw\"><svg viewBox=\"0 0 760 584\" role=\"img\" aria-label=\"Monthly TLC files become a verified report\" class=\"diagram\"><defs><marker id=\"ar2\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto\"><path d=\"M0 0L10 5L0 10z\" class=\"ah\"/></marker></defs><text x=\"24\" y=\"34\" class=\"dt\">Monthly TLC files become a verified report</text><path d=\"M364 120V152\" class=\"ln\" marker-end=\"url(#ar2)\"/><path d=\"M364 208V240\" class=\"ln\" marker-end=\"url(#ar2)\"/><path d=\"M364 296V328\" class=\"ln\" marker-end=\"url(#ar2)\"/><path d=\"M364 384V416\" class=\"ln\" marker-end=\"url(#ar2)\"/><path d=\"M364 472V504\" class=\"ln\" marker-end=\"url(#ar2)\"/><rect x=\"232\" y=\"64\" width=\"264\" height=\"56\" rx=\"8\" class=\"bx\"/><text x=\"364.0\" y=\"88\" class=\"bn\">NYC TLC · monthly Parquet</text><text x=\"364.0\" y=\"104\" class=\"bb\">published ~2 months late</text><rect x=\"232\" y=\"152\" width=\"264\" height=\"56\" rx=\"8\" class=\"bx\"/><text x=\"364.0\" y=\"176\" class=\"bn\">ingest + manifest</text><text x=\"364.0\" y=\"192\" class=\"bb\">HEAD, atomic download, ETag</text><rect x=\"232\" y=\"240\" width=\"264\" height=\"56\" rx=\"8\" class=\"bx\"/><text x=\"364.0\" y=\"264\" class=\"bn\">lake/raw/yellow/year=/month=</text><text x=\"364.0\" y=\"280\" class=\"bb\">the original files, untouched</text><rect x=\"232\" y=\"328\" width=\"264\" height=\"56\" rx=\"8\" class=\"bx\"/><text x=\"364.0\" y=\"352\" class=\"bn\">dbt staging</text><text x=\"364.0\" y=\"368\" class=\"bb\">types, codes, quality flags</text><rect x=\"232\" y=\"416\" width=\"264\" height=\"56\" rx=\"8\" class=\"bx\"/><text x=\"364.0\" y=\"440\" class=\"bn\">fct_trips · dim_zone · dim_date</text><text x=\"364.0\" y=\"456\" class=\"bb\">incremental by month, idempotent</text><rect x=\"232\" y=\"504\" width=\"264\" height=\"56\" rx=\"8\" class=\"bx main\"/><text x=\"364.0\" y=\"528\" class=\"bn\">mart → Postgres → Metabase</text><text x=\"364.0\" y=\"544\" class=\"bb m\">daily demand × neighbourhood × weather</text><rect x=\"24\" y=\"152\" width=\"170\" height=\"56\" rx=\"8\" class=\"bx\"/><text x=\"109.0\" y=\"176\" class=\"bn\">monthly Airflow</text><text x=\"109.0\" y=\"192\" class=\"bb\">sensor, retries, backfill</text><path d=\"M194 180H232\" class=\"ln\" marker-end=\"url(#ar2)\"/><rect x=\"534\" y=\"152\" width=\"202\" height=\"56\" rx=\"8\" class=\"bx\"/><text x=\"635.0\" y=\"176\" class=\"bn\">reconciliation</text><text x=\"635.0\" y=\"192\" class=\"bb\">detects republications</text><path d=\"M496 180H534\" class=\"ln ds\" marker-end=\"url(#ar2)\"/><rect x=\"24\" y=\"328\" width=\"170\" height=\"56\" rx=\"8\" class=\"bx\"/><text x=\"109.0\" y=\"352\" class=\"bn\">seeds</text><text x=\"109.0\" y=\"368\" class=\"bb\">zones, TLC codes</text><path d=\"M194 356H232\" class=\"ln\" marker-end=\"url(#ar2)\"/><rect x=\"534\" y=\"416\" width=\"202\" height=\"56\" rx=\"8\" class=\"bx\"/><text x=\"635.0\" y=\"440\" class=\"bn\">dbt tests + CI</text><text x=\"635.0\" y=\"456\" class=\"bb\">severity error / warn</text><path d=\"M496 444H534\" class=\"ln ds\" marker-end=\"url(#ar2)\"/><rect x=\"24\" y=\"504\" width=\"170\" height=\"56\" rx=\"8\" class=\"bx\"/><text x=\"109.0\" y=\"528\" class=\"bn\">NYC weather</text><text x=\"109.0\" y=\"544\" class=\"bb\">from Project 1</text><path d=\"M194 532H232\" class=\"ln\" marker-end=\"url(#ar2)\"/></svg></div></figure>",
+   "tools": "<div class=\"tw\"><table><tr><th>Tool</th><th>Role in the project</th></tr><tr><td>Python, requests</td><td>Monthly ingestion and manifest</td></tr><tr><td>DuckDB</td><td>Profiling and local warehouse, reading Parquet directly</td></tr><tr><td>dbt Core with dbt-duckdb</td><td>Staging, incremental models, tests, contracts, documentation</td></tr><tr><td>Apache Airflow (official Docker Compose)</td><td>Monthly orchestration, sensor, backfill</td></tr><tr><td>PostgreSQL + Metabase</td><td>Serving and dashboard</td></tr><tr><td>GitHub Actions, sqlfluff, ruff, pre-commit</td><td>CI and review rules</td></tr></table></div>",
+   "repo": "<div class=\"code\"><button class=\"cp\" type=\"button\">Copy</button><pre>nyc-taxi-warehouse/\n├── docker-compose.yaml   Airflow + serving Postgres + Metabase\n├── Dockerfile            the Airflow image with dbt-duckdb\n├── dags/nyc_taxi_monthly.py\n├── ingest/               head, download, manifest, reconcile\n├── lake/raw/yellow/year=YYYY/month=MM/\n├── nyc_taxi/             the dbt project\n│   ├── seeds/            zones, TLC codes\n│   ├── models/staging/\n│   ├── models/marts/\n│   └── tests/\n├── notebooks/01_profiling.ipynb\n├── docs/                 metrics, design, adr, runbook, operations\n└── .github/              ci.yml, pull_request_template.md</pre></div>",
+   "phases": [
+    {
+     "name": "Sprint 1 · Kickoff and design",
+     "steps": [
+      {
+       "n": 1,
+       "title": "<span class=\"tk k-req\">DE-201 · New request</span> Kickoff: define the metrics with the stakeholders",
+       "rows": [
+        [
+         "Request",
+         "The mobility team's product owner: \"We want to understand the demand for yellow taxis in New York: how many trips per day, by neighbourhood, how much a trip costs, how much people tip and whether weather changes anything. A monthly report, with all history from 2023.\""
+        ],
+        [
+         "Acceptance criteria",
+         "<ul><li><code>docs/metrics.md</code>: every metric with its exact definition (numerator, denominator, filters, which time column is used)</li><li>Freshness written down explicitly: TLC data appears monthly, usually ~2 months late, so the report cannot be \"up to date\"</li><li>The list of open questions sent to the product owner (for example: do trips with distance 0 count in the average?)</li></ul>"
+        ],
+        [
+         "Why",
+         "The most expensive mistake is a metric calculated correctly but with a different definition than the business assumes. The source's real freshness must be stated on day one, so you do not promise a daily dashboard over monthly data."
+        ],
+        [
+         "Check",
+         "The product owner (or you, reading as them) can compute every metric from the definition alone, without asking you anything."
+        ],
+        [
+         "Pitfall",
+         "Do not assume what a code means (payment type, rate). The codes are in the TLC dictionary; you copy them from there, not from memory."
+        ]
+       ]
+      },
+      {
+       "n": 2,
+       "title": "<span class=\"tk k-spike\">DE-202 · Spike</span> Profiling one month of real data",
+       "rows": [
+        [
+         "Request",
+         "Team lead: \"Before the model, look at the data. I want to know what is odd about it, with measured numbers, not impressions.\""
+        ],
+        [
+         "Acceptance criteria",
+         "<ul><li>A notebook <code>notebooks/01_profiling.ipynb</code> on one downloaded monthly file</li><li>For every column: type, percentage of nulls, minimum and maximum</li><li>Counted (not estimated): trips with distance ≤ 0, negative fare, drop-off before pickup, pickup outside the file's month</li><li>The conclusions in <code>docs/profiling.md</code>, each with the query that produced it</li></ul>"
+        ],
+        [
+         "Why",
+         "Profiling shows you which quality rules you need. TLC data comes from the technology providers in the taxis, so you expect impossible values; profiling tells you how many and where."
+        ],
+        [
+         "Check",
+         "Every claim in <code>docs/profiling.md</code> has next to it the SQL query that reproduces it."
+        ]
+       ]
+      },
+      {
+       "n": 3,
+       "title": "<span class=\"tk k-doc\">DE-203 · Docs</span> Design: architecture, star schema and ADRs",
+       "rows": [
+        [
+         "Request",
+         "Team lead: \"Write a short design doc. We discuss it at the architecture meeting before you build.\""
+        ],
+        [
+         "Acceptance criteria",
+         "<ul><li><code>docs/design.md</code>: the raw → staging → marts layers, the diagram and the load strategy (by month, idempotent)</li><li>The model: <code>fct_trips</code> (1 row = 1 trip), <code>dim_zone</code>, <code>dim_date</code>, <code>mart_daily_demand</code> (1 row = day × neighbourhood)</li><li>ADRs: why local DuckDB, why partitioned Parquet files, why Airflow</li></ul>"
+        ],
+        [
+         "Why",
+         "The grain of each table is the most important design decision. An ADR keeps the reason for a choice, so a year later you do not redo it out of ignorance."
+        ],
+        [
+         "Check",
+         "A colleague can say, from the design doc alone, how they would add green taxis without breaking anything."
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Sprint 2 · Platform and ingestion",
+     "steps": [
+      {
+       "n": 4,
+       "title": "<span class=\"tk k-chore\">DE-204 · Setup</span> The local platform: Airflow and the data lake",
+       "rows": [
+        [
+         "Request",
+         "The platform engineer: \"Start Airflow from the official Compose. Keep the raw data in a mounted folder, structured like a bucket.\""
+        ],
+        [
+         "Acceptance criteria",
+         "<ul><li>Airflow started from the official <code>docker-compose.yaml</code>, the UI on <code>localhost:8080</code></li><li>The <code>lake/</code> folder mounted into the containers, with the structure <code>raw/yellow/year=YYYY/month=MM/</code></li><li>A custom Airflow image (<code>Dockerfile</code>) with duckdb and dbt-duckdb</li></ul>"
+        ],
+        [
+         "Why",
+         "The official Compose gives you a platform close to production. The <code>year=/month=</code> structure is the Hive convention, understood by DuckDB, Spark and any query engine, so moving to S3 later changes nothing."
+        ],
+        [
+         "Check",
+         "The example DAG runs from the UI, and a file put in <code>lake/</code> is visible from the worker container."
+        ]
+       ]
+      },
+      {
+       "n": 5,
+       "title": "<span class=\"tk k-feat\">DE-205 · Feature</span> Monthly ingestion: check, download, record",
+       "rows": [
+        [
+         "Request",
+         "Team lead: \"A month's file may not exist yet. The job has to check, download once and know what it downloaded.\""
+        ],
+        [
+         "Acceptance criteria",
+         "<ul><li>Availability checked with a <code>HEAD</code> request on the month's URL (200 = it exists)</li><li>Download into <code>lake/raw/yellow/year=YYYY/month=MM/</code>, written to a temporary file and renamed at the end</li><li>A manifest <code>lake/_manifest.csv</code> (or table): month, URL, <code>ETag</code>, <code>Content-Length</code>, download date, row count</li></ul>"
+        ],
+        [
+         "Why",
+         "\"Once, atomically, recorded\" ingestion is the foundation of any data lake. The <code>ETag</code> and the size tell you later whether the source republished the file."
+        ],
+        [
+         "Check",
+         "Run for an existing month and for a future one: the first is downloaded and appears in the manifest, the second ends without an error and the message \"not published yet\"."
+        ]
+       ]
+      },
+      {
+       "n": 6,
+       "title": "<span class=\"tk k-feat\">DE-206 · Feature</span> Reference data: taxi zones and weather",
+       "rows": [
+        [
+         "Request",
+         "The analyst: \"I want neighbourhoods, not zone IDs. And New York's daily weather, from your weather table.\""
+        ],
+        [
+         "Acceptance criteria",
+         "<ul><li><code>taxi_zone_lookup.csv</code> downloaded from TLC and loaded as a dbt seed</li><li>The payment and rate codes copied from the TLC dictionary into seeds, with the source noted</li><li>New York weather from Project 1 exposed as a source (or re-extracted directly from Open-Meteo with the same client)</li></ul>"
+        ],
+        [
+         "Why",
+         "Reference data is small, but every report depends on it. You version it in the repo, with its source, so a code change can update it in a controlled way."
+        ],
+        [
+         "Check",
+         "Every <code>PULocationID</code> and <code>DOLocationID</code> in the profiled month has a match in the zones seed; those without a match are counted and explained."
+        ]
+       ]
+      },
+      {
+       "n": 7,
+       "title": "<span class=\"tk k-feat\">DE-207 · Feature</span> The dbt project and the sources",
+       "rows": [
+        [
+         "Request",
+         "Team lead: \"All transformations live in dbt, with declared sources and a freshness check.\""
+        ],
+        [
+         "Acceptance criteria",
+         "<ul><li><code>dbt init</code> with the dbt-duckdb adapter, a profile pointing to <code>warehouse.duckdb</code></li><li>The source <code>raw.yellow</code> reads the Parquet files from the lake through a glob</li><li>Freshness defined realistically: a warning if the last loaded month is older than ~3 months</li><li><code>dbt debug</code> and <code>dbt source freshness</code> pass</li></ul>"
+        ],
+        [
+         "Why",
+         "dbt brings to SQL what code already has: versions, tests, documentation, dependencies. Freshness defined by the source's reality (monthly publication, with a delay) avoids false alerts."
+        ],
+        [
+         "Check",
+         "<code>dbt run</code> on a test model that does <code>select count(*)</code> from the source returns the same number as the manifest."
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Sprint 3 · Modelling and tests",
+     "steps": [
+      {
+       "n": 8,
+       "title": "<span class=\"tk k-feat\">DE-208 · Feature</span> Staging: types, names, codes and quality flags",
+       "rows": [
+        [
+         "Request",
+         "The analyst: \"Do not delete the odd trips without telling me. I want to be able to choose whether to exclude them.\""
+        ],
+        [
+         "Acceptance criteria",
+         "<ul><li><code>stg_yellow_trips</code>: names in <code>snake_case</code>, correct types, the trip duration computed</li><li>Codes decoded through seeds</li><li>Flag columns (<code>is_valid</code>, <code>invalid_reason</code>) instead of deletion</li><li>A surrogate key per trip, documented (the dataset has no trip ID)</li></ul>"
+        ],
+        [
+         "Why",
+         "In staging you clean the shape, you do not decide for the business. Flagging keeps the data and makes exclusion a visible choice in the metric, not a silent loss."
+        ],
+        [
+         "Check",
+         "The sum of <code>count(*)</code> by <code>is_valid</code> in staging equals the number of rows in the source: nothing disappears."
+        ],
+        [
+         "Pitfall",
+         "Exact duplicates can exist in real data. Do not \"fix\" uniqueness by force; measure, document, decide."
+        ]
+       ]
+      },
+      {
+       "n": 9,
+       "title": "<span class=\"tk k-feat\">DE-209 · Feature</span> Schema drift: new columns and changed types",
+       "rows": [
+        [
+         "Request",
+         "An alert from CI: loading a month from 2025 has an extra column, <code>cbd_congestion_fee</code>. TLC warns that the Parquet schema may change as it gets standardized."
+        ],
+        [
+         "Acceptance criteria",
+         "<ul><li>Source reading tolerates new columns (<code>union_by_name</code>)</li><li>The new column appears in staging with <code>NULL</code> for the months before 2025, documented</li><li>A dbt contract on the staging model: a type change fails the build instead of passing silently</li><li>A test that compares each new month's schema with the expected one and reports the differences</li></ul>"
+        ],
+        [
+         "Why",
+         "External sources change their schema without asking you. The aim is to tolerate what is safe (a new column) and fail loudly on what is dangerous (a changed type)."
+        ],
+        [
+         "Check",
+         "You load a month from 2024 and one from 2025: both go in, and the schema report shows exactly the difference."
+        ]
+       ]
+      },
+      {
+       "n": 10,
+       "title": "<span class=\"tk k-feat\">DE-210 · Feature</span> The incremental fact, partitioned by month",
+       "rows": [
+        [
+         "Request",
+         "Team lead: \"We do not rebuild all history every time a new month arrives. Load only the month, and make reloading it safe.\""
+        ],
+        [
+         "Acceptance criteria",
+         "<ul><li><code>fct_trips</code> as an incremental model that fully replaces the processed month (the <code>delete+insert</code> strategy on the month column)</li><li><code>dim_zone</code> and <code>dim_date</code> built from seeds and a date spine</li><li>The dbt variable <code>month</code> decides which month is processed</li></ul>"
+        ],
+        [
+         "Why",
+         "Loading by partition makes the cost of a run proportional to the month, not to the history. Fully replacing the partition keeps idempotency: the same month run twice gives the same result."
+        ],
+        [
+         "Check",
+         "Run the same month twice: the row count in <code>fct_trips</code> for that month stays the same, and the other months are not touched."
+        ],
+        [
+         "Pitfall",
+         "Some trips have a pickup in a different month than the file. Decide (and document) whether the partition month is the file's month or the pickup's; otherwise a reload can delete rows from a neighbouring month."
+        ]
+       ]
+      },
+      {
+       "n": 11,
+       "title": "<span class=\"tk k-feat\">DE-211 · Feature</span> The mart for the report: daily demand and weather",
+       "rows": [
+        [
+         "Request",
+         "The product owner: \"I want a single table from which the analyst makes all the charts.\""
+        ],
+        [
+         "Acceptance criteria",
+         "<ul><li><code>mart_daily_demand</code>: 1 row = day × pickup neighbourhood, with the metrics from DE-201</li><li>The link to New York's daily weather</li><li>The exclusion of invalid trips done through the documented filter</li><li>Every column described in YAML</li></ul>"
+        ],
+        [
+         "Why",
+         "The mart is the interface with the business: stable, documented, at the grain of the questions. When the definition and the code use the same words, the discussions about \"different numbers\" disappear."
+        ],
+        [
+         "Check",
+         "For a chosen day, you recompute a metric by hand from <code>fct_trips</code> and get the same value as in the mart."
+        ]
+       ]
+      },
+      {
+       "n": 12,
+       "title": "<span class=\"tk k-feat\">DE-212 · Feature</span> Data tests with severity",
+       "rows": [
+        [
+         "Request",
+         "Team lead: \"Every rule from the profiling becomes a test. Decide what stops delivery and what only warns.\""
+        ],
+        [
+         "Acceptance criteria",
+         "<ul><li>Generic tests: <code>unique</code> and <code>not_null</code> on keys, <code>relationships</code> to zones, <code>accepted_values</code> on codes</li><li>Custom tests: drop-off ≥ pickup for valid trips; every loaded month has rows on every day of the month</li><li>Severity <code>error</code> for what breaks the metrics, <code>warn</code> for the rest, with the reason written down</li></ul>"
+        ],
+        [
+         "Why",
+         "Data tests check the data, not the code. Severity decides whether a report goes out or not, so it is a business decision, not a technical one."
+        ],
+        [
+         "Check",
+         "<code>dbt build</code> on a month passes. When you break a rule on purpose, the build fails on the right test."
+        ]
+       ]
+      },
+      {
+       "n": 13,
+       "title": "<span class=\"tk k-feat\">DE-213 · Feature</span> The monthly DAG in Airflow",
+       "rows": [
+        [
+         "Request",
+         "The platform engineer: \"Put everything in a monthly DAG. If the file does not exist yet, wait, do not fail.\""
+        ],
+        [
+         "Acceptance criteria",
+         "<ul><li>The DAG <code>nyc_taxi_monthly</code>: availability sensor → ingestion → <code>dbt build</code> for the month → checks → notification</li><li>The processed month derived from <code>data_interval</code>, not from the current time</li><li>Retries with a pause and a timeout on the sensor (in <code>reschedule</code> mode)</li><li>A notification on failure (log, email or webhook)</li></ul>"
+        ],
+        [
+         "Why",
+         "A sensor turns \"the data is not published yet\" from an error into a wait. Using the logical interval makes every run reproducible and backfill possible."
+        ],
+        [
+         "Check",
+         "You trigger the DAG manually for a published month: everything is green. For an unpublished month, the sensor waits and stops at the timeout with a clear message."
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Sprint 4 · Operations and delivery",
+     "steps": [
+      {
+       "n": 14,
+       "title": "<span class=\"tk k-ops\">DE-214 · Ops</span> Backfill: from 2023 to the last published month",
+       "rows": [
+        [
+         "Request",
+         "The product owner: \"We need all the history from 2023 for Monday's report.\""
+        ],
+        [
+         "Acceptance criteria",
+         "<ul><li>The backfill run through Airflow, month by month, with limited parallelism</li><li>The duration and the number of rows per month noted (measured, not estimated)</li><li>The manifest and the tests show all months complete</li></ul>"
+        ],
+        [
+         "Why",
+         "A well-done backfill uses exactly the production code and can be stopped and resumed. The measurements give you a basis for future estimates."
+        ],
+        [
+         "Check",
+         "Every month in the interval has a row in the manifest and passes the tests. A month rerun does not change the row count."
+        ]
+       ]
+      },
+      {
+       "n": 15,
+       "title": "<span class=\"tk k-inc\">DE-215 · Incident</span> Incident: the source republished a month",
+       "rows": [
+        [
+         "Request",
+         "The analyst: \"The total for an old month no longer looks like the one on the TLC site.\" On checking, the file's <code>ETag</code> on the server differs from the one in the manifest."
+        ],
+        [
+         "Acceptance criteria",
+         "<ul><li>A reconciliation job compares each month's <code>ETag</code> and size with the manifest</li><li>On a difference: the month is downloaded again and only it is reprocessed; the old version is kept for comparison</li><li>The row difference reported to the analyst; a short postmortem</li></ul>"
+        ],
+        [
+         "Why",
+         "\"Final\" sources are not always final. A manifest with fingerprints lets you detect changes and reprocess in a targeted way, without reloading everything."
+        ],
+        [
+         "Check",
+         "You simulate the incident by changing the <code>ETag</code> in the manifest: reconciliation detects the month and reprocesses it, while the other months stay untouched."
+        ]
+       ]
+      },
+      {
+       "n": 16,
+       "title": "<span class=\"tk k-req\">DE-216 · New request</span> Request: \"the dashboard is slow\"",
+       "rows": [
+        [
+         "Request",
+         "The analyst: \"The 2-year chart loads slowly.\""
+        ],
+        [
+         "Acceptance criteria",
+         "<ul><li>The slow query identified and measured (time before)</li><li>One solution applied: an extra aggregation, materializing as a table, sorting by date, or filtering correctly on partitions</li><li>The time after, measured on the same query and noted in the PR</li></ul>"
+        ],
+        [
+         "Why",
+         "Optimization starts with a measurement, not a hunch. Most of the time the gain comes from reading less data, not from hardware."
+        ],
+        [
+         "Check",
+         "The PR has \"before/after\" with the same query and the same machine."
+        ]
+       ]
+      },
+      {
+       "n": 17,
+       "title": "<span class=\"tk k-feat\">DE-217 · Feature</span> CI for dbt and the code review rules",
+       "rows": [
+        [
+         "Request",
+         "Team lead: \"I want CI on every PR and a review checklist, so we stop discussing style in comments.\""
+        ],
+        [
+         "Acceptance criteria",
+         "<ul><li>A workflow: <code>ruff</code>, <code>sqlfluff lint</code> and <code>dbt build</code> on a small month, on every PR</li><li><code>.github/pull_request_template.md</code> with: what, why, how I tested, impact on data</li><li><code>pre-commit</code> for local checks</li></ul>"
+        ],
+        [
+         "Why",
+         "CI and the PR template move the style discussions into tools and leave the review for logic and impact. \"Impact on data\" makes the author think about consumers."
+        ],
+        [
+         "Check",
+         "A PR with badly formatted SQL fails on sqlfluff; one that breaks a test fails on <code>dbt build</code>."
+        ]
+       ]
+      },
+      {
+       "n": 18,
+       "title": "<span class=\"tk k-doc\">DE-218 · Docs</span> Delivery: serving, dashboard and documentation",
+       "rows": [
+        [
+         "Request",
+         "The product owner: \"The analyst uses Metabase. And we want the model documentation.\""
+        ],
+        [
+         "Acceptance criteria",
+         "<ul><li>The mart copied after every run into a serving PostgreSQL (a small, aggregated table), read by Metabase</li><li>A dashboard with: trips per day, average fare, tip percentage, trips in rainy vs dry weather, with a note about the source's delay</li><li><code>dbt docs</code> generated, a runbook for: unpublished month, schema drift, republication, backfill</li></ul>"
+        ],
+        [
+         "Why",
+         "Separating the warehouse from the serving layer is a common pattern: the warehouse is for transformations, serving is for fast reads. The dbt documentation shows the lineage from source to chart."
+        ],
+        [
+         "Check",
+         "Metabase reads only from serving, and every chart has under it the decision it supports and the date of the last available month."
+        ]
+       ]
+      }
+     ]
+    }
+   ],
+   "done": [
+    "The metrics have written, approved definitions, used identically in the code",
+    "Ingestion is atomic, idempotent and has a manifest with ETag",
+    "All history from 2023 is loaded; every month passes the tests",
+    "Schema drift is tolerated for new columns and fails loudly for changed types",
+    "Reconciliation detects a republished month and reprocesses it in a targeted way",
+    "The monthly DAG waits for publication, retries and announces failures",
+    "CI runs sqlfluff, ruff and dbt build on every PR",
+    "The dashboard reads from serving and shows the last available month"
+   ],
+   "impactHtml": "<ul><li>For the mobility team: a monthly report with stable definitions, in which every figure can be checked back to the source file.</li><li>For you: you have worked with problems a production warehouse often has: delays, republications, schema drift, backfill, performance.</li><li>For Project 3: the patterns of idempotency, contracts and reconciliation apply in streaming too.</li></ul>",
+   "ideas": "<ol><li>Metrics are defined with the stakeholders before code.</li><li>Profiling gives the quality rules, with measured numbers.</li><li>Raw data stays untouched; transformations can be redone at any time.</li><li>In staging you flag, you do not delete.</li><li>Loading by partition makes a run proportional to the month and safe to rerun.</li><li>Schema drift: tolerate what is safe, fail on what is dangerous.</li><li>A manifest with fingerprints turns \"the source changed\" into a targeted reprocessing.</li></ol>",
+   "misc": "<ul><li>\"Official public data is clean.\" It reflects what the providers sent; profiling shows you what is impossible.</li><li>\"A published file never changes.\" Sources can republish; you need reconciliation.</li><li>\"Incremental means only new rows.\" Without replacing the partition, a rerun duplicates data.</li><li>\"dbt tests are code tests.\" They check data; severity is a business decision.</li><li>\"I optimize by adding resources.\" Usually you gain by reading less data.</li></ul>",
+   "explore": "<ul><li>Add green taxis as a second source with the same structure and see how much code you reuse.</li><li>Move the lake to an S3 bucket and read it with DuckDB through <code>httpfs</code>.</li><li>Replace the copy into Postgres with a BI tool that reads DuckDB directly.</li><li>Add anomaly tests: a month with far fewer trips than the previous one raises a warning.</li></ul>"
+  },
+  {
+   "id": "p3",
+   "num": 3,
+   "level": "Senior",
+   "title": "Streaming platform: Wikipedia activity in real time",
+   "lo": 70,
+   "hi": 100,
+   "lead": "<p>You are a senior Data Engineer. You build and operate a streaming platform on a real public stream: Wikimedia EventStreams, which broadcasts live every change on the public wikis. You get 21 tickets: SLOs, a spike with real measurements, design, Kafka, a producer that survives reconnects, Spark Structured Streaming with Delta Lake, serving, alerting, observability, two incidents, reprocessing, a schema change, a load test and handover. Estimated effort: 70–100 hours.</p>",
+   "impact": "The research team sees editing activity on every wiki in real time and is notified of unusual bursts, with measured guarantees of latency, no loss and no duplicates.",
+   "analogy": "<p>You are the dispatcher of a radio station that broadcasts news from all over the world non-stop. You record everything on tape (Kafka), so nothing is lost if an editor leaves the room. You note where you stopped on the tape, so after a power cut you continue exactly from there. You remove repeated news items. You make a summary every minute, and when one region suddenly sends ten times more news than usual, you call the editor-in-chief.</p>",
+   "scenario": "<p>A community research team wants to follow live the editing activity on the Wikimedia wikis: volume per wiki, the share of bots, new pages and unusual bursts. The source is real and public: EventStreams, a Server-Sent Events stream, backed by Kafka, which can resume a connection from the last event received and can resend a limited history (about 7–31 days, depending on the stream). The service requires a descriptive User-Agent; without one, it answers 403.</p><p>There is no data generator and no invented figure: you measure throughput, latency, the alert threshold and capacity on the real stream and write them down with the time of the measurement.</p>",
+   "arch": "<figure><div class=\"fw\"><svg viewBox=\"0 0 760 584\" role=\"img\" aria-label=\"The live Wikimedia stream becomes aggregates, alerts and a dashboard\" class=\"diagram\"><defs><marker id=\"ar3\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto\"><path d=\"M0 0L10 5L0 10z\" class=\"ah\"/></marker></defs><text x=\"24\" y=\"34\" class=\"dt\">The live Wikimedia stream becomes aggregates, alerts and a dashboard</text><path d=\"M364 120V152\" class=\"ln\" marker-end=\"url(#ar3)\"/><path d=\"M364 208V240\" class=\"ln\" marker-end=\"url(#ar3)\"/><path d=\"M364 296V328\" class=\"ln\" marker-end=\"url(#ar3)\"/><path d=\"M364 384V416\" class=\"ln\" marker-end=\"url(#ar3)\"/><path d=\"M364 472V504\" class=\"ln\" marker-end=\"url(#ar3)\"/><rect x=\"232\" y=\"64\" width=\"264\" height=\"56\" rx=\"8\" class=\"bx\"/><text x=\"364.0\" y=\"88\" class=\"bn\">EventStreams · SSE</text><text x=\"364.0\" y=\"104\" class=\"bb\">recentchange, live, 7–31 days of history</text><rect x=\"232\" y=\"152\" width=\"264\" height=\"56\" rx=\"8\" class=\"bx\"/><text x=\"364.0\" y=\"176\" class=\"bn\">producer</text><text x=\"364.0\" y=\"192\" class=\"bb\">User-Agent, Last-Event-ID checkpoint</text><rect x=\"232\" y=\"240\" width=\"264\" height=\"56\" rx=\"8\" class=\"bx\"/><text x=\"364.0\" y=\"264\" class=\"bn\">Kafka · wiki.recentchange.raw</text><text x=\"364.0\" y=\"280\" class=\"bb\">buffer, key = wiki, retention</text><rect x=\"232\" y=\"328\" width=\"264\" height=\"56\" rx=\"8\" class=\"bx\"/><text x=\"364.0\" y=\"352\" class=\"bn\">Spark: bronze → silver</text><text x=\"364.0\" y=\"368\" class=\"bb\">append; parsing, event_time, dedup</text><rect x=\"232\" y=\"416\" width=\"264\" height=\"56\" rx=\"8\" class=\"bx\"/><text x=\"364.0\" y=\"440\" class=\"bn\">gold · Delta</text><text x=\"364.0\" y=\"456\" class=\"bb\">windows 1 min / 1 h, MERGE</text><rect x=\"232\" y=\"504\" width=\"264\" height=\"56\" rx=\"8\" class=\"bx main\"/><text x=\"364.0\" y=\"528\" class=\"bn\">Postgres serving → Grafana</text><text x=\"364.0\" y=\"544\" class=\"bb m\">live dashboard and alerts</text><rect x=\"24\" y=\"152\" width=\"170\" height=\"56\" rx=\"8\" class=\"bx\"/><text x=\"109.0\" y=\"176\" class=\"bn\">checkpoint</text><text x=\"109.0\" y=\"192\" class=\"bb\">resume without loss</text><path d=\"M194 180H232\" class=\"ln\" marker-end=\"url(#ar3)\"/><rect x=\"534\" y=\"240\" width=\"202\" height=\"56\" rx=\"8\" class=\"bx\"/><text x=\"635.0\" y=\"264\" class=\"bn\">DLQ</text><text x=\"635.0\" y=\"280\" class=\"bb\">invalid events</text><path d=\"M496 268H534\" class=\"ln ds\" marker-end=\"url(#ar3)\"/><rect x=\"24\" y=\"328\" width=\"170\" height=\"56\" rx=\"8\" class=\"bx\"/><text x=\"109.0\" y=\"352\" class=\"bn\">Airflow</text><text x=\"109.0\" y=\"368\" class=\"bb\">OPTIMIZE, VACUUM</text><path d=\"M194 356H232\" class=\"ln ds\" marker-end=\"url(#ar3)\"/><rect x=\"534\" y=\"328\" width=\"202\" height=\"56\" rx=\"8\" class=\"bx\"/><text x=\"635.0\" y=\"352\" class=\"bn\">Prometheus</text><text x=\"635.0\" y=\"368\" class=\"bb\">lag, throughput, freshness</text><path d=\"M496 356H534\" class=\"ln ds\" marker-end=\"url(#ar3)\"/><rect x=\"24\" y=\"416\" width=\"170\" height=\"56\" rx=\"8\" class=\"bx\"/><text x=\"109.0\" y=\"440\" class=\"bn\">reprocessing</text><text x=\"109.0\" y=\"456\" class=\"bb\">replaceWhere, time travel</text><path d=\"M194 444H232\" class=\"ln ds\" marker-end=\"url(#ar3)\"/></svg></div></figure>",
+   "tools": "<div class=\"tw\"><table><tr><th>Tool</th><th>Role in the project</th></tr><tr><td>Python: requests-sse, confluent-kafka, jsonschema</td><td>SSE → Kafka producer, validation, DLQ</td></tr><tr><td>Apache Kafka (KRaft) + Kafka UI</td><td>Buffer, decoupling, resume</td></tr><tr><td>Spark Structured Streaming + Delta Lake</td><td>Bronze, silver, gold; watermark, deduplication, MERGE, time travel</td></tr><tr><td>PostgreSQL + Grafana</td><td>Serving, dashboard, alerts</td></tr><tr><td>Prometheus + kafka-exporter</td><td>Observability: lag, throughput</td></tr><tr><td>Airflow</td><td>Delta maintenance</td></tr><tr><td>Terraform, AWS S3, GitHub Actions with OIDC</td><td>Optional: infrastructure and CI/CD</td></tr></table></div>",
+   "repo": "<div class=\"code\"><button class=\"cp\" type=\"button\">Copy</button><pre>wiki-stream-platform/\n├── docker-compose.yml     kafka, kafka-ui, postgres, grafana, prometheus, exporter\n├── producer/              sse → kafka, checkpoint, validation, dlq\n├── streaming/\n│   ├── bronze.py\n│   ├── silver.py\n│   └── gold.py\n├── contracts/             accepted schema, versions\n├── dags/delta_maintenance.py\n├── monitoring/            prometheus.yml, dashboards, alert rules\n├── infra/                 terraform (optional)\n├── tests/\n└── docs/                  requirements, design, adr, runbooks, postmortems, capacity, catalog</pre></div>",
+   "phases": [
+    {
+     "name": "Sprint 0 · Requirements and design",
+     "steps": [
+      {
+       "n": 1,
+       "title": "<span class=\"tk k-req\">DE-301 · New request</span> Request: live monitoring of Wikipedia edits",
+       "rows": [
+        [
+         "Request",
+         "The community research team: \"We want to see in real time how much is being edited on each wiki, how much of the activity comes from bots, and to be notified when a wiki has an unusual burst of edits.\""
+        ],
+        [
+         "Acceptance criteria",
+         "<ul><li><code>docs/requirements.md</code> with measurable SLOs: event → dashboard latency, zero loss on reconnect, zero duplicates in the aggregates</li><li>What \"unusual burst\" means, written as a computable rule, with the threshold set from measured data (DE-312), not picked at random</li><li>What is out of scope (for example, analysing the content of the edits)</li></ul>"
+        ],
+        [
+         "Why",
+         "A streaming system without SLOs cannot be operated: you do not know when it is \"broken\". Writing the alert rule before the code forces you to have the data it needs."
+        ],
+        [
+         "Check",
+         "Every SLO has next to it the metric and the place where you will measure it."
+        ]
+       ]
+      },
+      {
+       "n": 2,
+       "title": "<span class=\"tk k-spike\">DE-302 · Spike</span> Spike: understand EventStreams and measure the real stream",
+       "rows": [
+        [
+         "Request",
+         "Team lead: \"Before the architecture, connect to the stream, read the documentation and measure. I want real throughput figures, not estimates.\""
+        ],
+        [
+         "Acceptance criteria",
+         "<ul><li>A discovery note: the SSE protocol, the URL <code>https://stream.wikimedia.org/v2/stream/recentchange</code>, resuming with <code>Last-Event-ID</code>, the <code>since</code> parameter (about 7–31 days of history, depending on the stream), \"canary\" events, the User-Agent policy</li><li>The fields used, from the official schema: <code>meta.id</code>, <code>meta.dt</code>, <code>meta.domain</code>, <code>type</code>, <code>bot</code>, <code>wiki</code>, <code>title</code>, <code>length</code>, <code>$schema</code></li><li>The throughput measured for 10 minutes (events per second: average and maximum), written with the time of the measurement</li></ul>"
+        ],
+        [
+         "Why",
+         "The real throughput decides the number of partitions and the resources. The resume mechanism decides how you guarantee \"no loss\". Without a spike, you would choose at random."
+        ],
+        [
+         "Check",
+         "A small script prints real events and counts how many arrive per second; the figures in the note come from running it."
+        ],
+        [
+         "Pitfall",
+         "Without a descriptive User-Agent, the service answers 403. This really happened in August 2025 to clients that did not set one."
+        ]
+       ]
+      },
+      {
+       "n": 3,
+       "title": "<span class=\"tk k-doc\">DE-303 · Docs</span> Design doc, ADRs and the data contract",
+       "rows": [
+        [
+         "Request",
+         "Team lead: \"The architecture meeting is on Thursday. I want the design doc and the ADRs, each with at least one rejected alternative.\""
+        ],
+        [
+         "Acceptance criteria",
+         "<ul><li><code>docs/design.md</code>: the diagram, the guarantees (at-least-once on input, deduplication in processing), where each component keeps its state</li><li>ADRs: Kafka as an internal buffer, Spark Structured Streaming, Delta Lake, PostgreSQL for serving</li><li>A data contract based on the official schema, with the accepted <code>$schema</code> version</li></ul>"
+        ],
+        [
+         "Why",
+         "The design doc brings the hard questions out before code: what happens on a reconnect, where you deduplicate, who owns the state. ADRs keep the rejected alternatives."
+        ],
+        [
+         "Check",
+         "For every component, the design doc answers \"what happens if it is down for 1 hour?\"."
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Sprint 1 · Ingestion",
+     "steps": [
+      {
+       "n": 4,
+       "title": "<span class=\"tk k-chore\">DE-304 · Setup</span> Local Kafka, with an inspection UI",
+       "rows": [
+        [
+         "Request",
+         "The platform engineer: \"Kafka in KRaft, no ZooKeeper. And a UI so we can see the topics.\""
+        ],
+        [
+         "Acceptance criteria",
+         "<ul><li>Kafka (the <code>apache/kafka</code> image) and Kafka UI in Docker Compose</li><li>The topics <code>wiki.recentchange.raw</code> and <code>wiki.recentchange.dlq</code>, with the number of partitions justified by the throughput measured in DE-302</li><li>Retention set explicitly and written in the design</li></ul>"
+        ],
+        [
+         "Why",
+         "Kafka is the buffer that decouples the source from processing: if Spark stops, events wait. Partitions and retention are capacity decisions, so you tie them to measurements."
+        ],
+        [
+         "Check",
+         "<code>kafka-topics.sh --describe</code> shows the chosen partitions and retention; the topics appear in the UI."
+        ]
+       ]
+      },
+      {
+       "n": 5,
+       "title": "<span class=\"tk k-feat\">DE-305 · Feature</span> The producer: from SSE to Kafka, no loss on reconnect",
+       "rows": [
+        [
+         "Request",
+         "Team lead: \"The producer is the most fragile piece. It has to survive disconnects and restarts without losing events.\""
+        ],
+        [
+         "Acceptance criteria",
+         "<ul><li>A descriptive User-Agent on every connection</li><li>Every event published with <code>key = wiki</code>, <code>acks=all</code>, <code>enable.idempotence=true</code></li><li><code>Last-Event-ID</code> saved periodically (a file or a checkpoint topic) after Kafka confirms the write, and used on restart</li><li>Canary events filtered out</li></ul>"
+        ],
+        [
+         "Why",
+         "The \"no loss\" guarantee comes from ordering: you save the position only after Kafka has confirmed. The price is that duplicates can appear on restart, which is why you deduplicate further down, in DE-309."
+        ],
+        [
+         "Check",
+         "You stop the producer for 2 minutes and start it again: Kafka has no time gaps, and duplicates (the same <code>meta.id</code>) are few and you can count them."
+        ],
+        [
+         "Pitfall",
+         "If you save the position before Kafka confirms, a crash between the two loses events without a trace."
+        ]
+       ]
+      },
+      {
+       "n": 6,
+       "title": "<span class=\"tk k-feat\">DE-306 · Feature</span> Validation and the dead-letter queue",
+       "rows": [
+        [
+         "Request",
+         "Team lead: \"I do not want one odd event to stop the whole stream. But I do not want it to vanish either.\""
+        ],
+        [
+         "Acceptance criteria",
+         "<ul><li>Minimal validation in the producer: valid JSON and the required fields from the contract</li><li>Invalid events go to <code>wiki.recentchange.dlq</code>, with the reason and the original event</li><li>An event counter for the DLQ, visible in monitoring</li></ul>"
+        ],
+        [
+         "Why",
+         "The DLQ separates \"bad data\" from \"broken system\". The stream keeps going, and the problem events stay for analysis and reprocessing."
+        ],
+        [
+         "Check",
+         "You manually send an invalid message into the test stream: it lands in the DLQ with the reason, and the rest continues."
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Sprint 2 · Processing and serving",
+     "steps": [
+      {
+       "n": 7,
+       "title": "<span class=\"tk k-chore\">DE-307 · Setup</span> The Spark environment with Delta Lake",
+       "rows": [
+        [
+         "Request",
+         "The platform engineer: \"Pick compatible versions from the official Delta table. No guessing.\""
+        ],
+        [
+         "Acceptance criteria",
+         "<ul><li>Java 17, PySpark and delta-spark in compatible versions, according to the Delta table</li><li>The Kafka package for Spark in the same version as Spark</li><li>A test that writes and reads back a small Delta table</li></ul>"
+        ],
+        [
+         "Why",
+         "Version incompatibilities are a common cause of lost days. The official compatibility table is the source, not an old tutorial."
+        ],
+        [
+         "Check",
+         "The test script writes a Delta table and reads it back, and <code>DESCRIBE HISTORY</code> shows one version."
+        ]
+       ]
+      },
+      {
+       "n": 8,
+       "title": "<span class=\"tk k-feat\">DE-308 · Feature</span> Bronze: Kafka into Delta, append",
+       "rows": [
+        [
+         "Request",
+         "Team lead: \"The first layer keeps everything, exactly as it came, plus the Kafka metadata.\""
+        ],
+        [
+         "Acceptance criteria",
+         "<ul><li>A streaming job that reads from <code>wiki.recentchange.raw</code> and writes to <code>lakehouse/bronze/recentchange</code></li><li>Columns: <code>value</code> as text, <code>key</code>, <code>partition</code>, <code>offset</code>, the Kafka timestamp, <code>ingest_date</code></li><li>Its own checkpoint; partitioned by <code>ingest_date</code></li></ul>"
+        ],
+        [
+         "Why",
+         "Bronze is your insurance: any bug in the next layers is fixed by reprocessing from bronze. The checkpoint remembers the offsets, so a restart continues where it stopped."
+        ],
+        [
+         "Check",
+         "You stop and restart the job: the row count keeps growing, and for every partition the offsets in bronze have no gaps."
+        ]
+       ]
+      },
+      {
+       "n": 9,
+       "title": "<span class=\"tk k-feat\">DE-309 · Feature</span> Silver: parsing, event time and deduplication",
+       "rows": [
+        [
+         "Request",
+         "Team lead: \"The producer guarantees at least once. Here we turn that into exactly once, for analysis.\""
+        ],
+        [
+         "Acceptance criteria",
+         "<ul><li>Parsing with the schema from the contract; rows that do not parse go to quarantine</li><li><code>event_time</code> from <code>meta.dt</code>, separate from processing time</li><li>Deduplication on <code>meta.id</code>, with a watermark</li><li>Normalization: <code>wiki</code>, <code>type</code>, <code>bot</code>, the length difference <code>length.new − length.old</code></li></ul>"
+        ],
+        [
+         "Why",
+         "Event time says when something happened, not when it reached you; aggregates are built on it. The watermark limits how much state Spark keeps for deduplication."
+        ],
+        [
+         "Check",
+         "You deliberately publish the same event twice to Kafka: it appears only once in silver."
+        ]
+       ]
+      },
+      {
+       "n": 10,
+       "title": "<span class=\"tk k-feat\">DE-310 · Feature</span> Gold: the activity aggregates",
+       "rows": [
+        [
+         "Request",
+         "The research team: \"We want, per minute and per hour: edits per wiki, the share of bots, new pages and the volume of text changed.\""
+        ],
+        [
+         "Acceptance criteria",
+         "<ul><li>Windows of 1 minute and 1 hour on <code>event_time</code>, by <code>wiki</code></li><li>Metrics: edits, new pages (<code>type = \"new\"</code>), bot share, the sum of the absolute length difference</li><li>Top edited pages per hour, as a separate table</li><li>Aggregates updated correctly when late events arrive, within the watermark</li></ul>"
+        ],
+        [
+         "Why",
+         "Gold answers the business's questions directly. Windows on event time, with a watermark, give correct results even when events arrive out of order."
+        ],
+        [
+         "Check",
+         "For a minute in the past, you recompute the metrics from silver with a batch query and get the same values as in gold."
+        ]
+       ]
+      },
+      {
+       "n": 11,
+       "title": "<span class=\"tk k-feat\">DE-311 · Feature</span> Serving and the live dashboard",
+       "rows": [
+        [
+         "Request",
+         "The research team: \"The dashboard has to update itself and load fast.\""
+        ],
+        [
+         "Acceptance criteria",
+         "<ul><li>The 1-minute aggregates copied into PostgreSQL with an upsert, in <code>foreachBatch</code></li><li>Grafana connected to Postgres: activity per wiki, bot share, new pages, top pages</li><li>A freshness panel: the age of the last minute in serving</li><li>The source attribution on the dashboard</li></ul>"
+        ],
+        [
+         "Why",
+         "The lake is optimized for large volumes, not for dozens of reads per second. A small serving table, updated incrementally, keeps the dashboard fast."
+        ],
+        [
+         "Check",
+         "The dashboard refreshes by itself, and the age of the last minute stays under the SLO from DE-301."
+        ]
+       ]
+      },
+      {
+       "n": 12,
+       "title": "<span class=\"tk k-feat\">DE-312 · Feature</span> The alert for edit bursts",
+       "rows": [
+        [
+         "Request",
+         "The research team: \"The threshold must not be picked out of thin air. We want to know why it is there.\""
+        ],
+        [
+         "Acceptance criteria",
+         "<ul><li>The usual level of each wiki computed from real data (for example, the median over the last hours in serving)</li><li>The rule: the current rate exceeds k times the usual level, with a minimum volume; k chosen after seeing how many alerts it would have produced on your own history</li><li>The alert sent to a contact point (email or Telegram), and tested</li></ul>"
+        ],
+        [
+         "Why",
+         "A good alert is rare and useful. A threshold chosen from history tells you beforehand how many alerts you will get; otherwise the team ends up ignoring them."
+        ],
+        [
+         "Check",
+         "On the history you collected, you compute how many alerts would have fired with the chosen threshold. You note the number in the PR, and the contact point passes the send test."
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Sprint 3 · Operations",
+     "steps": [
+      {
+       "n": 13,
+       "title": "<span class=\"tk k-ops\">DE-313 · Ops</span> Observability: lag, throughput and freshness",
+       "rows": [
+        [
+         "Request",
+         "The team's SRE: \"I want to see the health of the system at a glance and be told before the users find out.\""
+        ],
+        [
+         "Acceptance criteria",
+         "<ul><li>Prometheus and kafka-exporter in Compose; consumer lag per topic and partition</li><li>A \"Platform health\" dashboard: input throughput, lag, messages in the DLQ, the freshness of each layer</li><li>Alerts: lag growing for more than a few minutes; freshness above the SLO</li></ul>"
+        ],
+        [
+         "Why",
+         "You monitor the symptoms the user feels (freshness, latency) and the causes that come before them (lag). Without them, you hear about problems from the research team."
+        ],
+        [
+         "Check",
+         "You stop the Spark job for 3 minutes: lag grows on the dashboard, and the alert fires and then resolves after the restart."
+        ]
+       ]
+      },
+      {
+       "n": 14,
+       "title": "<span class=\"tk k-ops\">DE-314 · Ops</span> Delta table maintenance",
+       "rows": [
+        [
+         "Request",
+         "The SRE: \"Streaming makes lots of small files. Schedule compaction and cleanup.\""
+        ],
+        [
+         "Acceptance criteria",
+         "<ul><li>A daily Airflow DAG: <code>OPTIMIZE</code> on bronze, silver and gold; <code>VACUUM</code> with a retention chosen deliberately</li><li>The number of files and the average size, before and after, written down</li></ul>"
+        ],
+        [
+         "Why",
+         "Small files slow reads down and raise costs. The retention in <code>VACUUM</code> decides how far back you can time travel, so it is an operations decision, not a detail."
+        ],
+        [
+         "Check",
+         "The number of files drops after <code>OPTIMIZE</code>, and the verification query from DE-310 gives the same result."
+        ]
+       ]
+      },
+      {
+       "n": 15,
+       "title": "<span class=\"tk k-inc\">DE-315 · Incident</span> Incident: 403 from EventStreams",
+       "rows": [
+        [
+         "Request",
+         "A freshness alert: no more events are coming in. The producer log shows HTTP 403 responses with a message asking for a User-Agent and for compliance with the policy for robots."
+        ],
+        [
+         "Acceptance criteria",
+         "<ul><li>The cause identified (for example, a User-Agent lost in a refactoring or an updated library)</li><li>A fix and an automated test that checks the header sent</li><li>The gap recovered with <code>Last-Event-ID</code> or <code>since</code>; verified that there are no gaps</li><li>A postmortem and a new step in the runbook</li></ul>"
+        ],
+        [
+         "Why",
+         "This is a real incident from the ecosystem: in August 2025, clients without a User-Agent got 403. A test for an external rule prevents it from happening again."
+        ],
+        [
+         "Check",
+         "The test fails if someone removes the header. After recovery, the number of events per minute has no hole in the incident interval."
+        ]
+       ]
+      },
+      {
+       "n": 16,
+       "title": "<span class=\"tk k-inc\">DE-316 · Incident</span> Incident: the producer was down for two hours",
+       "rows": [
+        [
+         "Request",
+         "The machine running the producer restarted overnight, and the process did not start again on its own. The dashboard has a two-hour hole."
+        ],
+        [
+         "Acceptance criteria",
+         "<ul><li>Recovery of the interval from the service's history (<code>since</code> or the last checkpoint), as long as it is within the history window</li><li>Deduplication in silver absorbs the overlap; the gold aggregates are recomputed for the interval</li><li>The producer starts automatically after a restart (the <code>restart</code> policy in Compose or a system service)</li></ul>"
+        ],
+        [
+         "Why",
+         "The source's limited history (about 7–31 days) is the window in which an incident can be fully repaired. Beyond it, the data is lost, so reaction time matters."
+        ],
+        [
+         "Check",
+         "After recovery, the number of events per minute in the incident interval looks like on ordinary days, and the number of duplicates in silver is zero."
+        ]
+       ]
+      },
+      {
+       "n": 17,
+       "title": "<span class=\"tk k-ops\">DE-317 · Ops</span> Reprocessing after a bug in gold",
+       "rows": [
+        [
+         "Request",
+         "The research team: \"The bot share looks too low since last week.\" You find a bug: a wrong filter on <code>bot</code>."
+        ],
+        [
+         "Acceptance criteria",
+         "<ul><li>The bug fixed, with a test that would have caught it</li><li>The affected interval recomputed from silver and rewritten into gold with <code>replaceWhere</code></li><li>The before/after difference measured with time travel and communicated</li></ul>"
+        ],
+        [
+         "Why",
+         "The bronze and silver layers make repairs possible without re-reading the source. Time travel gives you exact proof of what changed."
+        ],
+        [
+         "Check",
+         "The query on <code>versionAsOf</code> shows the old values, and the current one shows the correct ones, only for the affected interval."
+        ]
+       ]
+      },
+      {
+       "n": 18,
+       "title": "<span class=\"tk k-req\">DE-318 · New request</span> Schema change at the source",
+       "rows": [
+        [
+         "Request",
+         "The contract accepts a specific <code>$schema</code> version. Monitoring shows events with a new version or a new field."
+        ],
+        [
+         "Acceptance criteria",
+         "<ul><li>The <code>$schema</code> versions counted in silver and shown in monitoring</li><li>The rule: new optional fields accepted (schema evolution in Delta), incompatible changes sent to quarantine with an alert</li><li>The contract updated, with the date</li></ul>"
+        ],
+        [
+         "Why",
+         "Schemas evolve. The difference between a compatible and an incompatible change decides whether the stream continues or stops in a controlled way."
+        ],
+        [
+         "Check",
+         "You inject into the test topic an event with a new field: it goes into silver. One with a changed type lands in quarantine and triggers the alert."
+        ]
+       ]
+      },
+      {
+       "n": 19,
+       "title": "<span class=\"tk k-ops\">DE-319 · Ops</span> Load test by replaying history",
+       "rows": [
+        [
+         "Request",
+         "The SRE: \"How many events per second can we process? I want a measured number, not an estimate.\""
+        ],
+        [
+         "Acceptance criteria",
+         "<ul><li>A test consumer started with <code>since</code> a few hours back, reading the history as fast as it can</li><li>The maximum throughput and the p95 latency measured, with the resources used</li><li>Adjustments (partitions, <code>trigger</code>, <code>spark.sql.shuffle.partitions</code>) with a before/after table</li></ul>"
+        ],
+        [
+         "Why",
+         "Replaying history is a load test with real data, without an invented generator. The result tells you how many times you can raise the volume before you need new resources."
+        ],
+        [
+         "Check",
+         "The table in <code>docs/capacity.md</code> has, for each configuration, the measured throughput and latency and the ratio to the normal throughput from DE-302."
+        ],
+        [
+         "Pitfall",
+         "Use the history sparingly and with a single consumer: it is a public service, and the policy asks you not to overload it."
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Sprint 4 · Cloud and handover",
+     "steps": [
+      {
+       "n": 20,
+       "title": "<span class=\"tk k-ops\">DE-320 · Ops</span> Optional: cloud infrastructure as code",
+       "rows": [
+        [
+         "Request",
+         "Team lead: \"We are preparing to move the lake to the cloud. Infrastructure only through Terraform, with a budget and no keys in GitHub.\""
+        ],
+        [
+         "Acceptance criteria",
+         "<ul><li>An S3 bucket with versioning, encryption and public access blocked, created with Terraform</li><li>A budget alert active before any resource</li><li>CI: <code>terraform fmt</code>, <code>validate</code>, <code>plan</code> on every PR, with OIDC authentication</li><li><code>terraform destroy</code> documented and tested</li></ul>"
+        ],
+        [
+         "Why",
+         "Infrastructure as code makes environments reproducible and reviewable. OIDC removes long-lived keys from the repo. The budget protects you from surprises."
+        ],
+        [
+         "Check",
+         "<code>terraform plan</code> runs in CI with no AWS secrets stored, and <code>destroy</code> leaves the account with no resources."
+        ]
+       ]
+      },
+      {
+       "n": 21,
+       "title": "<span class=\"tk k-doc\">DE-321 · Docs</span> Handover: runbooks, catalog and the on-call rotation",
+       "rows": [
+        [
+         "Request",
+         "Team lead: \"From next month other colleagues join the on-call rotation. They have to be able to operate the system without you.\""
+        ],
+        [
+         "Acceptance criteria",
+         "<ul><li>A README with the 3-command start and the diagram</li><li>A runbook for every alert: what it means, how to check, how to fix, when to escalate</li><li>A catalog: every table with a description, owner, freshness and grain</li><li>The postmortems from DE-315 and DE-316 linked from the runbook</li></ul>"
+        ],
+        [
+         "Why",
+         "A system is done when someone else can operate it. Runbooks linked directly from alerts shorten the time to repair."
+        ],
+        [
+         "Check",
+         "A colleague (or you, after a week away) solves a simulated incident using only the runbook."
+        ]
+       ]
+      }
+     ]
+    }
+   ],
+   "done": [
+    "The SLOs are written and measured on the dashboard",
+    "The producer survives restarts without gaps, verified by a test",
+    "Silver has no duplicates; gold is verified by a batch calculation",
+    "The live dashboard meets the freshness SLO",
+    "The burst alert has a threshold justified on history and has been tested",
+    "Monitoring shows lag, throughput, DLQ and freshness, with alerts",
+    "Both incidents have a postmortem, a tested fix and a runbook step",
+    "Capacity is measured by replaying history",
+    "A colleague operates the system from the runbooks alone"
+   ],
+   "impactHtml": "<ul><li>For the research team: real-time activity with measured guarantees and alerts that can be trusted.</li><li>For you: you have worked with the real problems of a streaming system: resume, duplicates, event time, schema, capacity, incidents, handover. These are the topics of a Senior Data Engineer interview.</li><li>For the organization: the platform pattern can be reused for any event stream.</li></ul>",
+   "ideas": "<ol><li>SLOs and the alert rule are written before code.</li><li>Throughput and capacity are measured on real data, not estimated.</li><li>\"No loss\" comes from ordering: you save the position after confirmation.</li><li>On input you have at-least-once, and in silver you deduplicate to get exactly-once.</li><li>Aggregates are built on event time, with a watermark.</li><li>Bronze and time travel make any bug repairable.</li><li>The source's limited history is your recovery window.</li><li>A system is done when someone else can operate it.</li></ol>",
+   "misc": "<ul><li>\"Kafka guarantees exactly once, so I have no duplicates.\" Source reconnects and restarts produce duplicates; you remove them explicitly.</li><li>\"Processing time is good enough.\" Late events land in the wrong window.</li><li>\"An alert threshold is chosen from experience.\" Without history, you do not know how many alerts it will produce.</li><li>\"Streaming means I no longer need batch.\" Reprocessing, maintenance and verification are batch.</li><li>\"If the source is public, I can read as much as I like.\" There are usage policies; you respect them.</li></ul>",
+   "explore": "<ul><li>Add a second stream (for example, page creation) with the same pattern.</li><li>Replace Spark with Flink for gold and compare the latency.</li><li>Publish gold to S3 and query it with DuckDB through the delta extension.</li><li>Add an anomaly-detection model and compare it with the simple rule.</li></ul>"
+  }
+ ]
+}

@@ -6,7 +6,8 @@ Trei proiecte scrise ca munca de zi cu zi a unui Data Engineer (Junior → Mid �
 
 - Aplicația online: https://afilipv08.github.io/Dashvio-Data-Engineer-DoingTasks/
 - `Dashivo-DataEngineerDoingTasks_V2.1.html` - aplicația într-un singur fișier; `index.html` e aceeași pagină, pentru GitHub Pages
-- `content/data.json`, `content/extras.json` - conținutul: proiecte, tichete, subpași, linkuri
+- `content/data.ro.json`, `content/extras.ro.json`, `content/data.en.json`, `content/extras.en.json` - conținutul în română și engleză: proiecte, tichete, subpași, linkuri (aceleași id-uri, deci progresul bifat e comun)
+- `src/i18n.js` - selectorul de limbă standard Dashivo (6 limbi, steag în bara de sus) și dicționarul interfeței
 - `src/dashivo/` - sistemul vizual Dashivo (teme, logo, shell)
 - `src/app.js`, `src/app.css` - paginile și calculele (progres, ore rămase, estimări)
 - Reconstruire: `python3 scripts/build.py`
@@ -27,3 +28,4 @@ Date meteo: Open-Meteo.com (CC BY 4.0). Curse: NYC Taxi & Limousine Commission. 
 - **V1.1** (2026-12-15): subpași practici bifabili și linkuri la fiecare pas.
 - **V2** (2026-12-15): proiecte rescrise de la zero ca munca reală de job: 53 de tichete (cereri, spike-uri, incidente, cereri noi, predare), doar surse publice reale (Open-Meteo, NYC TLC, Wikimedia EventStreams), fără date inventate. Progresul V1 nu se mai aplică (conținut nou).
 - **V2.1** (2026-12-15): corectură: în subpași, comenzile și numele de fișiere apar formatate ca cod, nu ca text `<code>…</code>`.
+- **V2.2** (2026-12-15): selectorul de limbă standard Dashivo (EN, DE, FR, ES, IT, RO), cu steag în bara de sus și alegerea salvată în browser. Conținutul complet (53 de tichete, 242 de subpași, 201 linkuri) există în română și engleză, cu aceleași id-uri, deci progresul rămâne la schimbarea limbii. Interfața e tradusă în toate cele 6 limbi; în DE, FR, ES și IT conținutul proiectelor se afișează în engleză (cu o notă). Datele și formatul numerelor urmează limba aleasă.
