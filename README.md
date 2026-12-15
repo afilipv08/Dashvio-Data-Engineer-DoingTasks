@@ -5,7 +5,7 @@ Trei proiecte scrise ca munca de zi cu zi a unui Data Engineer (Junior → Mid �
 **Regula datelor:** doar surse publice reale, fără date personale și fără valori inventate. Orice cifră din documentație se măsoară și se poate reproduce.
 
 - Aplicația online: https://afilipv08.github.io/Dashvio-Data-Engineer-DoingTasks/
-- `Dashivo-DataEngineerDoingTasks_V2.html` - aplicația într-un singur fișier; `index.html` e aceeași pagină, pentru GitHub Pages
+- `Dashivo-DataEngineerDoingTasks_V2.1.html` - aplicația într-un singur fișier; `index.html` e aceeași pagină, pentru GitHub Pages
 - `content/data.json`, `content/extras.json` - conținutul: proiecte, tichete, subpași, linkuri
 - `src/dashivo/` - sistemul vizual Dashivo (teme, logo, shell)
 - `src/app.js`, `src/app.css` - paginile și calculele (progres, ore rămase, estimări)
@@ -26,3 +26,4 @@ Date meteo: Open-Meteo.com (CC BY 4.0). Curse: NYC Taxi & Limousine Commission. 
 - **V1** (2026-12-14): primele trei proiecte, 55 de pași bifabili, diagrame, estimări din ore rămase și ritm, 3 teme Dashivo.
 - **V1.1** (2026-12-15): subpași practici bifabili și linkuri la fiecare pas.
 - **V2** (2026-12-15): proiecte rescrise de la zero ca munca reală de job: 53 de tichete (cereri, spike-uri, incidente, cereri noi, predare), doar surse publice reale (Open-Meteo, NYC TLC, Wikimedia EventStreams), fără date inventate. Progresul V1 nu se mai aplică (conținut nou).
+- **V2.1** (2026-12-15): corectură: în subpași, comenzile și numele de fișiere apar formatate ca cod, nu ca text `<code>…</code>`.

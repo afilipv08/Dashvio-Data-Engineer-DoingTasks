@@ -1,5 +1,5 @@
 // Dashivo Data Engineer · Doing Tasks: dashboard, project pages (understand · steps · done · recap · impact), guide, after-projects.
-const VERSION = 'V2';
+const VERSION = 'V2.1';
 Object.assign(ICONS, {
   route: '<circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h8a4 4 0 000-8H8a4 4 0 010-8h8"/>',
   list: '<path d="M9 6h12M9 12h12M9 18h12M4 6h.01M4 12h.01M4 18h.01"/>',
@@ -74,7 +74,7 @@ const KIND = { Instalare: 'inst', Documentație: 'doc', Tutorial: 'tut', Sursă:
 const linkList = (links) => h('ul', { class: 'de-links' }, (links || []).map((l) => h('li', null, h('span', { class: `de-lk ${KIND[l.k] || 'doc'}` }, l.k), h('a', { href: l.u, target: '_blank', rel: 'noopener noreferrer' }, l.t))));
 const subId = (sid, j) => `${sid}/ss${j}`;
 const subCount = (sid) => { const x = EX[sid]; if (!x) return [0, 0]; return [x.sub.filter((_, j) => saved.checks[subId(sid, j)]).length, x.sub.length]; };
-const codeRich = (t) => { const d = h('span'); d.innerHTML = t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/`([^`]+)`/g, '<code>$1</code>'); return d; };
+const codeRich = (t) => { const d = h('span'); d.innerHTML = t.replace(/`([^`]+)`/g, '<code>$1</code>'); return d; };
 const subList = (sid) => { const x = EX[sid]; if (!x) return null; return h('div', { class: 'de-sub' }, h('div', { class: 'de-subh' }, 'Subpași practici'), h('ol', null, x.sub.map((t, j) => h('li', { class: saved.checks[subId(sid, j)] ? 'done' : '' }, h('label', null, h('input', { type: 'checkbox', checked: !!saved.checks[subId(sid, j)], onchange: () => { toggle(subId(sid, j)); App.rerender(); } }), h('span', null, codeRich(t)))))), h('div', { class: 'de-subh' }, 'Ce îți trebuie · linkuri'), linkList(x.links)); };
 
 const TABS = [['invata', 'Înțelege', 'bulb'], ['pasi', 'Tichetele', 'list'], ['gata', 'Gata când', 'flag'], ['recap', 'Recapitulare', 'book'], ['impact', 'Impact', 'target']];
