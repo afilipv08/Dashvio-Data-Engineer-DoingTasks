@@ -1,118 +1,247 @@
 {
  "p1/s1": {
   "sub": [
-   "Instalează Docker Desktop și verifică: <code>docker run hello-world</code>",
-   "Instalează uv, apoi <code>uv python install 3.12</code>",
-   "Creează repo-ul pe GitHub și clonează-l: <code>git clone &lt;url&gt;</code>",
-   "<code>uv init --package weather-ingest</code>, apoi commit și push",
-   "GitHub → Settings → Branches: regulă pentru <code>main</code> cu „Require a pull request before merging”",
-   "În <code>WORKLOG.md</code> scrie formatul de standup: Ieri / Azi / Blocaje"
-  ],
-  "links": [
    {
-    "t": "Docker Desktop",
-    "u": "https://docs.docker.com/desktop/",
-    "k": "Instalare"
+    "title": "Instalează Docker Desktop și verifică: <code>docker run hello-world</code>",
+    "description": "Deschide Docker Desktop și așteaptă să pornească motorul. Rulează <code>docker run hello-world</code> într-un terminal. Mesajul „Hello from Docker!” confirmă că Docker poate descărca o imagine și porni un container.",
+    "links": [
+     {
+      "t": "Docker Desktop",
+      "u": "https://docs.docker.com/desktop/",
+      "k": "Instalare"
+     }
+    ]
    },
    {
-    "t": "uv: instalare",
-    "u": "https://docs.astral.sh/uv/getting-started/installation/",
-    "k": "Instalare"
+    "title": "Instalează uv, apoi <code>uv python install 3.12</code>",
+    "description": "Rulează <code>uv --version</code> într-un terminal nou, apoi instalează Python 3.12. Verifică versiunea cu <code>uv run --python 3.12 python --version</code> înainte să inițializezi proiectul.",
+    "links": [
+     {
+      "t": "uv: instalare",
+      "u": "https://docs.astral.sh/uv/getting-started/installation/",
+      "k": "Instalare"
+     }
+    ]
    },
    {
-    "t": "uv: proiecte",
-    "u": "https://docs.astral.sh/uv/guides/projects/",
-    "k": "Documentație"
+    "title": "Creează repo-ul pe GitHub și clonează-l: <code>git clone &lt;url&gt;</code>",
+    "description": "Verifică instalarea cu <code>git --version</code>. Creează pe GitHub un repository <code>weather-ingest</code> cu <code>README.md</code> și un <code>.gitignore</code> pentru Python. Copiază URL-ul HTTPS și clonează-l. În directorul clonat, <code>git remote -v</code> trebuie să arate către repository-ul tău.",
+    "links": [
+     {
+      "t": "Git",
+      "u": "https://git-scm.com/downloads",
+      "k": "Instalare"
+     },
+     {
+      "t": "GitHub: creare repo",
+      "u": "https://docs.github.com/en/repositories/creating-and-managing-repositories/creating-a-new-repository",
+      "k": "Documentație"
+     }
+    ]
    },
    {
-    "t": "Git",
-    "u": "https://git-scm.com/downloads",
-    "k": "Instalare"
+    "title": "Inițializează pachetul în repository, apoi fă commit și push",
+    "description": "Din directorul clonat, folosește <code>uv init --package --python 3.12 .</code> ca să creezi pachetul chiar în acel director. Rulează <code>uv sync</code> și verifică dacă ai <code>pyproject.toml</code>, <code>uv.lock</code> și <code>src/weather_ingest/</code>. Fă commit și push cu fișierele proiectului.",
+    "links": [
+     {
+      "t": "uv: proiecte",
+      "u": "https://docs.astral.sh/uv/guides/projects/",
+      "k": "Documentație"
+     }
+    ]
    },
    {
-    "t": "GitHub: creare repo",
-    "u": "https://docs.github.com/en/repositories/creating-and-managing-repositories/creating-a-new-repository",
-    "k": "Documentație"
+    "title": "GitHub → Settings → Branches: regulă pentru <code>main</code> cu „Require a pull request before merging”",
+    "description": "Creează o regulă pentru <code>main</code> și activează „Require a pull request before merging”. Aplică restricția și administratorilor, dacă folosești protecția clasică, sau verifică lista de excepții, dacă folosești un ruleset. În repo-ul de exercițiu, confirmă că GitHub respinge un push direct cu o modificare nepublicată.",
+    "links": [
+     {
+      "t": "Branch protection",
+      "u": "https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches",
+      "k": "Documentație"
+     }
+    ]
    },
    {
-    "t": "Branch protection",
-    "u": "https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches",
-    "k": "Documentație"
+    "title": "În <code>WORKLOG.md</code> scrie formatul de standup: Ieri / Azi / Blocaje",
+    "description": "Adaugă în <code>WORKLOG.md</code> data și prima notă. Scrie ce ai verificat, ce urmează să faci și ce te blochează. Dacă nu ai blocaje, trece „Niciunul”. După protejarea lui <code>main</code>, trimite nota de pe o ramură printr-un pull request.",
+    "links": [
+     {
+      "t": "GitHub: pull requests",
+      "u": "https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/proposing-changes-to-your-work-with-pull-requests/about-pull-requests",
+      "k": "Documentație"
+     }
+    ]
    }
   ]
  },
  "p1/s2": {
   "sub": [
-   "Citește pagina Historical Weather API: endpoint-ul <code>/v1/archive</code> pe <code>archive-api.open-meteo.com</code>, parametrii <code>latitude</code>, <code>longitude</code>, <code>start_date</code>, <code>end_date</code>",
-   "Alege variabilele zilnice de start: <code>temperature_2m_max</code>, <code>temperature_2m_min</code>, <code>precipitation_sum</code>",
-   "Notează: dacă ceri variabile <code>daily</code>, parametrul <code>timezone</code> e obligatoriu",
-   "Notează întârzierea: ERA5 are date zilnice cu ~5 zile întârziere, iar „Best Match” combină și un model actualizat la 6 ore, deci ultimele zile se pot schimba",
-   "Notează limitele gratuite: sub 10.000 de apeluri pe zi, 5.000 pe oră și 600 pe minut, doar uz necomercial; datele sunt sub CC BY 4.0 (atribuire obligatorie)",
-   "Fă un apel din browser pentru New York pe 2 zile și salvează răspunsul ca exemplu"
-  ],
-  "links": [
    {
-    "t": "Open-Meteo: Historical Weather API",
-    "u": "https://open-meteo.com/en/docs/historical-weather-api",
-    "k": "Sursă"
+    "title": "Citește pagina Historical Weather API: endpoint-ul <code>/v1/archive</code> pe <code>archive-api.open-meteo.com</code>, parametrii <code>latitude</code>, <code>longitude</code>, <code>start_date</code>, <code>end_date</code>",
+    "description": "Creează <code>docs/source-notes.md</code>. Notează URL-ul complet al endpoint-ului și rolul fiecărui parametru. Latitudinea și longitudinea aleg locația, iar <code>start_date</code> și <code>end_date</code> definesc intervalul în format <code>YYYY-MM-DD</code>.",
+    "links": [
+     {
+      "t": "Open-Meteo: Historical Weather API",
+      "u": "https://open-meteo.com/en/docs/historical-weather-api",
+      "k": "Sursă"
+     }
+    ]
    },
    {
-    "t": "Open-Meteo: parametri (timezone, daily)",
-    "u": "https://open-meteo.com/en/docs",
-    "k": "Sursă"
+    "title": "Alege variabilele zilnice de start: <code>temperature_2m_max</code>, <code>temperature_2m_min</code>, <code>precipitation_sum</code>",
+    "description": "În aceeași notă, scrie ce reprezintă cele trei câmpuri pentru o zi locală. În query, trimite-le într-un singur parametru <code>daily</code>, separate prin virgule. Confirmă unitățile din <code>daily_units</code> când verifici răspunsul de exemplu.",
+    "links": [
+     {
+      "t": "Open-Meteo: Historical Weather API",
+      "u": "https://open-meteo.com/en/docs/historical-weather-api",
+      "k": "Sursă"
+     }
+    ]
    },
    {
-    "t": "Open-Meteo: termeni și limite",
-    "u": "https://open-meteo.com/en/terms",
-    "k": "Sursă"
+    "title": "Alege orașele și configurează fusul orar pentru datele zilnice",
+    "description": "În <code>config/locations.yaml</code>, dă fiecărui oraș un identificator stabil și notează coordonatele și fusul orar IANA. Include New York cu <code>America/New_York</code> și încă 2–4 orașe. Notează în documentație că fusul orar stabilește când începe și când se termină ziua pentru agregările zilnice.",
+    "links": [
+     {
+      "t": "Open-Meteo: Historical Weather API",
+      "u": "https://open-meteo.com/en/docs/historical-weather-api",
+      "k": "Sursă"
+     },
+     {
+      "t": "Open-Meteo: parametri (timezone, daily)",
+      "u": "https://open-meteo.com/en/docs",
+      "k": "Sursă"
+     }
+    ]
    },
    {
-    "t": "Open-Meteo: limitele API-ului gratuit",
-    "u": "https://openmeteo.substack.com/p/weather-data-for-multiple-locations",
-    "k": "Sursă"
+    "title": "Verifică întârzierea și actualizările datelor",
+    "description": "În tabelul de modele din documentație, caută întârzierea ERA5 și modelele folosite de Best Match. Notează diferența dintre timpul de disponibilitate și frecvența actualizărilor. Scrie și consecința pentru proiect: vei reîncărca zilele recente ca să preiei eventualele corecții.",
+    "links": [
+     {
+      "t": "Open-Meteo: Historical Weather API",
+      "u": "https://open-meteo.com/en/docs/historical-weather-api",
+      "k": "Sursă"
+     }
+    ]
+   },
+   {
+    "title": "Verifică limitele API-ului gratuit și licența datelor",
+    "description": "Verifică limitele din termenii actuali și trece în notă pragurile pe minut, oră și zi, cu linkul și data consultării. Scrie separat condițiile de folosire a serviciului gratuit și atribuirea datelor sub CC BY 4.0. Pregătește textul de atribuire pentru README sau dashboard.",
+    "links": [
+     {
+      "t": "Open-Meteo: termeni și limite",
+      "u": "https://open-meteo.com/en/terms",
+      "k": "Sursă"
+     },
+     {
+      "t": "Open-Meteo: limitele API-ului gratuit",
+      "u": "https://openmeteo.substack.com/p/weather-data-for-multiple-locations",
+      "k": "Sursă"
+     }
+    ]
+   },
+   {
+    "title": "Fă un apel din browser pentru New York pe 2 zile și salvează răspunsul ca exemplu",
+    "description": "În formularul API de arhivă, introdu coordonatele New Yorkului, două zile consecutive deja disponibile, cele trei variabile și fusul <code>America/New_York</code>. Deschide URL-ul generat și salvează JSON-ul primit în <code>docs/sample_response.json</code>. Verifică dacă <code>daily.time</code> și fiecare vector de valori au câte două elemente și dacă <code>daily_units</code> confirmă °C și mm.",
+    "links": [
+     {
+      "t": "Open-Meteo: Historical Weather API",
+      "u": "https://open-meteo.com/en/docs/historical-weather-api",
+      "k": "Sursă"
+     }
+    ]
    }
   ]
  },
  "p1/s3": {
   "sub": [
-   "<code>docker-compose.yml</code>: serviciul <code>postgres</code>, port 5432, volum numit, variabile din <code>.env</code> (nu pune <code>.env</code> în Git; pune <code>.env.example</code>)",
-   "<code>docker compose up -d</code>, apoi conectează-te din DBeaver",
-   "<code>sql/001_schemas.sql</code>: <code>raw</code>, <code>core</code>, <code>meta</code>",
-   "<code>raw.api_response(run_id, location_id, requested_at, url, payload jsonb)</code>",
-   "<code>core.daily_weather(location_id, obs_date, temp_max_c, temp_min_c, precip_mm, source_model, loaded_at, run_id, PRIMARY KEY(location_id, obs_date))</code>",
-   "<code>meta.pipeline_run(run_id, started_at, finished_at, status, rows_in, rows_upserted, error)</code>",
-   "Ramură <code>feature/DE-103-schema</code>, commit, PR cu descrierea „Ce / De ce / Cum am testat”"
-  ],
-  "links": [
    {
-    "t": "Imaginea postgres (Docker Hub)",
-    "u": "https://hub.docker.com/_/postgres",
-    "k": "Instalare"
+    "title": "<code>docker-compose.yml</code>: serviciul <code>postgres</code>, port 5432, volum numit, variabile din <code>.env</code> (nu pune <code>.env</code> în Git; pune <code>.env.example</code>)",
+    "description": "În <code>docker-compose.yml</code>, declară un serviciu <code>postgres</code> cu o versiune explicită a imaginii, portul local 5432 și un volum numit pentru directorul de date al imaginii alese. Configurează <code>POSTGRES_DB</code>, <code>POSTGRES_USER</code> și <code>POSTGRES_PASSWORD</code> din <code>.env</code>. Pune <code>.env</code> în <code>.gitignore</code> și lasă doar valori orientative în <code>.env.example</code>.",
+    "links": [
+     {
+      "t": "Imaginea postgres (Docker Hub)",
+      "u": "https://hub.docker.com/_/postgres",
+      "k": "Instalare"
+     },
+     {
+      "t": "Docker Compose",
+      "u": "https://docs.docker.com/compose/",
+      "k": "Documentație"
+     }
+    ]
    },
    {
-    "t": "Docker Compose",
-    "u": "https://docs.docker.com/compose/",
-    "k": "Documentație"
+    "title": "<code>docker compose up -d</code>, apoi conectează-te din DBeaver",
+    "description": "Pornește serviciul cu <code>docker compose up -d</code> și verifică-l cu <code>docker compose ps</code>. În DBeaver, creează o conexiune PostgreSQL la <code>localhost:5432</code> cu baza, utilizatorul și parola din <code>.env</code>. Rulează <code>SELECT current_database();</code> ca să confirmi că ești în baza proiectului.",
+    "links": [
+     {
+      "t": "DBeaver Community",
+      "u": "https://dbeaver.io/download/",
+      "k": "Instalare"
+     }
+    ]
    },
    {
-    "t": "PostgreSQL: constrângeri",
-    "u": "https://www.postgresql.org/docs/current/ddl-constraints.html",
-    "k": "Documentație"
+    "title": "Creează schemele <code>raw</code>, <code>core</code> și <code>meta</code> și scrie contractul de date",
+    "description": "În <code>sql/001_schemas.sql</code>, scrie câte un <code>CREATE SCHEMA</code> pentru cele trei zone și aplică scriptul în baza proiectului. În <code>docs/data-contract.md</code>, explică rolurile lor și definește rândul din <code>core</code>: o locație × o zi locală, cu cheia, tipurile, unitățile, sursa și licența.",
+    "links": [
+     {
+      "t": "PostgreSQL: scheme",
+      "u": "https://www.postgresql.org/docs/current/ddl-schemas.html",
+      "k": "Documentație"
+     }
+    ]
    },
    {
-    "t": "DBeaver Community",
-    "u": "https://dbeaver.io/download/",
-    "k": "Instalare"
+    "title": "Creează <code>raw.api_response</code> pentru răspunsul brut",
+    "description": "După crearea schemelor, adaugă tabelul <code>raw.api_response</code> într-un script SQL versionat. Folosește <code>uuid</code> pentru rulare, <code>timestamptz</code> pentru momentul cererii și <code>jsonb</code> pentru răspunsul complet. Păstrează și URL-ul și identificatorul locației, ca să poți urmări originea fiecărui răspuns.",
+    "links": [
+     {
+      "t": "PostgreSQL: tipuri JSON",
+      "u": "https://www.postgresql.org/docs/current/datatype-json.html",
+      "k": "Documentație"
+     }
+    ]
    },
    {
-    "t": "GitHub: pull requests",
-    "u": "https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/proposing-changes-to-your-work-with-pull-requests/about-pull-requests",
-    "k": "Documentație"
+    "title": "Creează <code>core.daily_weather</code> și testează cheia primară",
+    "description": "Definește <code>obs_date</code> ca <code>date</code>, valorile meteo ca numere și <code>loaded_at</code> ca <code>timestamptz</code>. Declară cheia primară compusă <code>(location_id, obs_date)</code>. În baza locală, deschide o tranzacție cu <code>BEGIN</code> și încearcă de două ori o inserare cu aceeași cheie, folosind valori din răspunsul real salvat. A doua inserare trebuie să dea eroare de cheie duplicată. Revino apoi la starea inițială cu <code>ROLLBACK</code>.",
+    "links": [
+     {
+      "t": "PostgreSQL: constrângeri",
+      "u": "https://www.postgresql.org/docs/current/ddl-constraints.html",
+      "k": "Documentație"
+     }
+    ]
    },
    {
-    "t": "Conventional Commits",
-    "u": "https://www.conventionalcommits.org/",
-    "k": "Documentație"
+    "title": "Creează <code>meta.pipeline_run</code> și verifică persistența tabelelor",
+    "description": "Creează câte un rând de audit per rulare, cu <code>run_id</code> de tip <code>uuid</code> ca cheie primară și timpi de tip <code>timestamptz</code>. Lasă <code>finished_at</code> și <code>error</code> să poată fi <code>NULL</code>. Aplică scriptul și verifică după <code>docker compose down</code> și <code>docker compose up -d</code> că tabelele încă există. Păstrează volumul când oprești serviciul.",
+    "links": [
+     {
+      "t": "PostgreSQL: constrângeri",
+      "u": "https://www.postgresql.org/docs/current/ddl-constraints.html",
+      "k": "Documentație"
+     }
+    ]
+   },
+   {
+    "title": "Ramură <code>feature/DE-103-schema</code>, commit, PR cu descrierea „Ce / De ce / Cum am testat”",
+    "description": "Pune pe ramura <code>feature/DE-103-schema</code> fișierele Compose, SQL și contractul de date. Verifică lista de fișiere înainte de commit și confirmă că <code>.env</code> lipsește. După push, deschide un PR spre <code>main</code>, scrie ce ai schimbat, de ce și cum ai verificat cheia și volumul, apoi cere review.",
+    "links": [
+     {
+      "t": "GitHub: pull requests",
+      "u": "https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/proposing-changes-to-your-work-with-pull-requests/about-pull-requests",
+      "k": "Documentație"
+     },
+     {
+      "t": "Conventional Commits",
+      "u": "https://www.conventionalcommits.org/",
+      "k": "Documentație"
+     }
+    ]
    }
   ]
  },

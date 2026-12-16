@@ -1,118 +1,247 @@
 {
  "p1/s1": {
   "sub": [
-   "Install Docker Desktop and verify: <code>docker run hello-world</code>",
-   "Install uv, then <code>uv python install 3.12</code>",
-   "Create the repo on GitHub and clone it: <code>git clone &lt;url&gt;</code>",
-   "<code>uv init --package weather-ingest</code>, then commit and push",
-   "GitHub → Settings → Branches: a rule for <code>main</code> with \"Require a pull request before merging\"",
-   "In <code>WORKLOG.md</code> write the standup format: Yesterday / Today / Blockers"
-  ],
-  "links": [
    {
-    "t": "Docker Desktop",
-    "u": "https://docs.docker.com/desktop/",
-    "k": "Install"
+    "title": "Install Docker Desktop and verify: <code>docker run hello-world</code>",
+    "description": "Open Docker Desktop and wait for its engine to start. Run <code>docker run hello-world</code> in a terminal. The “Hello from Docker!” message confirms Docker can download an image and start a container.",
+    "links": [
+     {
+      "t": "Docker Desktop",
+      "u": "https://docs.docker.com/desktop/",
+      "k": "Install"
+     }
+    ]
    },
    {
-    "t": "uv: installation",
-    "u": "https://docs.astral.sh/uv/getting-started/installation/",
-    "k": "Install"
+    "title": "Install uv, then <code>uv python install 3.12</code>",
+    "description": "Run <code>uv --version</code> in a new terminal, then install Python 3.12. Check the version with <code>uv run --python 3.12 python --version</code> before initializing the project.",
+    "links": [
+     {
+      "t": "uv: installation",
+      "u": "https://docs.astral.sh/uv/getting-started/installation/",
+      "k": "Install"
+     }
+    ]
    },
    {
-    "t": "uv: projects",
-    "u": "https://docs.astral.sh/uv/guides/projects/",
-    "k": "Docs"
+    "title": "Create the repo on GitHub and clone it: <code>git clone &lt;url&gt;</code>",
+    "description": "Check that <code>git --version</code> works. Create a <code>weather-ingest</code> repository on GitHub with a <code>README.md</code> and a Python <code>.gitignore</code>. Copy the HTTPS URL and clone it. In the cloned directory, <code>git remote -v</code> should point to your repository.",
+    "links": [
+     {
+      "t": "Git",
+      "u": "https://git-scm.com/downloads",
+      "k": "Install"
+     },
+     {
+      "t": "GitHub: creating a repo",
+      "u": "https://docs.github.com/en/repositories/creating-and-managing-repositories/creating-a-new-repository",
+      "k": "Docs"
+     }
+    ]
    },
    {
-    "t": "Git",
-    "u": "https://git-scm.com/downloads",
-    "k": "Install"
+    "title": "Initialize the package in the repository, then commit and push",
+    "description": "From the cloned directory, run <code>uv init --package --python 3.12 .</code> to create the package in that directory. Run <code>uv sync</code> and check for <code>pyproject.toml</code>, <code>uv.lock</code> and <code>src/weather_ingest/</code>. Commit and push the project files.",
+    "links": [
+     {
+      "t": "uv: projects",
+      "u": "https://docs.astral.sh/uv/guides/projects/",
+      "k": "Docs"
+     }
+    ]
    },
    {
-    "t": "GitHub: creating a repo",
-    "u": "https://docs.github.com/en/repositories/creating-and-managing-repositories/creating-a-new-repository",
-    "k": "Docs"
+    "title": "GitHub → Settings → Branches: a rule for <code>main</code> with \"Require a pull request before merging\"",
+    "description": "Create a rule for <code>main</code> and enable “Require a pull request before merging”. Apply the restriction to administrators if you use classic branch protection, or check the bypass list if you use a ruleset. In the practice repository, confirm GitHub rejects a direct push containing an unpublished change.",
+    "links": [
+     {
+      "t": "Branch protection",
+      "u": "https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches",
+      "k": "Docs"
+     }
+    ]
    },
    {
-    "t": "Branch protection",
-    "u": "https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches",
-    "k": "Docs"
+    "title": "In <code>WORKLOG.md</code> write the standup format: Yesterday / Today / Blockers",
+    "description": "Add the date and your first entry to <code>WORKLOG.md</code>. Record what you verified, what you plan to do next, and what is blocking you. If there are no blockers, write “None”. Once <code>main</code> is protected, submit the entry from a branch through a pull request.",
+    "links": [
+     {
+      "t": "GitHub: pull requests",
+      "u": "https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/proposing-changes-to-your-work-with-pull-requests/about-pull-requests",
+      "k": "Docs"
+     }
+    ]
    }
   ]
  },
  "p1/s2": {
   "sub": [
-   "Read the Historical Weather API page: the <code>/v1/archive</code> endpoint on <code>archive-api.open-meteo.com</code>, the parameters <code>latitude</code>, <code>longitude</code>, <code>start_date</code>, <code>end_date</code>",
-   "Pick the starting daily variables: <code>temperature_2m_max</code>, <code>temperature_2m_min</code>, <code>precipitation_sum</code>",
-   "Note: if you request <code>daily</code> variables, the <code>timezone</code> parameter is required",
-   "Note the delay: ERA5 daily data lags by ~5 days, and \"Best Match\" also mixes in a model updated every 6 hours, so the latest days can change",
-   "Note the free limits: under 10,000 calls per day, 5,000 per hour and 600 per minute, non-commercial use only; the data is CC BY 4.0 (attribution required)",
-   "Make one call from the browser for New York over 2 days and save the response as the example"
-  ],
-  "links": [
    {
-    "t": "Open-Meteo: Historical Weather API",
-    "u": "https://open-meteo.com/en/docs/historical-weather-api",
-    "k": "Source"
+    "title": "Read the Historical Weather API page: the <code>/v1/archive</code> endpoint on <code>archive-api.open-meteo.com</code>, the parameters <code>latitude</code>, <code>longitude</code>, <code>start_date</code>, <code>end_date</code>",
+    "description": "Create <code>docs/source-notes.md</code>. Record the full endpoint URL and what each parameter does. Latitude and longitude select the location, while <code>start_date</code> and <code>end_date</code> define the range in <code>YYYY-MM-DD</code> format.",
+    "links": [
+     {
+      "t": "Open-Meteo: Historical Weather API",
+      "u": "https://open-meteo.com/en/docs/historical-weather-api",
+      "k": "Source"
+     }
+    ]
    },
    {
-    "t": "Open-Meteo: parameters (timezone, daily)",
-    "u": "https://open-meteo.com/en/docs",
-    "k": "Source"
+    "title": "Pick the starting daily variables: <code>temperature_2m_max</code>, <code>temperature_2m_min</code>, <code>precipitation_sum</code>",
+    "description": "In the same note, describe what the three fields measure for one local day. Send them as a comma-separated list in a single <code>daily</code> parameter. Confirm their units in <code>daily_units</code> when you inspect the sample response.",
+    "links": [
+     {
+      "t": "Open-Meteo: Historical Weather API",
+      "u": "https://open-meteo.com/en/docs/historical-weather-api",
+      "k": "Source"
+     }
+    ]
    },
    {
-    "t": "Open-Meteo: terms and limits",
-    "u": "https://open-meteo.com/en/terms",
-    "k": "Source"
+    "title": "Choose the cities and configure the time zone for daily data",
+    "description": "In <code>config/locations.yaml</code>, give each city a stable ID and record its coordinates and IANA time zone. Include New York with <code>America/New_York</code> and another 2–4 cities. Note in the documentation that the time zone determines the boundaries of each day used for aggregation.",
+    "links": [
+     {
+      "t": "Open-Meteo: Historical Weather API",
+      "u": "https://open-meteo.com/en/docs/historical-weather-api",
+      "k": "Source"
+     },
+     {
+      "t": "Open-Meteo: parameters (timezone, daily)",
+      "u": "https://open-meteo.com/en/docs",
+      "k": "Source"
+     }
+    ]
    },
    {
-    "t": "Open-Meteo: free API limits",
-    "u": "https://openmeteo.substack.com/p/weather-data-for-multiple-locations",
-    "k": "Source"
+    "title": "Check the data lag and update frequency",
+    "description": "In the documentation’s model table, look up the ERA5 delay and the models used by Best Match. Record the difference between availability lag and update frequency. Note the implication for the project: you will reload recent days to pick up any corrections.",
+    "links": [
+     {
+      "t": "Open-Meteo: Historical Weather API",
+      "u": "https://open-meteo.com/en/docs/historical-weather-api",
+      "k": "Source"
+     }
+    ]
+   },
+   {
+    "title": "Check the free API limits and data license",
+    "description": "Check the limits in the current terms and record the per-minute, hourly and daily thresholds, with a link and the date you checked them. Record the conditions for using the free service and the CC BY 4.0 data attribution separately. Draft the attribution for the README or dashboard.",
+    "links": [
+     {
+      "t": "Open-Meteo: terms and limits",
+      "u": "https://open-meteo.com/en/terms",
+      "k": "Source"
+     },
+     {
+      "t": "Open-Meteo: free API limits",
+      "u": "https://openmeteo.substack.com/p/weather-data-for-multiple-locations",
+      "k": "Source"
+     }
+    ]
+   },
+   {
+    "title": "Make one call from the browser for New York over 2 days and save the response as the example",
+    "description": "In the archive API form, enter New York’s coordinates, two consecutive dates already available, the three variables and the <code>America/New_York</code> time zone. Open the generated URL and save the returned JSON in <code>docs/sample_response.json</code>. Check that <code>daily.time</code> and each value array contain two entries and that <code>daily_units</code> confirms °C and mm.",
+    "links": [
+     {
+      "t": "Open-Meteo: Historical Weather API",
+      "u": "https://open-meteo.com/en/docs/historical-weather-api",
+      "k": "Source"
+     }
+    ]
    }
   ]
  },
  "p1/s3": {
   "sub": [
-   "<code>docker-compose.yml</code>: the <code>postgres</code> service, port 5432, a named volume, variables from <code>.env</code> (do not commit <code>.env</code>; commit <code>.env.example</code>)",
-   "<code>docker compose up -d</code>, then connect from DBeaver",
-   "<code>sql/001_schemas.sql</code>: <code>raw</code>, <code>core</code>, <code>meta</code>",
-   "<code>raw.api_response(run_id, location_id, requested_at, url, payload jsonb)</code>",
-   "<code>core.daily_weather(location_id, obs_date, temp_max_c, temp_min_c, precip_mm, source_model, loaded_at, run_id, PRIMARY KEY(location_id, obs_date))</code>",
-   "<code>meta.pipeline_run(run_id, started_at, finished_at, status, rows_in, rows_upserted, error)</code>",
-   "Branch <code>feature/DE-103-schema</code>, commit, PR with the description \"What / Why / How I tested\""
-  ],
-  "links": [
    {
-    "t": "postgres image (Docker Hub)",
-    "u": "https://hub.docker.com/_/postgres",
-    "k": "Install"
+    "title": "<code>docker-compose.yml</code>: the <code>postgres</code> service, port 5432, a named volume, variables from <code>.env</code> (do not commit <code>.env</code>; commit <code>.env.example</code>)",
+    "description": "In <code>docker-compose.yml</code>, declare a <code>postgres</code> service with an explicit image version, local port 5432 and a named volume for that image’s data directory. Configure <code>POSTGRES_DB</code>, <code>POSTGRES_USER</code> and <code>POSTGRES_PASSWORD</code> from <code>.env</code>. Add <code>.env</code> to <code>.gitignore</code> and keep only placeholder values in <code>.env.example</code>.",
+    "links": [
+     {
+      "t": "postgres image (Docker Hub)",
+      "u": "https://hub.docker.com/_/postgres",
+      "k": "Install"
+     },
+     {
+      "t": "Docker Compose",
+      "u": "https://docs.docker.com/compose/",
+      "k": "Docs"
+     }
+    ]
    },
    {
-    "t": "Docker Compose",
-    "u": "https://docs.docker.com/compose/",
-    "k": "Docs"
+    "title": "<code>docker compose up -d</code>, then connect from DBeaver",
+    "description": "Start the service with <code>docker compose up -d</code> and check it with <code>docker compose ps</code>. In DBeaver, create a PostgreSQL connection to <code>localhost:5432</code> using the database, user and password from <code>.env</code>. Run <code>SELECT current_database();</code> to confirm you are connected to the project database.",
+    "links": [
+     {
+      "t": "DBeaver Community",
+      "u": "https://dbeaver.io/download/",
+      "k": "Install"
+     }
+    ]
    },
    {
-    "t": "PostgreSQL: constraints",
-    "u": "https://www.postgresql.org/docs/current/ddl-constraints.html",
-    "k": "Docs"
+    "title": "Create the <code>raw</code>, <code>core</code> and <code>meta</code> schemas and write the data contract",
+    "description": "In <code>sql/001_schemas.sql</code>, write a <code>CREATE SCHEMA</code> statement for each of the three areas and apply the script to the project database. In <code>docs/data-contract.md</code>, explain their roles and define a <code>core</code> row as one location × one local day, with its key, types, units, source and license.",
+    "links": [
+     {
+      "t": "PostgreSQL: schemas",
+      "u": "https://www.postgresql.org/docs/current/ddl-schemas.html",
+      "k": "Docs"
+     }
+    ]
    },
    {
-    "t": "DBeaver Community",
-    "u": "https://dbeaver.io/download/",
-    "k": "Install"
+    "title": "Create <code>raw.api_response</code> for the raw response",
+    "description": "After creating the schemas, add <code>raw.api_response</code> in a versioned SQL script. Use <code>uuid</code> for the run, <code>timestamptz</code> for the request time and <code>jsonb</code> for the complete response. Keep the URL and location ID so you can trace where each response came from.",
+    "links": [
+     {
+      "t": "PostgreSQL: JSON types",
+      "u": "https://www.postgresql.org/docs/current/datatype-json.html",
+      "k": "Docs"
+     }
+    ]
    },
    {
-    "t": "GitHub: pull requests",
-    "u": "https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/proposing-changes-to-your-work-with-pull-requests/about-pull-requests",
-    "k": "Docs"
+    "title": "Create <code>core.daily_weather</code> and test the primary key",
+    "description": "Define <code>obs_date</code> as <code>date</code>, weather measurements as numbers and <code>loaded_at</code> as <code>timestamptz</code>. Declare <code>(location_id, obs_date)</code> as the composite primary key. In the local database, open a transaction with <code>BEGIN</code> and try inserting the same key twice using values from the saved real response. The second insert should fail with a duplicate-key error. Then restore the original state with <code>ROLLBACK</code>.",
+    "links": [
+     {
+      "t": "PostgreSQL: constraints",
+      "u": "https://www.postgresql.org/docs/current/ddl-constraints.html",
+      "k": "Docs"
+     }
+    ]
    },
    {
-    "t": "Conventional Commits",
-    "u": "https://www.conventionalcommits.org/",
-    "k": "Docs"
+    "title": "Create <code>meta.pipeline_run</code> and verify the tables persist",
+    "description": "Define one audit row per run, with a <code>uuid</code> primary key for <code>run_id</code> and <code>timestamptz</code> timestamps. Allow <code>finished_at</code> and <code>error</code> to be <code>NULL</code>. Apply the script and confirm the tables still exist after <code>docker compose down</code> and <code>docker compose up -d</code>. Keep the volume when stopping the service.",
+    "links": [
+     {
+      "t": "PostgreSQL: constraints",
+      "u": "https://www.postgresql.org/docs/current/ddl-constraints.html",
+      "k": "Docs"
+     }
+    ]
+   },
+   {
+    "title": "Branch <code>feature/DE-103-schema</code>, commit, PR with the description \"What / Why / How I tested\"",
+    "description": "Put the Compose files, SQL and data contract on the <code>feature/DE-103-schema</code> branch. Review the file list before committing and confirm <code>.env</code> is absent. After pushing, open a PR against <code>main</code>, describe what changed, why, and how you checked the key and volume, then request review.",
+    "links": [
+     {
+      "t": "GitHub: pull requests",
+      "u": "https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/proposing-changes-to-your-work-with-pull-requests/about-pull-requests",
+      "k": "Docs"
+     },
+     {
+      "t": "Conventional Commits",
+      "u": "https://www.conventionalcommits.org/",
+      "k": "Docs"
+     }
+    ]
    }
   ]
  },
