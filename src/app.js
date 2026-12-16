@@ -82,7 +82,25 @@ const linkList = (links) => h('ul', { class: 'de-links' }, (links || []).map((l)
 const subId = (sid, j) => `${sid}/ss${j}`;
 const subCount = (sid) => { const x = EX[sid]; if (!x) return [0, 0]; return [x.sub.filter((_, j) => saved.checks[subId(sid, j)]).length, x.sub.length]; };
 const codeRich = (t) => { const d = h('span'); d.innerHTML = t.replace(/`([^`]+)`/g, '<code>$1</code>'); return d; };
-const subList = (sid) => { const x = EX[sid]; if (!x) return null; return h('div', { class: 'de-sub' }, h('div', { class: 'de-subh' }, t('Subpași practici')), h('ol', null, x.sub.map((t, j) => h('li', { class: saved.checks[subId(sid, j)] ? 'done' : '' }, h('label', null, h('input', { type: 'checkbox', checked: !!saved.checks[subId(sid, j)], onchange: () => { toggle(subId(sid, j)); App.rerender(); } }), h('span', null, codeRich(t)))))), h('div', { class: 'de-subh' }, t('Ce îți trebuie · linkuri')), linkList(x.links)); };
+const subList = (sid) => {
+  const extra = EX[sid];
+  if (!extra) return null;
+  return h('div', { class: 'de-sub' },
+    h('div', { class: 'de-subh' }, t('Subpași practici')),
+    h('ol', null, extra.sub.map((step, index) => {
+      const id = subId(sid, index);
+      const checked = !!saved.checks[id];
+      const { title, description, links } = typeof step === 'string' ? { title: step } : step;
+      return h('li', { class: [description && 'de-substep', checked && 'done'].filter(Boolean).join(' ') },
+        h('div', null,
+          h('label', null,
+            h('input', { type: 'checkbox', checked, onchange: () => { toggle(id); App.rerender(); } }),
+            codeRich(title)),
+          description ? h('p', { class: 'de-subdesc' }, codeRich(description)) : null),
+        links?.length ? linkList(links) : null);
+    })),
+    extra.links?.length ? [h('div', { class: 'de-subh' }, t('Ce îți trebuie · linkuri')), linkList(extra.links)] : null);
+};
 
 const TABS = [['invata', 'Înțelege', 'bulb'], ['pasi', 'Tichetele', 'list'], ['gata', 'Gata când', 'flag'], ['recap', 'Recapitulare', 'book'], ['impact', 'Impact', 'target']];
 const closePops = (a) => { a.themePop.classList.remove('on'); a.langPop.classList.remove('on'); };
