@@ -1,1597 +1,2631 @@
 {
- "p1/s1": {
-  "sub": [
-   "Install Docker Desktop and verify: <code>docker run hello-world</code>",
-   "Install uv, then <code>uv python install 3.12</code>",
-   "Create the repo on GitHub and clone it: <code>git clone &lt;url&gt;</code>",
-   "<code>uv init --package weather-ingest</code>, then commit and push",
-   "GitHub → Settings → Branches: a rule for <code>main</code> with \"Require a pull request before merging\"",
-   "In <code>WORKLOG.md</code> write the standup format: Yesterday / Today / Blockers"
-  ],
-  "links": [
-   {
-    "t": "Docker Desktop",
-    "u": "https://docs.docker.com/desktop/",
-    "k": "Install"
-   },
-   {
-    "t": "uv: installation",
-    "u": "https://docs.astral.sh/uv/getting-started/installation/",
-    "k": "Install"
-   },
-   {
-    "t": "uv: projects",
-    "u": "https://docs.astral.sh/uv/guides/projects/",
-    "k": "Docs"
-   },
-   {
-    "t": "Git",
-    "u": "https://git-scm.com/downloads",
-    "k": "Install"
-   },
-   {
-    "t": "GitHub: creating a repo",
-    "u": "https://docs.github.com/en/repositories/creating-and-managing-repositories/creating-a-new-repository",
-    "k": "Docs"
-   },
-   {
-    "t": "Branch protection",
-    "u": "https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches",
-    "k": "Docs"
-   }
-  ]
- },
- "p1/s2": {
-  "sub": [
-   "Read the Historical Weather API page: the <code>/v1/archive</code> endpoint on <code>archive-api.open-meteo.com</code>, the parameters <code>latitude</code>, <code>longitude</code>, <code>start_date</code>, <code>end_date</code>",
-   "Pick the starting daily variables: <code>temperature_2m_max</code>, <code>temperature_2m_min</code>, <code>precipitation_sum</code>",
-   "Note: if you request <code>daily</code> variables, the <code>timezone</code> parameter is required",
-   "Note the delay: ERA5 daily data lags by ~5 days, and \"Best Match\" also mixes in a model updated every 6 hours, so the latest days can change",
-   "Note the free limits: under 10,000 calls per day, 5,000 per hour and 600 per minute, non-commercial use only; the data is CC BY 4.0 (attribution required)",
-   "Make one call from the browser for New York over 2 days and save the response as the example"
-  ],
-  "links": [
-   {
-    "t": "Open-Meteo: Historical Weather API",
-    "u": "https://open-meteo.com/en/docs/historical-weather-api",
-    "k": "Source"
-   },
-   {
-    "t": "Open-Meteo: parameters (timezone, daily)",
-    "u": "https://open-meteo.com/en/docs",
-    "k": "Source"
-   },
-   {
-    "t": "Open-Meteo: terms and limits",
-    "u": "https://open-meteo.com/en/terms",
-    "k": "Source"
-   },
-   {
-    "t": "Open-Meteo: free API limits",
-    "u": "https://openmeteo.substack.com/p/weather-data-for-multiple-locations",
-    "k": "Source"
-   }
-  ]
- },
- "p1/s3": {
-  "sub": [
-   "<code>docker-compose.yml</code>: the <code>postgres</code> service, port 5432, a named volume, variables from <code>.env</code> (do not commit <code>.env</code>; commit <code>.env.example</code>)",
-   "<code>docker compose up -d</code>, then connect from DBeaver",
-   "<code>sql/001_schemas.sql</code>: <code>raw</code>, <code>core</code>, <code>meta</code>",
-   "<code>raw.api_response(run_id, location_id, requested_at, url, payload jsonb)</code>",
-   "<code>core.daily_weather(location_id, obs_date, temp_max_c, temp_min_c, precip_mm, source_model, loaded_at, run_id, PRIMARY KEY(location_id, obs_date))</code>",
-   "<code>meta.pipeline_run(run_id, started_at, finished_at, status, rows_in, rows_upserted, error)</code>",
-   "Branch <code>feature/DE-103-schema</code>, commit, PR with the description \"What / Why / How I tested\""
-  ],
-  "links": [
-   {
-    "t": "postgres image (Docker Hub)",
-    "u": "https://hub.docker.com/_/postgres",
-    "k": "Install"
-   },
-   {
-    "t": "Docker Compose",
-    "u": "https://docs.docker.com/compose/",
-    "k": "Docs"
-   },
-   {
-    "t": "PostgreSQL: constraints",
-    "u": "https://www.postgresql.org/docs/current/ddl-constraints.html",
-    "k": "Docs"
-   },
-   {
-    "t": "DBeaver Community",
-    "u": "https://dbeaver.io/download/",
-    "k": "Install"
-   },
-   {
-    "t": "GitHub: pull requests",
-    "u": "https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/proposing-changes-to-your-work-with-pull-requests/about-pull-requests",
-    "k": "Docs"
-   },
-   {
-    "t": "Conventional Commits",
-    "u": "https://www.conventionalcommits.org/",
-    "k": "Docs"
-   }
-  ]
- },
- "p1/s4": {
-  "sub": [
-   "<code>uv add requests psycopg[binary] python-dotenv pyyaml</code>",
-   "Build the parameters: <code>daily=temperature_2m_max,temperature_2m_min,precipitation_sum</code>, <code>timezone</code> from config",
-   "Use a <code>Session</code> with <code>Retry</code> from urllib3 (status 429, 500, 502, 503, 504) and <code>timeout=30</code>",
-   "Call <code>raise_for_status()</code>; on 4xx (other than 429) do not retry",
-   "Insert the response as <code>jsonb</code> with a <code>run_id</code> (a UUID per run)",
-   "A small PR, for the client only"
-  ],
-  "links": [
-   {
-    "t": "requests",
-    "u": "https://requests.readthedocs.io/",
-    "k": "Docs"
-   },
-   {
-    "t": "urllib3 Retry",
-    "u": "https://urllib3.readthedocs.io/en/stable/reference/urllib3.util.html#urllib3.util.Retry",
-    "k": "Docs"
-   },
-   {
-    "t": "tenacity (retries)",
-    "u": "https://tenacity.readthedocs.io/",
-    "k": "Docs"
-   },
-   {
-    "t": "Open-Meteo: Historical Weather API",
-    "u": "https://open-meteo.com/en/docs/historical-weather-api",
-    "k": "Source"
-   },
-   {
-    "t": "psycopg 3",
-    "u": "https://www.psycopg.org/psycopg3/docs/",
-    "k": "Docs"
-   }
-  ]
- },
- "p1/s5": {
-  "sub": [
-   "Combine the vectors by position (<code>zip</code>) into a list of dictionaries",
-   "Check <code>daily_units</code>: <code>°C</code> for temperatures, <code>mm</code> for precipitation",
-   "Convert the <code>time</code> text to <code>date</code>",
-   "Write the function in <code>src/weather_ingest/transform.py</code>"
-  ],
-  "links": [
-   {
-    "t": "Open-Meteo: Historical Weather API",
-    "u": "https://open-meteo.com/en/docs/historical-weather-api",
-    "k": "Source"
-   },
-   {
-    "t": "pydantic",
-    "u": "https://docs.pydantic.dev/latest/",
-    "k": "Docs"
-   }
-  ]
- },
- "p1/s6": {
-  "sub": [
-   "Write <code>load.py</code> with an upsert on all value columns, <code>loaded_at = now()</code>",
-   "Open the <code>meta.pipeline_run</code> row at the start and close it at the end (including on the error branch)",
-   "Run 3 times and check the row count",
-   "Cause an error (wrong password) and check the <code>failed</code> status"
-  ],
-  "links": [
-   {
-    "t": "PostgreSQL: INSERT … ON CONFLICT",
-    "u": "https://www.postgresql.org/docs/current/sql-insert.html",
-    "k": "Docs"
-   },
-   {
-    "t": "psycopg: transactions",
-    "u": "https://www.psycopg.org/psycopg3/docs/basic/transactions.html",
-    "k": "Docs"
-   }
-  ]
- },
- "p1/s7": {
-  "sub": [
-   "Add <code>argparse</code>: <code>--mode daily|backfill</code>, <code>--start</code>, <code>--end</code>",
-   "Generate the monthly intervals and make one call per location per month",
-   "Compute the calls: locations × months; keep them far below 600 per minute (for example, a 1-second pause)",
-   "Run and check: <code>SELECT location_id, extract(year from obs_date), count(*) FROM core.daily_weather GROUP BY 1,2</code>"
-  ],
-  "links": [
-   {
-    "t": "argparse",
-    "u": "https://docs.python.org/3/library/argparse.html",
-    "k": "Docs"
-   },
-   {
-    "t": "Open-Meteo: free API limits",
-    "u": "https://openmeteo.substack.com/p/weather-data-for-multiple-locations",
-    "k": "Source"
-   },
-   {
-    "t": "Open-Meteo: Historical Weather API",
-    "u": "https://open-meteo.com/en/docs/historical-weather-api",
-    "k": "Source"
-   }
-  ]
- },
- "p1/s8": {
-  "sub": [
-   "Parameterize the window in config (<code>window_days: 10</code>)",
-   "Compare old and new values (for example with <code>RETURNING</code> and <code>xmax</code>, or a hash over the values) and log how many changed",
-   "Note in <code>docs/source-notes.md</code> how often values change, from what you observe"
-  ],
-  "links": [
-   {
-    "t": "Open-Meteo: Historical Weather API",
-    "u": "https://open-meteo.com/en/docs/historical-weather-api",
-    "k": "Source"
-   },
-   {
-    "t": "PostgreSQL: INSERT … ON CONFLICT",
-    "u": "https://www.postgresql.org/docs/current/sql-insert.html",
-    "k": "Docs"
-   }
-  ]
- },
- "p1/s9": {
-  "sub": [
-   "Write <code>quality.py</code> with one SQL function per rule",
-   "Completeness: generate the days with <code>generate_series</code> and find the gaps with a <code>LEFT JOIN</code>",
-   "Write each rule's result to the log and to <code>meta.pipeline_run</code>",
-   "Break a row on purpose and check that the job fails"
-  ],
-  "links": [
-   {
-    "t": "PostgreSQL: window functions",
-    "u": "https://www.postgresql.org/docs/current/functions-window.html",
-    "k": "Docs"
-   },
-   {
-    "t": "Python logging HOWTO",
-    "u": "https://docs.python.org/3/howto/logging.html",
-    "k": "Tutorial"
-   }
-  ]
- },
- "p1/s10": {
-  "sub": [
-   "<code>uv add --dev pytest ruff</code>",
-   "<code>tests/test_transform.py</code> reads <code>docs/sample_response.json</code>",
-   "<code>tests/test_load.py</code>: load twice, check the row count",
-   "<code>.github/workflows/ci.yml</code> with <code>services: postgres</code>",
-   "In the branch protection rule, tick \"Require status checks to pass\""
-  ],
-  "links": [
-   {
-    "t": "pytest: getting started",
-    "u": "https://docs.pytest.org/en/stable/getting-started.html",
-    "k": "Tutorial"
-   },
-   {
-    "t": "ruff",
-    "u": "https://docs.astral.sh/ruff/",
-    "k": "Docs"
-   },
-   {
-    "t": "GitHub Actions",
-    "u": "https://docs.github.com/en/actions",
-    "k": "Docs"
-   },
-   {
-    "t": "GitHub Actions: service containers",
-    "u": "https://docs.github.com/en/actions/using-containerized-services/about-service-containers",
-    "k": "Docs"
-   },
-   {
-    "t": "Branch protection",
-    "u": "https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches",
-    "k": "Docs"
-   }
-  ]
- },
- "p1/s11": {
-  "sub": [
-   "Option A, local cron: <code>crontab -e</code>, with the full path to uv; check the expression on crontab.guru",
-   "Option B, GitHub Actions: <code>on: schedule</code> with a UTC expression, the database on a hosted Postgres, secrets in GitHub Secrets",
-   "Configure <code>logging</code> with a format that includes <code>run_id</code>",
-   "Write in the README at what time it runs in UTC and in local time"
-  ],
-  "links": [
-   {
-    "t": "crontab.guru",
-    "u": "https://crontab.guru/",
-    "k": "Tool"
-   },
-   {
-    "t": "GitHub Actions: the schedule event",
-    "u": "https://docs.github.com/en/actions/writing-workflows/choosing-when-your-workflow-runs/events-that-trigger-workflows#schedule",
-    "k": "Docs"
-   },
-   {
-    "t": "Python logging HOWTO",
-    "u": "https://docs.python.org/3/howto/logging.html",
-    "k": "Tutorial"
-   }
-  ]
- },
- "p1/s12": {
-  "sub": [
-   "Read the error from <code>meta.pipeline_run</code>, not just the exit code",
-   "Write a short message for the analyst: impact, what you are doing, when you will be back",
-   "Add a call counter (a <code>meta.api_calls</code> table per day) and a limit of your own below the official one",
-   "Test with a mock that returns the limit error",
-   "Postmortem: Summary, Timeline, Cause, What went well, Actions (with owners)"
-  ],
-  "links": [
-   {
-    "t": "Open-Meteo: terms and limits",
-    "u": "https://open-meteo.com/en/terms",
-    "k": "Source"
-   },
-   {
-    "t": "Google SRE: blameless postmortems",
-    "u": "https://sre.google/sre-book/postmortem-culture/",
-    "k": "Tutorial"
-   },
-   {
-    "t": "Google SRE: being on-call",
-    "u": "https://sre.google/sre-book/being-on-call/",
-    "k": "Tutorial"
-   }
-  ]
- },
- "p1/s13": {
-  "sub": [
-   "<code>sql/004_add_wind.sql</code>: <code>ALTER TABLE core.daily_weather ADD COLUMN wind_max_kmh numeric</code>",
-   "Update the <code>daily</code> list and the mapping in <code>to_rows</code>",
-   "Run the backfill from DE-107 (the upsert fills in the column)",
-   "Update <code>docs/data-contract.md</code> and the test"
-  ],
-  "links": [
-   {
-    "t": "PostgreSQL: ALTER TABLE",
-    "u": "https://www.postgresql.org/docs/current/sql-altertable.html",
-    "k": "Docs"
-   },
-   {
-    "t": "Open-Meteo: Historical Weather API",
-    "u": "https://open-meteo.com/en/docs/historical-weather-api",
-    "k": "Source"
-   }
-  ]
- },
- "p1/s14": {
-  "sub": [
-   "Create the views with <code>CREATE VIEW mart.…</code> and window functions for the averages",
-   "Add Metabase to Docker Compose; inside Compose, the database host is the service name",
-   "Under each chart write the decision it supports",
-   "Write the runbook for the scenarios from DE-112 and DE-113",
-   "Pin the repo to your GitHub profile"
-  ],
-  "links": [
-   {
-    "t": "PostgreSQL: CREATE VIEW",
-    "u": "https://www.postgresql.org/docs/current/sql-createview.html",
-    "k": "Docs"
-   },
-   {
-    "t": "Metabase on Docker",
-    "u": "https://www.metabase.com/docs/latest/installation-and-operation/running-metabase-on-docker",
-    "k": "Install"
-   },
-   {
-    "t": "Metabase: connecting to PostgreSQL",
-    "u": "https://www.metabase.com/docs/latest/databases/connections/postgresql",
-    "k": "Docs"
-   },
-   {
-    "t": "Metabase: dashboards",
-    "u": "https://www.metabase.com/docs/latest/dashboards/introduction",
-    "k": "Docs"
-   },
-   {
-    "t": "README guide",
-    "u": "https://www.makeareadme.com/",
-    "k": "Tutorial"
-   },
-   {
-    "t": "Mermaid (diagrams in Markdown)",
-    "u": "https://mermaid.js.org/",
-    "k": "Docs"
-   }
-  ]
- },
- "p2/s1": {
-  "sub": [
-   "Read the TLC Trip Record Data page: Parquet format, monthly publication, ~2-month delay",
-   "Define: <code>trips_per_day</code>, <code>average_fare</code>, <code>tip_percent</code> (card payments only, where the tip is recorded; check the dictionary), <code>airport_trips</code>",
-   "Choose the time column: <code>tpep_pickup_datetime</code>, in New York local time",
-   "Send the open questions and record the answers as decisions"
-  ],
-  "links": [
-   {
-    "t": "NYC TLC: Trip Record Data",
-    "u": "https://www.nyc.gov/site/tlc/about/tlc-trip-record-data.page",
-    "k": "Source"
-   },
-   {
-    "t": "Yellow Taxi data dictionary (PDF)",
-    "u": "https://www.nyc.gov/assets/tlc/downloads/pdf/data_dictionary_trip_records_yellow.pdf",
-    "k": "Source"
-   },
-   {
-    "t": "Trip Record User Guide (PDF)",
-    "u": "https://www.nyc.gov/assets/tlc/downloads/pdf/trip_record_user_guide.pdf",
-    "k": "Source"
-   }
-  ]
- },
- "p2/s2": {
-  "sub": [
-   "Download one month: <code>https://d37ci6vzurychx.cloudfront.net/trip-data/yellow_tripdata_2024-01.parquet</code>",
-   "<code>uv add duckdb jupyterlab</code>, then <code>uv run jupyter lab</code>",
-   "<code>DESCRIBE SELECT * FROM 'yellow_tripdata_2024-01.parquet'</code>",
-   "<code>SUMMARIZE SELECT * FROM '…parquet'</code> for nulls, minimums, maximums",
-   "Count the anomalies with <code>count(*) FILTER (WHERE …)</code>",
-   "Compare the schema with a month from 2025 (the column <code>cbd_congestion_fee</code> exists from 2025)"
-  ],
-  "links": [
-   {
-    "t": "NYC TLC: Trip Record Data",
-    "u": "https://www.nyc.gov/site/tlc/about/tlc-trip-record-data.page",
-    "k": "Source"
-   },
-   {
-    "t": "TLC: Working With Parquet (PDF)",
-    "u": "https://www.nyc.gov/assets/tlc/downloads/pdf/working_parquet_format.pdf",
-    "k": "Source"
-   },
-   {
-    "t": "DuckDB: installation",
-    "u": "https://duckdb.org/docs/installation/",
-    "k": "Install"
-   },
-   {
-    "t": "DuckDB: reading Parquet",
-    "u": "https://duckdb.org/docs/stable/data/parquet/overview",
-    "k": "Docs"
-   },
-   {
-    "t": "Jupyter",
-    "u": "https://jupyter.org/install",
-    "k": "Install"
-   }
-  ]
- },
- "p2/s3": {
-  "sub": [
-   "Draw the diagram (Mermaid in Markdown or draw.io)",
-   "Write the grain of each table in one sentence",
-   "The strategy: one partition = one pickup month; reloading a month fully replaces its partition",
-   "ADRs in <code>docs/adr/0001-…md</code>: Context, Decision, Alternatives, Consequences"
-  ],
-  "links": [
-   {
-    "t": "Kimball: dimensional modeling",
-    "u": "https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/",
-    "k": "Tutorial"
-   },
-   {
-    "t": "ADR: what it is and templates",
-    "u": "https://adr.github.io/",
-    "k": "Tutorial"
-   },
-   {
-    "t": "Mermaid (diagrams in Markdown)",
-    "u": "https://mermaid.js.org/",
-    "k": "Docs"
-   },
-   {
-    "t": "draw.io",
-    "u": "https://www.drawio.com/",
-    "k": "Tool"
-   },
-   {
-    "t": "dbt: project structure guide",
-    "u": "https://docs.getdbt.com/best-practices/how-we-structure/1-guide-overview",
-    "k": "Tutorial"
-   }
-  ]
- },
- "p2/s4": {
-  "sub": [
-   "Download <code>docker-compose.yaml</code> from the official Airflow documentation",
-   "Create <code>.env</code> with <code>AIRFLOW_UID</code>",
-   "Add a volume for <code>./lake</code> in the common section of the services",
-   "<code>Dockerfile</code>: <code>FROM apache/airflow:&lt;the version in the compose file&gt;</code> + <code>pip install duckdb dbt-duckdb</code>",
-   "<code>docker compose build</code>, <code>docker compose up airflow-init</code>, <code>docker compose up -d</code>"
-  ],
-  "links": [
-   {
-    "t": "Airflow: official Docker Compose",
-    "u": "https://airflow.apache.org/docs/apache-airflow/stable/howto/docker-compose/index.html",
-    "k": "Install"
-   },
-   {
-    "t": "Docker Compose",
-    "u": "https://docs.docker.com/compose/",
-    "k": "Docs"
-   },
-   {
-    "t": "Docker Desktop",
-    "u": "https://docs.docker.com/desktop/",
-    "k": "Install"
-   }
-  ]
- },
- "p2/s5": {
-  "sub": [
-   "The URL: <code>https://d37ci6vzurychx.cloudfront.net/trip-data/yellow_tripdata_YYYY-MM.parquet</code>",
-   "<code>requests.head(url, timeout=30)</code>: read <code>ETag</code> and <code>Content-Length</code>",
-   "Download in streaming mode (<code>stream=True</code>) into a <code>.part</code> file, then rename",
-   "Count the rows with DuckDB and write them to the manifest",
-   "Run twice: the second time nothing is downloaded"
-  ],
-  "links": [
-   {
-    "t": "NYC TLC: Trip Record Data",
-    "u": "https://www.nyc.gov/site/tlc/about/tlc-trip-record-data.page",
-    "k": "Source"
-   },
-   {
-    "t": "requests",
-    "u": "https://requests.readthedocs.io/",
-    "k": "Docs"
-   },
-   {
-    "t": "DuckDB: reading Parquet",
-    "u": "https://duckdb.org/docs/stable/data/parquet/overview",
-    "k": "Docs"
-   }
-  ]
- },
- "p2/s6": {
-  "sub": [
-   "Download <code>https://d37ci6vzurychx.cloudfront.net/misc/taxi_zone_lookup.csv</code> into <code>seeds/</code>",
-   "Create <code>seeds/payment_type.csv</code> and <code>seeds/ratecode.csv</code> from the PDF dictionary",
-   "Export the weather from Project 1 to Parquet or read it straight from Postgres (the <code>postgres</code> extension in DuckDB)",
-   "<code>dbt seed</code>"
-  ],
-  "links": [
-   {
-    "t": "Taxi Zone Lookup (CSV)",
-    "u": "https://d37ci6vzurychx.cloudfront.net/misc/taxi_zone_lookup.csv",
-    "k": "Source"
-   },
-   {
-    "t": "Yellow Taxi data dictionary (PDF)",
-    "u": "https://www.nyc.gov/assets/tlc/downloads/pdf/data_dictionary_trip_records_yellow.pdf",
-    "k": "Source"
-   },
-   {
-    "t": "dbt: seeds",
-    "u": "https://docs.getdbt.com/docs/build/seeds",
-    "k": "Docs"
-   },
-   {
-    "t": "Open-Meteo: Historical Weather API",
-    "u": "https://open-meteo.com/en/docs/historical-weather-api",
-    "k": "Source"
-   }
-  ]
- },
- "p2/s7": {
-  "sub": [
-   "<code>uv add dbt-duckdb</code>, then <code>dbt init nyc_taxi</code>",
-   "In <code>profiles.yml</code>: <code>type: duckdb</code>, <code>path: warehouse.duckdb</code>",
-   "The source as a view over <code>read_parquet('lake/raw/yellow/*/*/*.parquet', hive_partitioning=true, union_by_name=true)</code> (for example with <code>external_location</code> in dbt-duckdb, or a staging model)",
-   "Add <code>dbt_utils</code> to <code>packages.yml</code>, then <code>dbt deps</code>"
-  ],
-  "links": [
-   {
-    "t": "dbt: installation",
-    "u": "https://docs.getdbt.com/docs/core/installation-overview",
-    "k": "Install"
-   },
-   {
-    "t": "dbt-duckdb (adapter)",
-    "u": "https://github.com/duckdb/dbt-duckdb",
-    "k": "Install"
-   },
-   {
-    "t": "dbt: sources and freshness",
-    "u": "https://docs.getdbt.com/docs/build/sources",
-    "k": "Docs"
-   },
-   {
-    "t": "dbt_utils (package)",
-    "u": "https://hub.getdbt.com/dbt-labs/dbt_utils/latest/",
-    "k": "Install"
-   },
-   {
-    "t": "DuckDB: reading Parquet",
-    "u": "https://duckdb.org/docs/stable/data/parquet/overview",
-    "k": "Docs"
-   }
-  ]
- },
- "p2/s8": {
-  "sub": [
-   "Create <code>models/staging/stg_yellow_trips.sql</code>",
-   "The rules from DE-202 become <code>CASE</code> expressions for <code>invalid_reason</code>",
-   "A surrogate key with <code>dbt_utils.generate_surrogate_key</code> over the columns that describe the trip, plus the source file",
-   "Check the key's uniqueness; if there are exact duplicates, document them and decide together with the analyst"
-  ],
-  "links": [
-   {
-    "t": "dbt: project structure guide",
-    "u": "https://docs.getdbt.com/best-practices/how-we-structure/1-guide-overview",
-    "k": "Tutorial"
-   },
-   {
-    "t": "dbt_utils (package)",
-    "u": "https://hub.getdbt.com/dbt-labs/dbt_utils/latest/",
-    "k": "Install"
-   },
-   {
-    "t": "Yellow Taxi data dictionary (PDF)",
-    "u": "https://www.nyc.gov/assets/tlc/downloads/pdf/data_dictionary_trip_records_yellow.pdf",
-    "k": "Source"
-   }
-  ]
- },
- "p2/s9": {
-  "sub": [
-   "Compare <code>DESCRIBE</code> on a month from 2024 and one from 2025",
-   "Add <code>union_by_name=true</code> to the read",
-   "Enable <code>contract: {enforced: true}</code> on <code>stg_yellow_trips</code>, with the types from the design",
-   "Write a script that saves each month's schema in the manifest and compares it with the previous one"
-  ],
-  "links": [
-   {
-    "t": "NYC TLC: Trip Record Data",
-    "u": "https://www.nyc.gov/site/tlc/about/tlc-trip-record-data.page",
-    "k": "Source"
-   },
-   {
-    "t": "dbt: model contracts",
-    "u": "https://docs.getdbt.com/docs/collaborate/govern/model-contracts",
-    "k": "Docs"
-   },
-   {
-    "t": "DuckDB: reading Parquet",
-    "u": "https://duckdb.org/docs/stable/data/parquet/overview",
-    "k": "Docs"
-   }
-  ]
- },
- "p2/s10": {
-  "sub": [
-   "<code>config(materialized='incremental', incremental_strategy='delete+insert', unique_key='trip_month')</code>",
-   "Filter: <code>where trip_month = '{{ var(\"month\") }}'</code>",
-   "<code>dim_date</code> with <code>dbt_utils.date_spine</code>",
-   "<code>dbt build --vars '{month: \"2024-01\"}'</code> twice and compare the row counts"
-  ],
-  "links": [
-   {
-    "t": "dbt: incremental models",
-    "u": "https://docs.getdbt.com/docs/build/incremental-models",
-    "k": "Docs"
-   },
-   {
-    "t": "dbt_utils (package)",
-    "u": "https://hub.getdbt.com/dbt-labs/dbt_utils/latest/",
-    "k": "Install"
-   },
-   {
-    "t": "Kimball: dimensional modeling",
-    "u": "https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/",
-    "k": "Tutorial"
-   }
-  ]
- },
- "p2/s11": {
-  "sub": [
-   "<code>models/marts/mart_daily_demand.sql</code> with a <code>group by</code> on day and neighbourhood",
-   "A join on date with the New York weather",
-   "The column descriptions and the link to <code>docs/metrics.md</code>",
-   "The manual check of one day"
-  ],
-  "links": [
-   {
-    "t": "Kimball: dimensional modeling",
-    "u": "https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/",
-    "k": "Tutorial"
-   },
-   {
-    "t": "dbt: project structure guide",
-    "u": "https://docs.getdbt.com/best-practices/how-we-structure/1-guide-overview",
-    "k": "Tutorial"
-   }
-  ]
- },
- "p2/s12": {
-  "sub": [
-   "Add the tests in <code>schema.yml</code>",
-   "Write the custom tests in <code>tests/</code> as queries that return the wrong rows",
-   "Set <code>severity</code> and <code>warn_if</code>/<code>error_if</code> where you need thresholds",
-   "Run and read the test report"
-  ],
-  "links": [
-   {
-    "t": "dbt: data tests",
-    "u": "https://docs.getdbt.com/docs/build/data-tests",
-    "k": "Docs"
-   },
-   {
-    "t": "dbt_utils (package)",
-    "u": "https://hub.getdbt.com/dbt-labs/dbt_utils/latest/",
-    "k": "Install"
-   }
-  ]
- },
- "p2/s13": {
-  "sub": [
-   "<code>dags/nyc_taxi_monthly.py</code> with TaskFlow",
-   "A sensor that does a <code>HEAD</code> on the month's URL (for example a <code>@task.sensor</code>), <code>mode=\"reschedule\"</code>",
-   "A task <code>dbt build --vars</code> with the month from the context",
-   "Test a failure (stop the database) and watch the retries"
-  ],
-  "links": [
-   {
-    "t": "Airflow: TaskFlow",
-    "u": "https://airflow.apache.org/docs/apache-airflow/stable/tutorial/taskflow.html",
-    "k": "Tutorial"
-   },
-   {
-    "t": "Airflow: sensors",
-    "u": "https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/sensors.html",
-    "k": "Docs"
-   },
-   {
-    "t": "Airflow: context variables (data_interval)",
-    "u": "https://airflow.apache.org/docs/apache-airflow/stable/templates-ref.html",
-    "k": "Docs"
-   },
-   {
-    "t": "Airflow: best practices",
-    "u": "https://airflow.apache.org/docs/apache-airflow/stable/best-practices.html",
-    "k": "Docs"
-   }
-  ]
- },
- "p2/s14": {
-  "sub": [
-   "Run the backfill from the Airflow UI or the CLI, with a small <code>max_active_runs</code>",
-   "Watch memory and disk with <code>docker stats</code>",
-   "Note the duration per month in <code>docs/operations.md</code>",
-   "Rerun one month and compare"
-  ],
-  "links": [
-   {
-    "t": "Airflow: backfill",
-    "u": "https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/backfill.html",
-    "k": "Docs"
-   },
-   {
-    "t": "docker stats",
-    "u": "https://docs.docker.com/reference/cli/docker/container/stats/",
-    "k": "Docs"
-   }
-  ]
- },
- "p2/s15": {
-  "sub": [
-   "A weekly task <code>reconcile_sources</code>: <code>HEAD</code> on each month and compare",
-   "Move the old version to <code>lake/raw/_archive/</code> with the date",
-   "Trigger the DAG only for the affected month",
-   "Communicate the impact: which metrics changed and by how much (measured)"
-  ],
-  "links": [
-   {
-    "t": "NYC TLC: Trip Record Data",
-    "u": "https://www.nyc.gov/site/tlc/about/tlc-trip-record-data.page",
-    "k": "Source"
-   },
-   {
-    "t": "Google SRE: blameless postmortems",
-    "u": "https://sre.google/sre-book/postmortem-culture/",
-    "k": "Tutorial"
-   }
-  ]
- },
- "p2/s16": {
-  "sub": [
-   "Run the query with <code>EXPLAIN ANALYZE</code> in DuckDB",
-   "Try in turn: <code>table</code> materialization, an extra monthly mart, filters on the partition column",
-   "Measure each variant 3 times and note the median"
-  ],
-  "links": [
-   {
-    "t": "DuckDB: reading Parquet",
-    "u": "https://duckdb.org/docs/stable/data/parquet/overview",
-    "k": "Docs"
-   },
-   {
-    "t": "dbt: incremental models",
-    "u": "https://docs.getdbt.com/docs/build/incremental-models",
-    "k": "Docs"
-   }
-  ]
- },
- "p2/s17": {
-  "sub": [
-   "<code>uv add --dev sqlfluff sqlfluff-templater-dbt pre-commit ruff</code>",
-   "<code>.sqlfluff</code> with <code>templater = dbt</code> and the <code>duckdb</code> dialect",
-   "In CI, download a single small month for the test",
-   "Enable required status checks on <code>main</code>"
-  ],
-  "links": [
-   {
-    "t": "GitHub Actions",
-    "u": "https://docs.github.com/en/actions",
-    "k": "Docs"
-   },
-   {
-    "t": "SQLFluff",
-    "u": "https://docs.sqlfluff.com/",
-    "k": "Docs"
-   },
-   {
-    "t": "pre-commit",
-    "u": "https://pre-commit.com/",
-    "k": "Install"
-   },
-   {
-    "t": "ruff",
-    "u": "https://docs.astral.sh/ruff/",
-    "k": "Docs"
-   },
-   {
-    "t": "Branch protection",
-    "u": "https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches",
-    "k": "Docs"
-   }
-  ]
- },
- "p2/s18": {
-  "sub": [
-   "A final task in the DAG: export <code>mart_daily_demand</code> to Postgres (for example with the <code>postgres</code> extension in DuckDB, upsert on day × neighbourhood)",
-   "Start Metabase and build the dashboard",
-   "<code>dbt docs generate</code>, then <code>dbt docs serve</code>",
-   "Write the runbook for the incidents DE-209 and DE-215"
-  ],
-  "links": [
-   {
-    "t": "dbt docs generate / serve",
-    "u": "https://docs.getdbt.com/reference/commands/cmd-docs",
-    "k": "Docs"
-   },
-   {
-    "t": "Metabase on Docker",
-    "u": "https://www.metabase.com/docs/latest/installation-and-operation/running-metabase-on-docker",
-    "k": "Install"
-   },
-   {
-    "t": "Metabase: dashboards",
-    "u": "https://www.metabase.com/docs/latest/dashboards/introduction",
-    "k": "Docs"
-   },
-   {
-    "t": "README guide",
-    "u": "https://www.makeareadme.com/",
-    "k": "Tutorial"
-   }
-  ]
- },
- "p3/s1": {
-  "sub": [
-   "Write the SLOs: latency (for example, p95 under 60 seconds), completeness, duplicates",
-   "Write the alert rule as a formula: the current rate of a wiki compared with its usual level, with a minimum volume",
-   "Note the scope and what stays outside it",
-   "Send the document for review"
-  ],
-  "links": [
-   {
-    "t": "Google SRE: Service Level Objectives",
-    "u": "https://sre.google/sre-book/service-level-objectives/",
-    "k": "Tutorial"
-   },
-   {
-    "t": "ADR: what it is and templates",
-    "u": "https://adr.github.io/",
-    "k": "Tutorial"
-   }
-  ]
- },
- "p3/s2": {
-  "sub": [
-   "Run: <code>curl -s -A \"project-name/0.1 (email@example.com)\" https://stream.wikimedia.org/v2/stream/recentchange | head</code>",
-   "Look at the <code>id:</code> line: a list with topic, partition and offset or timestamp, one per data centre",
-   "Open the official JSON schema and pick the fields",
-   "Write a script with <code>requests-sse</code> that counts events per second for 10 minutes",
-   "Note that events with <code>meta.domain = \"canary\"</code> are test events and get filtered out"
-  ],
-  "links": [
-   {
-    "t": "MediaWiki: Recent changes stream",
-    "u": "https://www.mediawiki.org/wiki/API:Recent_changes_stream",
-    "k": "Source"
-   },
-   {
-    "t": "MediaWiki: EventStreams",
-    "u": "https://www.mediawiki.org/wiki/EventStreams",
-    "k": "Source"
-   },
-   {
-    "t": "recentchange schema (JSON Schema)",
-    "u": "https://schema.wikimedia.org/repositories/primary/jsonschema/mediawiki/recentchange/latest.json",
-    "k": "Source"
-   },
-   {
-    "t": "Manual:RCFeed (event fields)",
-    "u": "https://www.mediawiki.org/wiki/Manual:RCFeed",
-    "k": "Source"
-   },
-   {
-    "t": "Wikimedia: User-Agent policy",
-    "u": "https://meta.wikimedia.org/wiki/User-Agent_policy",
-    "k": "Source"
-   },
-   {
-    "t": "requests-sse (Python SSE client)",
-    "u": "https://pypi.org/project/requests-sse/",
-    "k": "Install"
-   },
-   {
-    "t": "Server-Sent Events (MDN)",
-    "u": "https://developer.mozilla.org/en-US/docs/Web/API/Server-sent_events/Using_server-sent_events",
-    "k": "Tutorial"
-   }
-  ]
- },
- "p3/s3": {
-  "sub": [
-   "Draw the flow: EventStreams → producer → Kafka → Spark → Delta → Postgres → Grafana",
-   "Write the ADRs in <code>docs/adr/</code>",
-   "The contract: the fields from DE-302, their types, and what you do with events that do not match the schema"
-  ],
-  "links": [
-   {
-    "t": "ADR: what it is and templates",
-    "u": "https://adr.github.io/",
-    "k": "Tutorial"
-   },
-   {
-    "t": "Mermaid (diagrams in Markdown)",
-    "u": "https://mermaid.js.org/",
-    "k": "Docs"
-   },
-   {
-    "t": "Kafka: documentation",
-    "u": "https://kafka.apache.org/documentation/",
-    "k": "Docs"
-   },
-   {
-    "t": "Delta Lake: documentation",
-    "u": "https://docs.delta.io/",
-    "k": "Docs"
-   },
-   {
-    "t": "JSON Schema: guide",
-    "u": "https://json-schema.org/learn/getting-started-step-by-step",
-    "k": "Tutorial"
-   }
-  ]
- },
- "p3/s4": {
-  "sub": [
-   "Add the <code>kafka</code> and <code>kafka-ui</code> services to <code>docker-compose.yml</code>",
-   "Create the topics with <code>/opt/kafka/bin/kafka-topics.sh --create … --partitions N --config retention.ms=…</code>",
-   "Check with <code>--describe</code>",
-   "Open the web UI and find the topics"
-  ],
-  "links": [
-   {
-    "t": "Kafka 4.3: Docker image",
-    "u": "https://kafka.apache.org/43/getting-started/docker/",
-    "k": "Install"
-   },
-   {
-    "t": "Kafka: documentation",
-    "u": "https://kafka.apache.org/documentation/",
-    "k": "Docs"
-   },
-   {
-    "t": "Kafka UI (kafbat)",
-    "u": "https://github.com/kafbat/kafka-ui",
-    "k": "Install"
-   }
-  ]
- },
- "p3/s5": {
-  "sub": [
-   "<code>uv add requests-sse confluent-kafka</code>",
-   "Connect with the User-Agent header and, if there is one, the <code>Last-Event-ID</code> from the checkpoint",
-   "In the delivery callback, update the last confirmed ID; save the checkpoint every N seconds",
-   "Clean shutdown: <code>producer.flush()</code> and saving the checkpoint",
-   "Test: <code>kill</code> the process, restart it, check for gaps and duplicates"
-  ],
-  "links": [
-   {
-    "t": "requests-sse (Python SSE client)",
-    "u": "https://pypi.org/project/requests-sse/",
-    "k": "Install"
-   },
-   {
-    "t": "confluent-kafka (Python)",
-    "u": "https://docs.confluent.io/kafka-clients/python/current/overview.html",
-    "k": "Docs"
-   },
-   {
-    "t": "Kafka: producer configs",
-    "u": "https://kafka.apache.org/documentation/#producerconfigs",
-    "k": "Docs"
-   },
-   {
-    "t": "MediaWiki: EventStreams",
-    "u": "https://www.mediawiki.org/wiki/EventStreams",
-    "k": "Source"
-   },
-   {
-    "t": "Wikimedia: User-Agent policy",
-    "u": "https://meta.wikimedia.org/wiki/User-Agent_policy",
-    "k": "Source"
-   }
-  ]
- },
- "p3/s6": {
-  "sub": [
-   "Validate with <code>jsonschema</code> against a local copy of the schema, or with a pydantic model",
-   "Publish the invalid ones to the DLQ with a <code>reject_reason</code> header",
-   "Expose the counter (a log line or a metric)"
-  ],
-  "links": [
-   {
-    "t": "jsonschema (Python)",
-    "u": "https://python-jsonschema.readthedocs.io/",
-    "k": "Docs"
-   },
-   {
-    "t": "pydantic",
-    "u": "https://docs.pydantic.dev/latest/",
-    "k": "Docs"
-   },
-   {
-    "t": "recentchange schema (JSON Schema)",
-    "u": "https://schema.wikimedia.org/repositories/primary/jsonschema/mediawiki/recentchange/latest.json",
-    "k": "Source"
-   }
-  ]
- },
- "p3/s7": {
-  "sub": [
-   "<code>java -version</code> (17 or newer)",
-   "Pick the versions from the Delta compatibility table",
-   "<code>uv add pyspark==… delta-spark==…</code>",
-   "<code>spark_session.py</code> with <code>configure_spark_with_delta_pip</code> and the <code>spark-sql-kafka-0-10</code> package",
-   "Test: write and read in <code>lakehouse/_test</code>"
-  ],
-  "links": [
-   {
-    "t": "Java 17 (Temurin)",
-    "u": "https://adoptium.net/temurin/releases/?version=17",
-    "k": "Install"
-   },
-   {
-    "t": "Delta Lake: Spark compatibility",
-    "u": "https://docs.delta.io/releases/",
-    "k": "Source"
-   },
-   {
-    "t": "Delta Lake: quick start",
-    "u": "https://docs.delta.io/quick-start/",
-    "k": "Tutorial"
-   },
-   {
-    "t": "PySpark (PyPI)",
-    "u": "https://pypi.org/project/pyspark/",
-    "k": "Install"
-   },
-   {
-    "t": "delta-spark (PyPI)",
-    "u": "https://pypi.org/project/delta-spark/",
-    "k": "Install"
-   },
-   {
-    "t": "Spark: documentation",
-    "u": "https://spark.apache.org/docs/latest/",
-    "k": "Docs"
-   }
-  ]
- },
- "p3/s8": {
-  "sub": [
-   "<code>spark.readStream.format(\"kafka\")</code> with <code>subscribe</code> and <code>startingOffsets=earliest</code>",
-   "<code>writeStream.format(\"delta\").option(\"checkpointLocation\", …)</code>",
-   "<code>trigger(processingTime=\"30 seconds\")</code>",
-   "Check for offset gaps with a query on <code>offset</code> and <code>lag()</code>"
-  ],
-  "links": [
-   {
-    "t": "Spark: Kafka integration (3.5 reference)",
-    "u": "https://spark.apache.org/docs/3.5.7/structured-streaming-kafka-integration.html",
-    "k": "Docs"
-   },
-   {
-    "t": "Spark: documentation",
-    "u": "https://spark.apache.org/docs/latest/",
-    "k": "Docs"
-   },
-   {
-    "t": "Delta Lake: documentation",
-    "u": "https://docs.delta.io/",
-    "k": "Docs"
-   }
-  ]
- },
- "p3/s9": {
-  "sub": [
-   "<code>from_json</code> with the contract schema",
-   "<code>withWatermark(\"event_time\", \"10 minutes\")</code>",
-   "<code>dropDuplicatesWithinWatermark([\"event_id\"])</code>",
-   "Write to <code>lakehouse/silver/recentchange</code>, partitioned by date",
-   "Note in the design how late events arrive, measured as <code>ingest_time − event_time</code>"
-  ],
-  "links": [
-   {
-    "t": "Streaming deduplication (watermark)",
-    "u": "https://docs.databricks.com/aws/en/structured-streaming/deduplication",
-    "k": "Tutorial"
-   },
-   {
-    "t": "Watermarks explained",
-    "u": "https://docs.databricks.com/aws/en/structured-streaming/watermarks",
-    "k": "Tutorial"
-   },
-   {
-    "t": "Spark: documentation",
-    "u": "https://spark.apache.org/docs/latest/",
-    "k": "Docs"
-   }
-  ]
- },
- "p3/s10": {
-  "sub": [
-   "<code>groupBy(window(\"event_time\", \"1 minute\"), \"wiki\")</code>",
-   "Write to Delta with <code>foreachBatch</code> and <code>MERGE</code> on (window, wiki)",
-   "A second job or the same logic for the 1-hour windows",
-   "The batch check on a chosen minute"
-  ],
-  "links": [
-   {
-    "t": "Spark: documentation",
-    "u": "https://spark.apache.org/docs/latest/",
-    "k": "Docs"
-   },
-   {
-    "t": "Delta Lake: documentation",
-    "u": "https://docs.delta.io/",
-    "k": "Docs"
-   },
-   {
-    "t": "Watermarks explained",
-    "u": "https://docs.databricks.com/aws/en/structured-streaming/watermarks",
-    "k": "Tutorial"
-   }
-  ]
- },
- "p3/s11": {
-  "sub": [
-   "Add <code>postgres-serving</code> and <code>grafana</code> to Compose",
-   "The table <code>serving.activity_1min</code> with key (window_start, wiki)",
-   "In <code>foreachBatch</code>: <code>INSERT … ON CONFLICT DO UPDATE</code>",
-   "In Grafana add the PostgreSQL source and build the panels; under each one, write the decision it supports"
-  ],
-  "links": [
-   {
-    "t": "Grafana on Docker",
-    "u": "https://grafana.com/docs/grafana/latest/setup-grafana/installation/docker/",
-    "k": "Install"
-   },
-   {
-    "t": "Grafana: PostgreSQL data source",
-    "u": "https://grafana.com/docs/grafana/latest/datasources/postgres/",
-    "k": "Docs"
-   },
-   {
-    "t": "PostgreSQL: INSERT … ON CONFLICT",
-    "u": "https://www.postgresql.org/docs/current/sql-insert.html",
-    "k": "Docs"
-   },
-   {
-    "t": "psycopg 3",
-    "u": "https://www.psycopg.org/psycopg3/docs/",
-    "k": "Docs"
-   }
-  ]
- },
- "p3/s12": {
-  "sub": [
-   "Compute the usual level with a query on <code>serving.activity_1min</code>",
-   "Simulate the rule on the history for a few values of k and choose one",
-   "Create the rule in Grafana Alerting",
-   "Configure the contact point and press Test"
-  ],
-  "links": [
-   {
-    "t": "Grafana: alerting",
-    "u": "https://grafana.com/docs/grafana/latest/alerting/",
-    "k": "Docs"
-   },
-   {
-    "t": "Grafana: Telegram contact point",
-    "u": "https://grafana.com/docs/grafana/latest/alerting/configure-notifications/manage-contact-points/integrations/configure-telegram/",
-    "k": "Tutorial"
-   }
-  ]
- },
- "p3/s13": {
-  "sub": [
-   "Add <code>prometheus</code> and <code>kafka-exporter</code> to Compose",
-   "<code>prometheus.yml</code> with <code>scrape_configs</code> pointing at the exporter",
-   "The Prometheus source in Grafana and the panels",
-   "Alerts on lag and freshness; test by stopping the job"
-  ],
-  "links": [
-   {
-    "t": "Prometheus: getting started",
-    "u": "https://prometheus.io/docs/prometheus/latest/getting_started/",
-    "k": "Install"
-   },
-   {
-    "t": "kafka_exporter",
-    "u": "https://github.com/danielqsj/kafka_exporter",
-    "k": "Install"
-   },
-   {
-    "t": "Grafana: Prometheus data source",
-    "u": "https://grafana.com/docs/grafana/latest/datasources/prometheus/",
-    "k": "Docs"
-   },
-   {
-    "t": "Spark: Web UI",
-    "u": "https://spark.apache.org/docs/latest/web-ui.html",
-    "k": "Docs"
-   },
-   {
-    "t": "Google SRE: Service Level Objectives",
-    "u": "https://sre.google/sre-book/service-level-objectives/",
-    "k": "Tutorial"
-   }
-  ]
- },
- "p3/s14": {
-  "sub": [
-   "Count the files with <code>DESCRIBE DETAIL</code>",
-   "Run <code>OPTIMIZE</code> and measure again",
-   "Choose the retention for <code>VACUUM</code> and write down why",
-   "Put the steps in a daily DAG"
-  ],
-  "links": [
-   {
-    "t": "Delta Lake: documentation",
-    "u": "https://docs.delta.io/",
-    "k": "Docs"
-   },
-   {
-    "t": "Airflow: TaskFlow",
-    "u": "https://airflow.apache.org/docs/apache-airflow/stable/tutorial/taskflow.html",
-    "k": "Tutorial"
-   }
-  ]
- },
- "p3/s15": {
-  "sub": [
-   "Reproduce: a request without a User-Agent",
-   "Fix it and add the test (for example, a mock server that checks the header)",
-   "Restart the producer with the existing checkpoint",
-   "Check for gaps per minute in silver",
-   "Postmortem: Summary, Timeline, Cause, What went well, Actions"
-  ],
-  "links": [
-   {
-    "t": "Real incident: 403 without User-Agent (Phabricator T402796)",
-    "u": "https://phabricator.wikimedia.org/T402796",
-    "k": "Source"
-   },
-   {
-    "t": "Wikimedia: User-Agent policy",
-    "u": "https://meta.wikimedia.org/wiki/User-Agent_policy",
-    "k": "Source"
-   },
-   {
-    "t": "Google SRE: blameless postmortems",
-    "u": "https://sre.google/sre-book/postmortem-culture/",
-    "k": "Tutorial"
-   },
-   {
-    "t": "Google SRE: being on-call",
-    "u": "https://sre.google/sre-book/being-on-call/",
-    "k": "Tutorial"
-   }
-  ]
- },
- "p3/s16": {
-  "sub": [
-   "Start the producer with the saved checkpoint or with <code>?since=&lt;incident time&gt;</code>",
-   "Watch the lag until it returns to normal",
-   "Check per minute that no gaps remain",
-   "Add <code>restart: unless-stopped</code> and test with a reboot",
-   "Write in the runbook the history window and how much time you have"
-  ],
-  "links": [
-   {
-    "t": "MediaWiki: EventStreams",
-    "u": "https://www.mediawiki.org/wiki/EventStreams",
-    "k": "Source"
-   },
-   {
-    "t": "Docker Compose",
-    "u": "https://docs.docker.com/compose/",
-    "k": "Docs"
-   },
-   {
-    "t": "Google SRE: blameless postmortems",
-    "u": "https://sre.google/sre-book/postmortem-culture/",
-    "k": "Tutorial"
-   }
-  ]
- },
- "p3/s17": {
-  "sub": [
-   "Write the test that reproduces the bug on a small DataFrame",
-   "Fix the logic",
-   "A batch job: recompute the interval from silver and write with <code>replaceWhere</code>",
-   "Compare with <code>option(\"versionAsOf\", N)</code>",
-   "A message to the research team: what changed and since when"
-  ],
-  "links": [
-   {
-    "t": "Delta Lake: documentation",
-    "u": "https://docs.delta.io/",
-    "k": "Docs"
-   },
-   {
-    "t": "pytest",
-    "u": "https://docs.pytest.org/",
-    "k": "Docs"
-   }
-  ]
- },
- "p3/s18": {
-  "sub": [
-   "Add a panel with the number of events per <code>$schema</code> version",
-   "Enable <code>mergeSchema</code> when writing to silver for new fields",
-   "For incompatible types: validation and quarantine",
-   "Test both cases with events injected into the test topic"
-  ],
-  "links": [
-   {
-    "t": "recentchange schema (JSON Schema)",
-    "u": "https://schema.wikimedia.org/repositories/primary/jsonschema/mediawiki/recentchange/latest.json",
-    "k": "Source"
-   },
-   {
-    "t": "Delta Lake: documentation",
-    "u": "https://docs.delta.io/",
-    "k": "Docs"
-   },
-   {
-    "t": "JSON Schema: guide",
-    "u": "https://json-schema.org/learn/getting-started-step-by-step",
-    "k": "Tutorial"
-   }
-  ]
- },
- "p3/s19": {
-  "sub": [
-   "Start a separate producer, with <code>since</code> a few hours back, towards a test topic",
-   "Measure the throughput (Kafka UI, Prometheus) and the latency",
-   "Watch CPU and memory with <code>docker stats</code> and the Spark UI",
-   "Change one setting at a time and repeat"
-  ],
-  "links": [
-   {
-    "t": "Spark: tuning",
-    "u": "https://spark.apache.org/docs/latest/tuning.html",
-    "k": "Docs"
-   },
-   {
-    "t": "Spark: Web UI",
-    "u": "https://spark.apache.org/docs/latest/web-ui.html",
-    "k": "Docs"
-   },
-   {
-    "t": "docker stats",
-    "u": "https://docs.docker.com/reference/cli/docker/container/stats/",
-    "k": "Docs"
-   },
-   {
-    "t": "MediaWiki: EventStreams",
-    "u": "https://www.mediawiki.org/wiki/EventStreams",
-    "k": "Source"
-   }
-  ]
- },
- "p3/s20": {
-  "sub": [
-   "Create the AWS account, enable MFA and set a budget with an alert",
-   "Install Terraform and the AWS CLI",
-   "<code>infra/main.tf</code> with the bucket and the security settings",
-   "The IAM role for GitHub OIDC; the workflow with <code>id-token: write</code>",
-   "<code>terraform destroy</code> at the end"
-  ],
-  "links": [
-   {
-    "t": "Terraform: installation",
-    "u": "https://developer.hashicorp.com/terraform/install",
-    "k": "Install"
-   },
-   {
-    "t": "Terraform: aws_s3_bucket",
-    "u": "https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/s3_bucket",
-    "k": "Docs"
-   },
-   {
-    "t": "AWS CLI: installation",
-    "u": "https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html",
-    "k": "Install"
-   },
-   {
-    "t": "AWS Budgets: creating a budget",
-    "u": "https://docs.aws.amazon.com/cost-management/latest/userguide/budgets-create.html",
-    "k": "Docs"
-   },
-   {
-    "t": "GitHub Actions: OIDC to AWS",
-    "u": "https://docs.github.com/en/actions/how-tos/secure-your-work/security-harden-deployments/oidc-in-aws",
-    "k": "Tutorial"
-   }
-  ]
- },
- "p3/s21": {
-  "sub": [
-   "For every Grafana alert, add the link to the runbook in its description",
-   "Write the catalog in <code>docs/catalog.md</code>",
-   "Simulate an incident and time the resolution from the documentation alone",
-   "Pin the repo to your GitHub profile"
-  ],
-  "links": [
-   {
-    "t": "README guide",
-    "u": "https://www.makeareadme.com/",
-    "k": "Tutorial"
-   },
-   {
-    "t": "Google SRE: being on-call",
-    "u": "https://sre.google/sre-book/being-on-call/",
-    "k": "Tutorial"
-   },
-   {
-    "t": "Google SRE: blameless postmortems",
-    "u": "https://sre.google/sre-book/postmortem-culture/",
-    "k": "Tutorial"
-   },
-   {
-    "t": "Mermaid (diagrams in Markdown)",
-    "u": "https://mermaid.js.org/",
-    "k": "Docs"
-   }
-  ]
- },
- "env/e1": {
-  "sub": [
-   "On macOS: `brew install --cask docker`, then start Docker Desktop; `brew install openjdk@17`",
-   "Check: `docker --version`, `docker compose version`, `java -version`"
-  ],
-  "links": [
-   {
-    "t": "Homebrew",
-    "u": "https://brew.sh",
-    "k": "Install"
-   },
-   {
-    "t": "Docker Desktop",
-    "u": "https://docs.docker.com/desktop/",
-    "k": "Install"
-   },
-   {
-    "t": "Java 17 (Temurin)",
-    "u": "https://adoptium.net/temurin/releases/?version=17",
-    "k": "Install"
-   },
-   {
-    "t": "WSL2 on Windows",
-    "u": "https://learn.microsoft.com/windows/wsl/install",
-    "k": "Install"
-   }
-  ]
- },
- "env/e2": {
-  "sub": [
-   "`git config --global user.name \"Your Name\"` and `git config --global user.email \"email@example.com\"`",
-   "Create one empty public repo for each project"
-  ],
-  "links": [
-   {
-    "t": "Git",
-    "u": "https://git-scm.com/downloads",
-    "k": "Install"
-   },
-   {
-    "t": "Creating a repo on GitHub",
-    "u": "https://docs.github.com/en/repositories/creating-and-managing-repositories/creating-a-new-repository",
-    "k": "Docs"
-   }
-  ]
- },
- "env/e3": {
-  "sub": [
-   "Install uv, then `uv python install 3.12`",
-   "Check: `uv --version` and `uv run python --version`"
-  ],
-  "links": [
-   {
-    "t": "uv: installation",
-    "u": "https://docs.astral.sh/uv/getting-started/installation/",
-    "k": "Install"
-   },
-   {
-    "t": "uv: projects",
-    "u": "https://docs.astral.sh/uv/guides/projects/",
-    "k": "Docs"
-   }
-  ]
- },
- "env/e4": {
-  "sub": [
-   "In VS Code install the Python and Docker extensions and (for Project 2) dbt Power User",
-   "Open DBeaver; you will connect it to Postgres in Ticket 4"
-  ],
-  "links": [
-   {
-    "t": "VS Code",
-    "u": "https://code.visualstudio.com/download",
-    "k": "Install"
-   },
-   {
-    "t": "DBeaver Community",
-    "u": "https://dbeaver.io/download/",
-    "k": "Install"
-   },
-   {
-    "t": "dbt Power User extension",
-    "u": "https://marketplace.visualstudio.com/items?itemName=innoverio.vscode-dbt-power-user",
-    "k": "Install"
-   }
-  ]
- },
- "env/e5": {
-  "sub": [
-   "Docker Desktop → Settings → Resources: Project 1 runs with 8 GB RAM; for Projects 2 and 3 allocate as much as you can (target 16 GB in total)",
-   "Disk space: leave at least 30 GB free for the TLC files and the Delta tables"
-  ],
-  "links": [
-   {
-    "t": "Docker Desktop resource settings",
-    "u": "https://docs.docker.com/desktop/settings-and-maintenance/settings/",
-    "k": "Docs"
-   }
-  ]
- }
+  "p1/s1": {
+    "sub": [
+      "Install Docker Desktop and verify: <code>docker run hello-world</code>",
+      "Install uv, then <code>uv python install 3.12</code>",
+      "Create the repo on GitHub and clone it: <code>git clone &lt;url&gt;</code>",
+      "<code>uv init --package weather-ingest</code>, then commit and push",
+      "GitHub → Settings → Branches: a rule for <code>main</code> with \"Require a pull request before merging\"",
+      "In <code>WORKLOG.md</code> write the standup format: Yesterday / Today / Blockers"
+    ],
+    "links": [
+      {
+        "t": "Docker Desktop",
+        "u": "https://docs.docker.com/desktop/",
+        "k": "Install"
+      },
+      {
+        "t": "uv: installation",
+        "u": "https://docs.astral.sh/uv/getting-started/installation/",
+        "k": "Install"
+      },
+      {
+        "t": "uv: projects",
+        "u": "https://docs.astral.sh/uv/guides/projects/",
+        "k": "Docs"
+      },
+      {
+        "t": "Git",
+        "u": "https://git-scm.com/downloads",
+        "k": "Install"
+      },
+      {
+        "t": "GitHub: creating a repo",
+        "u": "https://docs.github.com/en/repositories/creating-and-managing-repositories/creating-a-new-repository",
+        "k": "Docs"
+      },
+      {
+        "t": "Branch protection",
+        "u": "https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches",
+        "k": "Docs"
+      }
+    ],
+    "micro": [
+      [
+        "Download Docker Desktop for your operating system.",
+        "Start it, wait until ready, and run `docker run hello-world`."
+      ],
+      [
+        "Install uv using the linked official guide.",
+        "Run `uv --version`, `uv python install 3.12`, and `uv python list`."
+      ],
+      [
+        "Create an empty weather-ingest repository on GitHub.",
+        "Copy its HTTPS URL, run `git clone <url>` and enter the directory."
+      ],
+      [
+        "Run `uv init --package weather-ingest` in the repository; inspect pyproject.toml.",
+        "Stage, commit and push the generated files."
+      ],
+      [
+        "Open Settings → Branches or Rulesets and create a main rule.",
+        "Require a pull request before merging and test with a feature branch."
+      ],
+      [
+        "Create `WORKLOG.md` in the root of the repo.",
+        "Add today's date followed by Yesterday, Today, Blockers; record actual work."
+      ]
+    ]
+  },
+  "p1/s2": {
+    "sub": [
+      "Read the Historical Weather API page: the <code>/v1/archive</code> endpoint on <code>archive-api.open-meteo.com</code>, the parameters <code>latitude</code>, <code>longitude</code>, <code>start_date</code>, <code>end_date</code>",
+      "Pick the starting daily variables: <code>temperature_2m_max</code>, <code>temperature_2m_min</code>, <code>precipitation_sum</code>",
+      "Note: if you request <code>daily</code> variables, the <code>timezone</code> parameter is required",
+      "Note the delay: ERA5 daily data lags by ~5 days, and \"Best Match\" also mixes in a model updated every 6 hours, so the latest days can change",
+      "Note the free limits: under 10,000 calls per day, 5,000 per hour and 600 per minute, non-commercial use only; the data is CC BY 4.0 (attribution required)",
+      "Make one call from the browser for New York over 2 days and save the response as the example"
+    ],
+    "links": [
+      {
+        "t": "Open-Meteo: Historical Weather API",
+        "u": "https://open-meteo.com/en/docs/historical-weather-api",
+        "k": "Source"
+      },
+      {
+        "t": "Open-Meteo: parameters (timezone, daily)",
+        "u": "https://open-meteo.com/en/docs",
+        "k": "Source"
+      },
+      {
+        "t": "Open-Meteo: terms and limits",
+        "u": "https://open-meteo.com/en/terms",
+        "k": "Source"
+      },
+      {
+        "t": "Open-Meteo: free API limits",
+        "u": "https://openmeteo.substack.com/p/weather-data-for-multiple-locations",
+        "k": "Source"
+      }
+    ],
+    "micro": [
+      [
+        "Find the base URL and archive endpoint in the official documentation.",
+        "Record the meaning of latitude, longitude and the date parameters."
+      ],
+      [
+        "Locate the daily weather variables in the docs.",
+        "Copy the exact field names for maximum/minimum temperature and precipitation."
+      ],
+      [
+        "Locate the timezone parameter.",
+        "Use `America/New_York` and check how the returned daily dates are expressed."
+      ],
+      [
+        "Compare ERA5 and Best Match descriptions.",
+        "Record source latency and why recent dates need to be refreshed."
+      ],
+      [
+        "Read the source terms and record quotas and permitted use.",
+        "Add attribution to the README and set a request budget below the limits."
+      ],
+      [
+        "Set New York coordinates and an historical two-day interval in the URL.",
+        "Open it, save the raw JSON as `docs/sample_response.json`, and inspect daily."
+      ]
+    ]
+  },
+  "p1/s3": {
+    "sub": [
+      "<code>docker-compose.yml</code>: the <code>postgres</code> service, port 5432, a named volume, variables from <code>.env</code> (do not commit <code>.env</code>; commit <code>.env.example</code>)",
+      "<code>docker compose up -d</code>, then connect from DBeaver",
+      "<code>sql/001_schemas.sql</code>: <code>raw</code>, <code>core</code>, <code>meta</code>",
+      "<code>raw.api_response(run_id, location_id, requested_at, url, payload jsonb)</code>",
+      "<code>core.daily_weather(location_id, obs_date, temp_max_c, temp_min_c, precip_mm, source_model, loaded_at, run_id, PRIMARY KEY(location_id, obs_date))</code>",
+      "<code>meta.pipeline_run(run_id, started_at, finished_at, status, rows_in, rows_upserted, error)</code>",
+      "Branch <code>feature/DE-103-schema</code>, commit, PR with the description \"What / Why / How I tested\""
+    ],
+    "links": [
+      {
+        "t": "postgres image (Docker Hub)",
+        "u": "https://hub.docker.com/_/postgres",
+        "k": "Install"
+      },
+      {
+        "t": "Docker Compose",
+        "u": "https://docs.docker.com/compose/",
+        "k": "Docs"
+      },
+      {
+        "t": "PostgreSQL: constraints",
+        "u": "https://www.postgresql.org/docs/current/ddl-constraints.html",
+        "k": "Docs"
+      },
+      {
+        "t": "DBeaver Community",
+        "u": "https://dbeaver.io/download/",
+        "k": "Install"
+      },
+      {
+        "t": "GitHub: pull requests",
+        "u": "https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/proposing-changes-to-your-work-with-pull-requests/about-pull-requests",
+        "k": "Docs"
+      },
+      {
+        "t": "Conventional Commits",
+        "u": "https://www.conventionalcommits.org/",
+        "k": "Docs"
+      }
+    ],
+    "micro": [
+      [
+        "Create compose YAML with PostgreSQL, port mapping and a named volume.",
+        "Put credentials in `.env`, ignore it in Git, and provide `.env.example`."
+      ],
+      [
+        "Run `docker compose up -d` and `docker compose ps`.",
+        "Create a PostgreSQL connection in DBeaver with localhost:5432 and your local credentials; test it."
+      ],
+      [
+        "Create `sql/001_schemas.sql`.",
+        "Write and execute three `CREATE SCHEMA IF NOT EXISTS` statements, then inspect DBeaver."
+      ],
+      [
+        "Create the raw table with run ID, location, request timestamp, URL and JSONB payload.",
+        "Check the types and retain the complete source response."
+      ],
+      [
+        "Define typed daily columns and a composite key on location and date.",
+        "Execute DDL and try a duplicate key on the test database; verify rejection."
+      ],
+      [
+        "Create pipeline metadata with status, counters, timestamps and error.",
+        "Verify that a run can be tracked from start to success or failure."
+      ],
+      [
+        "Run `git switch -c feature/DE-103-schema`, stage DDL and commit.",
+        "Push, open a PR and attach evidence of the schema checks."
+      ]
+    ]
+  },
+  "p1/s4": {
+    "sub": [
+      "<code>uv add requests psycopg[binary] python-dotenv pyyaml</code>",
+      "Build the parameters: <code>daily=temperature_2m_max,temperature_2m_min,precipitation_sum</code>, <code>timezone</code> from config",
+      "Use a <code>Session</code> with <code>Retry</code> from urllib3 (status 429, 500, 502, 503, 504) and <code>timeout=30</code>",
+      "Call <code>raise_for_status()</code>; on 4xx (other than 429) do not retry",
+      "Insert the response as <code>jsonb</code> with a <code>run_id</code> (a UUID per run)",
+      "A small PR, for the client only"
+    ],
+    "links": [
+      {
+        "t": "requests",
+        "u": "https://requests.readthedocs.io/",
+        "k": "Docs"
+      },
+      {
+        "t": "urllib3 Retry",
+        "u": "https://urllib3.readthedocs.io/en/stable/reference/urllib3.util.html#urllib3.util.Retry",
+        "k": "Docs"
+      },
+      {
+        "t": "tenacity (retries)",
+        "u": "https://tenacity.readthedocs.io/",
+        "k": "Docs"
+      },
+      {
+        "t": "Open-Meteo: Historical Weather API",
+        "u": "https://open-meteo.com/en/docs/historical-weather-api",
+        "k": "Source"
+      },
+      {
+        "t": "psycopg 3",
+        "u": "https://www.psycopg.org/psycopg3/docs/",
+        "k": "Docs"
+      }
+    ],
+    "micro": [
+      [
+        "Run `uv add requests psycopg[binary] python-dotenv pyyaml` (quote the package if needed by your shell).",
+        "Inspect pyproject.toml and uv.lock and test imports."
+      ],
+      [
+        "Create a dictionary of API parameters, with the daily fields comma-separated.",
+        "Read timezone and coordinates from configuration and inspect the prepared URL."
+      ],
+      [
+        "Create Retry for transient statuses with backoff and mount an HTTPAdapter on the Session.",
+        "Set a 30-second timeout on GET; simulate a retryable response."
+      ],
+      [
+        "Call `response.raise_for_status()` before parsing JSON.",
+        "Simulate 400 and 429 responses; verify permanent errors are not retried."
+      ],
+      [
+        "Generate one UUID at run start.",
+        "Use parameterized psycopg inserts and the JSONB adapter; inspect the saved raw payload."
+      ],
+      [
+        "Commit only the client, configuration and related tests.",
+        "Open a PR describing simulated responses tested, excluding secrets."
+      ]
+    ]
+  },
+  "p1/s5": {
+    "sub": [
+      "Combine the vectors by position (<code>zip</code>) into a list of dictionaries",
+      "Check <code>daily_units</code>: <code>°C</code> for temperatures, <code>mm</code> for precipitation",
+      "Convert the <code>time</code> text to <code>date</code>",
+      "Write the function in <code>src/weather_ingest/transform.py</code>"
+    ],
+    "links": [
+      {
+        "t": "Open-Meteo: Historical Weather API",
+        "u": "https://open-meteo.com/en/docs/historical-weather-api",
+        "k": "Source"
+      },
+      {
+        "t": "pydantic",
+        "u": "https://docs.pydantic.dev/latest/",
+        "k": "Docs"
+      }
+    ],
+    "micro": [
+      [
+        "Extract time, max, min and precipitation vectors from daily.",
+        "Check that lengths match before zip; create one dictionary per date."
+      ],
+      [
+        "Read units from `daily_units`.",
+        "Compare with expected units and reject mismatches explicitly."
+      ],
+      [
+        "Convert each ISO date using `date.fromisoformat`.",
+        "Assert the returned type and test an invalid date."
+      ],
+      [
+        "Create a pure function in `src/weather_ingest/transform.py`.",
+        "Run on the sample JSON and inspect the rows."
+      ]
+    ]
+  },
+  "p1/s6": {
+    "sub": [
+      "Write <code>load.py</code> with an upsert on all value columns, <code>loaded_at = now()</code>",
+      "Open the <code>meta.pipeline_run</code> row at the start and close it at the end (including on the error branch)",
+      "Run 3 times and check the row count",
+      "Cause an error (wrong password) and check the <code>failed</code> status"
+    ],
+    "links": [
+      {
+        "t": "PostgreSQL: INSERT … ON CONFLICT",
+        "u": "https://www.postgresql.org/docs/current/sql-insert.html",
+        "k": "Docs"
+      },
+      {
+        "t": "psycopg: transactions",
+        "u": "https://www.psycopg.org/psycopg3/docs/basic/transactions.html",
+        "k": "Docs"
+      }
+    ],
+    "micro": [
+      [
+        "Write a parameterized INSERT using the composite key.",
+        "Add `ON CONFLICT ... DO UPDATE` for values and metadata; test locally."
+      ],
+      [
+        "Insert running status and commit before loading data.",
+        "Use try/except/finally to record outcome, time and error, using a valid logging connection if needed."
+      ],
+      [
+        "Run the identical load three times.",
+        "After each, compare `SELECT count(*)` over the same interval; it must not grow."
+      ],
+      [
+        "Simulate invalid credentials in test configuration only.",
+        "Confirm the error is reported; if the database is unavailable inspect application logs too."
+      ]
+    ]
+  },
+  "p1/s7": {
+    "sub": [
+      "Add <code>argparse</code>: <code>--mode daily|backfill</code>, <code>--start</code>, <code>--end</code>",
+      "Generate the monthly intervals and make one call per location per month",
+      "Compute the calls: locations × months; keep them far below 600 per minute (for example, a 1-second pause)",
+      "Run and check: <code>SELECT location_id, extract(year from obs_date), count(*) FROM core.daily_weather GROUP BY 1,2</code>"
+    ],
+    "links": [
+      {
+        "t": "argparse",
+        "u": "https://docs.python.org/3/library/argparse.html",
+        "k": "Docs"
+      },
+      {
+        "t": "Open-Meteo: free API limits",
+        "u": "https://openmeteo.substack.com/p/weather-data-for-multiple-locations",
+        "k": "Source"
+      },
+      {
+        "t": "Open-Meteo: Historical Weather API",
+        "u": "https://open-meteo.com/en/docs/historical-weather-api",
+        "k": "Source"
+      }
+    ],
+    "micro": [
+      [
+        "Define mode, start and end arguments with argparse.",
+        "Validate formats and dates; report missing backfill arguments."
+      ],
+      [
+        "Split the dates into months, including partial endpoints.",
+        "Call the same API client, transform and loader for each location and month."
+      ],
+      [
+        "Estimate request count before the run.",
+        "Add pacing and monitor the counters; stop at your internal quota."
+      ],
+      [
+        "Run a short backfill first.",
+        "Execute the query in the task and compare counts and dates to the intended interval."
+      ]
+    ]
+  },
+  "p1/s8": {
+    "sub": [
+      "Parameterize the window in config (<code>window_days: 10</code>)",
+      "Compare old and new values (for example with <code>RETURNING</code> and <code>xmax</code>, or a hash over the values) and log how many changed",
+      "Note in <code>docs/source-notes.md</code> how often values change, from what you observe"
+    ],
+    "links": [
+      {
+        "t": "Open-Meteo: Historical Weather API",
+        "u": "https://open-meteo.com/en/docs/historical-weather-api",
+        "k": "Source"
+      },
+      {
+        "t": "PostgreSQL: INSERT … ON CONFLICT",
+        "u": "https://www.postgresql.org/docs/current/sql-insert.html",
+        "k": "Docs"
+      }
+    ],
+    "micro": [
+      [
+        "Set `window_days: 10` in YAML and load it in the application.",
+        "Calculate window start/end and test a different positive value."
+      ],
+      [
+        "Compare old and incoming business values by key.",
+        "Count changed rows separately from inserts and record the count in logs."
+      ],
+      [
+        "Repeat loads and collect the observed counts.",
+        "Write dated observations in `docs/source-notes.md`; do not invent statistics."
+      ]
+    ]
+  },
+  "p1/s9": {
+    "sub": [
+      "Write <code>quality.py</code> with one SQL function per rule",
+      "Completeness: generate the days with <code>generate_series</code> and find the gaps with a <code>LEFT JOIN</code>",
+      "Write each rule's result to the log and to <code>meta.pipeline_run</code>",
+      "Break a row on purpose and check that the job fails"
+    ],
+    "links": [
+      {
+        "t": "PostgreSQL: window functions",
+        "u": "https://www.postgresql.org/docs/current/functions-window.html",
+        "k": "Docs"
+      },
+      {
+        "t": "Python logging HOWTO",
+        "u": "https://docs.python.org/3/howto/logging.html",
+        "k": "Tutorial"
+      }
+    ],
+    "micro": [
+      [
+        "Write a SQL query returning violations for each rule.",
+        "Wrap the queries in functions returning violation count and status."
+      ],
+      [
+        "Generate expected dates per location with `generate_series`.",
+        "LEFT JOIN actual observations by date and location; unmatched rows are gaps."
+      ],
+      [
+        "Log rule, violations and run_id.",
+        "Update run status according to the agreed threshold; surface failures."
+      ],
+      [
+        "In a test database insert an invalid observation or remove one day.",
+        "Run checks, confirm failure, restore test data."
+      ]
+    ]
+  },
+  "p1/s10": {
+    "sub": [
+      "<code>uv add --dev pytest ruff</code>",
+      "<code>tests/test_transform.py</code> reads <code>docs/sample_response.json</code>",
+      "<code>tests/test_load.py</code>: load twice, check the row count",
+      "<code>.github/workflows/ci.yml</code> with <code>services: postgres</code>",
+      "In the branch protection rule, tick \"Require status checks to pass\""
+    ],
+    "links": [
+      {
+        "t": "pytest: getting started",
+        "u": "https://docs.pytest.org/en/stable/getting-started.html",
+        "k": "Tutorial"
+      },
+      {
+        "t": "ruff",
+        "u": "https://docs.astral.sh/ruff/",
+        "k": "Docs"
+      },
+      {
+        "t": "GitHub Actions",
+        "u": "https://docs.github.com/en/actions",
+        "k": "Docs"
+      },
+      {
+        "t": "GitHub Actions: service containers",
+        "u": "https://docs.github.com/en/actions/using-containerized-services/about-service-containers",
+        "k": "Docs"
+      },
+      {
+        "t": "Branch protection",
+        "u": "https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches",
+        "k": "Docs"
+      }
+    ],
+    "micro": [
+      [
+        "Add pytest and ruff as uv dev dependencies.",
+        "Check `uv run pytest --version` and `uv run ruff check .`."
+      ],
+      [
+        "Create the transform test and load the JSON fixture.",
+        "Assert row count, types and units; include an invalid case."
+      ],
+      [
+        "Prepare an isolated test database and fixed fixture.",
+        "Call the loader twice and assert count, keys and updated values."
+      ],
+      [
+        "Create CI YAML with checkout, uv, Postgres service and healthcheck.",
+        "Run uv sync, migrations, ruff and pytest."
+      ],
+      [
+        "After a successful CI run, select the check in the main protection rule.",
+        "Open a test PR and verify failed checks block merging."
+      ]
+    ]
+  },
+  "p1/s11": {
+    "sub": [
+      "Option A, local cron: <code>crontab -e</code>, with the full path to uv; check the expression on crontab.guru",
+      "Option B, GitHub Actions: <code>on: schedule</code> with a UTC expression, the database on a hosted Postgres, secrets in GitHub Secrets",
+      "Configure <code>logging</code> with a format that includes <code>run_id</code>",
+      "Write in the README at what time it runs in UTC and in local time"
+    ],
+    "links": [
+      {
+        "t": "crontab.guru",
+        "u": "https://crontab.guru/",
+        "k": "Tool"
+      },
+      {
+        "t": "GitHub Actions: the schedule event",
+        "u": "https://docs.github.com/en/actions/writing-workflows/choosing-when-your-workflow-runs/events-that-trigger-workflows#schedule",
+        "k": "Docs"
+      },
+      {
+        "t": "Python logging HOWTO",
+        "u": "https://docs.python.org/3/howto/logging.html",
+        "k": "Tutorial"
+      }
+    ],
+    "micro": [
+      [
+        "Find the executable and absolute project directory with `which uv`.",
+        "Use crontab to define the schedule and command with cd; inspect an execution log."
+      ],
+      [
+        "Choose a UTC schedule and add schedule plus workflow_dispatch in YAML.",
+        "Use Secrets for hosted PostgreSQL credentials and test manual dispatch."
+      ],
+      [
+        "Configure logging with timestamp, severity, message and run_id.",
+        "Run a load and trace all messages for one run, including failures."
+      ],
+      [
+        "Document the cron expression and UTC time in README.",
+        "Convert to local time and explain DST and manual execution."
+      ]
+    ]
+  },
+  "p1/s12": {
+    "sub": [
+      "Read the error from <code>meta.pipeline_run</code>, not just the exit code",
+      "Write a short message for the analyst: impact, what you are doing, when you will be back",
+      "Add a call counter (a <code>meta.api_calls</code> table per day) and a limit of your own below the official one",
+      "Test with a mock that returns the limit error",
+      "Postmortem: Summary, Timeline, Cause, What went well, Actions (with owners)"
+    ],
+    "links": [
+      {
+        "t": "Open-Meteo: terms and limits",
+        "u": "https://open-meteo.com/en/terms",
+        "k": "Source"
+      },
+      {
+        "t": "Google SRE: blameless postmortems",
+        "u": "https://sre.google/sre-book/postmortem-culture/",
+        "k": "Tutorial"
+      },
+      {
+        "t": "Google SRE: being on-call",
+        "u": "https://sre.google/sre-book/being-on-call/",
+        "k": "Tutorial"
+      }
+    ],
+    "micro": [
+      [
+        "Find the most recent failed run by started_at and run_id.",
+        "Read its actual message, counters and timestamps; correlate API logs."
+      ],
+      [
+        "Identify affected location/date coverage.",
+        "Tell the stakeholder what is missing, what you are doing, and when you will update them."
+      ],
+      [
+        "Create a daily request-count table.",
+        "Check your budget before issuing a call, increment the counter and stop gracefully."
+      ],
+      [
+        "Mock the HTTP client to return a rate-limit error.",
+        "Verify allowed retry and internal stop without excessive real calls."
+      ],
+      [
+        "Write the incident timeline and verified cause from logs.",
+        "Add preventive actions, owners and evidence of testing."
+      ]
+    ]
+  },
+  "p1/s13": {
+    "sub": [
+      "<code>sql/004_add_wind.sql</code>: <code>ALTER TABLE core.daily_weather ADD COLUMN wind_max_kmh numeric</code>",
+      "Update the <code>daily</code> list and the mapping in <code>to_rows</code>",
+      "Run the backfill from DE-107 (the upsert fills in the column)",
+      "Update <code>docs/data-contract.md</code> and the test"
+    ],
+    "links": [
+      {
+        "t": "PostgreSQL: ALTER TABLE",
+        "u": "https://www.postgresql.org/docs/current/sql-altertable.html",
+        "k": "Docs"
+      },
+      {
+        "t": "Open-Meteo: Historical Weather API",
+        "u": "https://open-meteo.com/en/docs/historical-weather-api",
+        "k": "Source"
+      }
+    ],
+    "micro": [
+      [
+        "Create a SQL migration adding nullable wind_max_kmh.",
+        "Run it on your test DB and inspect the column type."
+      ],
+      [
+        "Add the documented wind variable to daily parameters; check units.",
+        "Map the vector, update the upsert and test missing values."
+      ],
+      [
+        "Choose the historical interval and run backfill.",
+        "Check non-null wind values and unchanged number of keys."
+      ],
+      [
+        "Update the data contract with name, type, unit, meaning and null policy.",
+        "Add a test for the column and run existing tests."
+      ]
+    ]
+  },
+  "p1/s14": {
+    "sub": [
+      "Create the views with <code>CREATE VIEW mart.…</code> and window functions for the averages",
+      "Add Metabase to Docker Compose; inside Compose, the database host is the service name",
+      "Under each chart write the decision it supports",
+      "Write the runbook for the scenarios from DE-112 and DE-113",
+      "Pin the repo to your GitHub profile"
+    ],
+    "links": [
+      {
+        "t": "PostgreSQL: CREATE VIEW",
+        "u": "https://www.postgresql.org/docs/current/sql-createview.html",
+        "k": "Docs"
+      },
+      {
+        "t": "Metabase on Docker",
+        "u": "https://www.metabase.com/docs/latest/installation-and-operation/running-metabase-on-docker",
+        "k": "Install"
+      },
+      {
+        "t": "Metabase: connecting to PostgreSQL",
+        "u": "https://www.metabase.com/docs/latest/databases/connections/postgresql",
+        "k": "Docs"
+      },
+      {
+        "t": "Metabase: dashboards",
+        "u": "https://www.metabase.com/docs/latest/dashboards/introduction",
+        "k": "Docs"
+      },
+      {
+        "t": "README guide",
+        "u": "https://www.makeareadme.com/",
+        "k": "Tutorial"
+      },
+      {
+        "t": "Mermaid (diagrams in Markdown)",
+        "u": "https://mermaid.js.org/",
+        "k": "Docs"
+      }
+    ],
+    "micro": [
+      [
+        "Create mart schema and requested views.",
+        "Use window functions partitioned by location and ordered by date; compare a manual calculation."
+      ],
+      [
+        "Add the Metabase service to Compose and start it.",
+        "Connect to Postgres by its service hostname and inspect mart views."
+      ],
+      [
+        "Pick a chart and metric answering each stakeholder question.",
+        "Describe the decision it supports and test filters."
+      ],
+      [
+        "Write symptoms, diagnostic queries, fixes and verification for both incidents.",
+        "Simulate one incident in a test environment and follow the runbook."
+      ],
+      [
+        "Review README, diagram, startup instructions, CI and postmortems.",
+        "Use Customize your pins on GitHub to pin the repository."
+      ]
+    ]
+  },
+  "p2/s1": {
+    "sub": [
+      "Read the TLC Trip Record Data page: Parquet format, monthly publication, ~2-month delay",
+      "Define: <code>trips_per_day</code>, <code>average_fare</code>, <code>tip_percent</code> (card payments only, where the tip is recorded; check the dictionary), <code>airport_trips</code>",
+      "Choose the time column: <code>tpep_pickup_datetime</code>, in New York local time",
+      "Send the open questions and record the answers as decisions"
+    ],
+    "links": [
+      {
+        "t": "NYC TLC: Trip Record Data",
+        "u": "https://www.nyc.gov/site/tlc/about/tlc-trip-record-data.page",
+        "k": "Source"
+      },
+      {
+        "t": "Yellow Taxi data dictionary (PDF)",
+        "u": "https://www.nyc.gov/assets/tlc/downloads/pdf/data_dictionary_trip_records_yellow.pdf",
+        "k": "Source"
+      },
+      {
+        "t": "Trip Record User Guide (PDF)",
+        "u": "https://www.nyc.gov/assets/tlc/downloads/pdf/trip_record_user_guide.pdf",
+        "k": "Source"
+      }
+    ],
+    "micro": [
+      [
+        "Find the official TLC Yellow Taxi data page.",
+        "Document format, frequency and available months."
+      ],
+      [
+        "Identify metric input fields in the data dictionary.",
+        "Write formulas, filters, grain and units in metrics.md."
+      ],
+      [
+        "Find tpep_pickup_datetime in the schema.",
+        "Check its type and document New York local dates."
+      ],
+      [
+        "List uncertainties about valid trips, airports and qualifying payments.",
+        "Record explicit decisions before implementation."
+      ]
+    ]
+  },
+  "p2/s2": {
+    "sub": [
+      "Download one month: <code>https://d37ci6vzurychx.cloudfront.net/trip-data/yellow_tripdata_2024-01.parquet</code>",
+      "<code>uv add duckdb jupyterlab</code>, then <code>uv run jupyter lab</code>",
+      "<code>DESCRIBE SELECT * FROM 'yellow_tripdata_2024-01.parquet'</code>",
+      "<code>SUMMARIZE SELECT * FROM '…parquet'</code> for nulls, minimums, maximums",
+      "Count the anomalies with <code>count(*) FILTER (WHERE …)</code>",
+      "Compare the schema with a month from 2025 (the column <code>cbd_congestion_fee</code> exists from 2025)"
+    ],
+    "links": [
+      {
+        "t": "NYC TLC: Trip Record Data",
+        "u": "https://www.nyc.gov/site/tlc/about/tlc-trip-record-data.page",
+        "k": "Source"
+      },
+      {
+        "t": "TLC: Working With Parquet (PDF)",
+        "u": "https://www.nyc.gov/assets/tlc/downloads/pdf/working_parquet_format.pdf",
+        "k": "Source"
+      },
+      {
+        "t": "DuckDB: installation",
+        "u": "https://duckdb.org/docs/installation/",
+        "k": "Install"
+      },
+      {
+        "t": "DuckDB: reading Parquet",
+        "u": "https://duckdb.org/docs/stable/data/parquet/overview",
+        "k": "Docs"
+      },
+      {
+        "t": "Jupyter",
+        "u": "https://jupyter.org/install",
+        "k": "Install"
+      }
+    ],
+    "micro": [
+      [
+        "Download the linked Parquet file into your working folder.",
+        "Check size, extension and that DuckDB opens it."
+      ],
+      [
+        "Install duckdb and jupyterlab with uv.",
+        "Start JupyterLab and test importing duckdb in a notebook."
+      ],
+      [
+        "Execute DESCRIBE with the actual local Parquet path.",
+        "Save column names and types in the notebook."
+      ],
+      [
+        "Run SUMMARIZE on the file.",
+        "Review nulls, minima and maxima; record findings without changing the source."
+      ],
+      [
+        "Write count FILTER queries for invalid ranges, missing dates and negatives.",
+        "Divide by the total count and document verified rules."
+      ],
+      [
+        "Download an available 2025 month.",
+        "Compare field names and types with 2024; document actual differences."
+      ]
+    ]
+  },
+  "p2/s3": {
+    "sub": [
+      "Draw the diagram (Mermaid in Markdown or draw.io)",
+      "Write the grain of each table in one sentence",
+      "The strategy: one partition = one pickup month; reloading a month fully replaces its partition",
+      "ADRs in <code>docs/adr/0001-…md</code>: Context, Decision, Alternatives, Consequences"
+    ],
+    "links": [
+      {
+        "t": "Kimball: dimensional modeling",
+        "u": "https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/",
+        "k": "Tutorial"
+      },
+      {
+        "t": "ADR: what it is and templates",
+        "u": "https://adr.github.io/",
+        "k": "Tutorial"
+      },
+      {
+        "t": "Mermaid (diagrams in Markdown)",
+        "u": "https://mermaid.js.org/",
+        "k": "Docs"
+      },
+      {
+        "t": "draw.io",
+        "u": "https://www.drawio.com/",
+        "k": "Tool"
+      },
+      {
+        "t": "dbt: project structure guide",
+        "u": "https://docs.getdbt.com/best-practices/how-we-structure/1-guide-overview",
+        "k": "Tutorial"
+      }
+    ],
+    "micro": [
+      [
+        "List source, raw, staging, mart, serving and dashboard.",
+        "Connect them and label data format and orchestration."
+      ],
+      [
+        "Describe what one row in each table represents.",
+        "Check that its identifying key matches that grain."
+      ],
+      [
+        "Define trip_month from pickup date.",
+        "Describe replacing one requested month while preserving all others."
+      ],
+      [
+        "Create numbered ADR files.",
+        "Record context, alternatives, decision and consequences for each."
+      ]
+    ]
+  },
+  "p2/s4": {
+    "sub": [
+      "Download <code>docker-compose.yaml</code> from the official Airflow documentation",
+      "Create <code>.env</code> with <code>AIRFLOW_UID</code>",
+      "Add a volume for <code>./lake</code> in the common section of the services",
+      "<code>Dockerfile</code>: <code>FROM apache/airflow:&lt;the version in the compose file&gt;</code> + <code>pip install duckdb dbt-duckdb</code>",
+      "<code>docker compose build</code>, <code>docker compose up airflow-init</code>, <code>docker compose up -d</code>"
+    ],
+    "links": [
+      {
+        "t": "Airflow: official Docker Compose",
+        "u": "https://airflow.apache.org/docs/apache-airflow/stable/howto/docker-compose/index.html",
+        "k": "Install"
+      },
+      {
+        "t": "Docker Compose",
+        "u": "https://docs.docker.com/compose/",
+        "k": "Docs"
+      },
+      {
+        "t": "Docker Desktop",
+        "u": "https://docs.docker.com/desktop/",
+        "k": "Install"
+      }
+    ],
+    "micro": [
+      [
+        "Download the Compose file for the selected official Airflow version.",
+        "Review its services, ports and prerequisites."
+      ],
+      [
+        "Set AIRFLOW_UID in local `.env` using the system guidance.",
+        "Ignore `.env` and check mounted directory permissions."
+      ],
+      [
+        "Mount `./lake` consistently across Airflow services.",
+        "Create the local directory and test worker read/write access."
+      ],
+      [
+        "Start the Dockerfile from the same Airflow image version.",
+        "Install dependencies and configure Compose to build it."
+      ],
+      [
+        "Build images, run airflow-init, then start Compose.",
+        "Check service status, logs and Airflow UI."
+      ]
+    ]
+  },
+  "p2/s5": {
+    "sub": [
+      "The URL: <code>https://d37ci6vzurychx.cloudfront.net/trip-data/yellow_tripdata_YYYY-MM.parquet</code>",
+      "<code>requests.head(url, timeout=30)</code>: read <code>ETag</code> and <code>Content-Length</code>",
+      "Download in streaming mode (<code>stream=True</code>) into a <code>.part</code> file, then rename",
+      "Count the rows with DuckDB and write them to the manifest",
+      "Run twice: the second time nothing is downloaded"
+    ],
+    "links": [
+      {
+        "t": "NYC TLC: Trip Record Data",
+        "u": "https://www.nyc.gov/site/tlc/about/tlc-trip-record-data.page",
+        "k": "Source"
+      },
+      {
+        "t": "requests",
+        "u": "https://requests.readthedocs.io/",
+        "k": "Docs"
+      },
+      {
+        "t": "DuckDB: reading Parquet",
+        "u": "https://duckdb.org/docs/stable/data/parquet/overview",
+        "k": "Docs"
+      }
+    ],
+    "micro": [
+      [
+        "Build the monthly URL with padded year/month.",
+        "Test that January 2024 resolves to the task URL."
+      ],
+      [
+        "Send HEAD with a timeout and check status and available headers.",
+        "Compare ETag and length with manifest, handling absent headers."
+      ],
+      [
+        "Stream GET bytes into a `.part` file.",
+        "Verify success and length, then rename atomically; never publish partial data."
+      ],
+      [
+        "Count rows with DuckDB read_parquet.",
+        "Record month, URL, headers, row count and timestamp in manifest."
+      ],
+      [
+        "Run once and confirm file and manifest.",
+        "Run again with unchanged headers and check that downloads are skipped."
+      ]
+    ]
+  },
+  "p2/s6": {
+    "sub": [
+      "Download <code>https://d37ci6vzurychx.cloudfront.net/misc/taxi_zone_lookup.csv</code> into <code>seeds/</code>",
+      "Create <code>seeds/payment_type.csv</code> and <code>seeds/ratecode.csv</code> from the PDF dictionary",
+      "Export the weather from Project 1 to Parquet or read it straight from Postgres (the <code>postgres</code> extension in DuckDB)",
+      "<code>dbt seed</code>"
+    ],
+    "links": [
+      {
+        "t": "Taxi Zone Lookup (CSV)",
+        "u": "https://d37ci6vzurychx.cloudfront.net/misc/taxi_zone_lookup.csv",
+        "k": "Source"
+      },
+      {
+        "t": "Yellow Taxi data dictionary (PDF)",
+        "u": "https://www.nyc.gov/assets/tlc/downloads/pdf/data_dictionary_trip_records_yellow.pdf",
+        "k": "Source"
+      },
+      {
+        "t": "dbt: seeds",
+        "u": "https://docs.getdbt.com/docs/build/seeds",
+        "k": "Docs"
+      },
+      {
+        "t": "Open-Meteo: Historical Weather API",
+        "u": "https://open-meteo.com/en/docs/historical-weather-api",
+        "k": "Source"
+      }
+    ],
+    "micro": [
+      [
+        "Download the official CSV into seeds/.",
+        "Inspect column names and LocationID uniqueness."
+      ],
+      [
+        "Extract codes and descriptions from the official PDF.",
+        "Create one row per real code in each CSV with clear headers."
+      ],
+      [
+        "Select New York weather from Project 1.",
+        "Check dates and units and export Parquet or configure PostgreSQL reading."
+      ],
+      [
+        "Run `dbt seed` in the uv environment.",
+        "Inspect both seed tables and count rows."
+      ]
+    ]
+  },
+  "p2/s7": {
+    "sub": [
+      "<code>uv add dbt-duckdb</code>, then <code>dbt init nyc_taxi</code>",
+      "In <code>profiles.yml</code>: <code>type: duckdb</code>, <code>path: warehouse.duckdb</code>",
+      "The source as a view over <code>read_parquet('lake/raw/yellow/*/*/*.parquet', hive_partitioning=true, union_by_name=true)</code> (for example with <code>external_location</code> in dbt-duckdb, or a staging model)",
+      "Add <code>dbt_utils</code> to <code>packages.yml</code>, then <code>dbt deps</code>"
+    ],
+    "links": [
+      {
+        "t": "dbt: installation",
+        "u": "https://docs.getdbt.com/docs/core/installation-overview",
+        "k": "Install"
+      },
+      {
+        "t": "dbt-duckdb (adapter)",
+        "u": "https://github.com/duckdb/dbt-duckdb",
+        "k": "Install"
+      },
+      {
+        "t": "dbt: sources and freshness",
+        "u": "https://docs.getdbt.com/docs/build/sources",
+        "k": "Docs"
+      },
+      {
+        "t": "dbt_utils (package)",
+        "u": "https://hub.getdbt.com/dbt-labs/dbt_utils/latest/",
+        "k": "Install"
+      },
+      {
+        "t": "DuckDB: reading Parquet",
+        "u": "https://duckdb.org/docs/stable/data/parquet/overview",
+        "k": "Docs"
+      }
+    ],
+    "micro": [
+      [
+        "Install the adapter with `uv add dbt-duckdb`.",
+        "Run dbt init, enter the project and inspect its structure."
+      ],
+      [
+        "Set type duckdb and the warehouse file path in the profile.",
+        "Run dbt debug to verify connection."
+      ],
+      [
+        "Test read_parquet against the lake in DuckDB first.",
+        "Define the dbt source/view and verify partitions and columns are read."
+      ],
+      [
+        "Declare a compatible dbt_utils release in packages.yml.",
+        "Run dbt deps and inspect the lockfile."
+      ]
+    ]
+  },
+  "p2/s8": {
+    "sub": [
+      "Create <code>models/staging/stg_yellow_trips.sql</code>",
+      "The rules from DE-202 become <code>CASE</code> expressions for <code>invalid_reason</code>",
+      "A surrogate key with <code>dbt_utils.generate_surrogate_key</code> over the columns that describe the trip, plus the source file",
+      "Check the key's uniqueness; if there are exact duplicates, document them and decide together with the analyst"
+    ],
+    "links": [
+      {
+        "t": "dbt: project structure guide",
+        "u": "https://docs.getdbt.com/best-practices/how-we-structure/1-guide-overview",
+        "k": "Tutorial"
+      },
+      {
+        "t": "dbt_utils (package)",
+        "u": "https://hub.getdbt.com/dbt-labs/dbt_utils/latest/",
+        "k": "Install"
+      },
+      {
+        "t": "Yellow Taxi data dictionary (PDF)",
+        "u": "https://www.nyc.gov/assets/tlc/downloads/pdf/data_dictionary_trip_records_yellow.pdf",
+        "k": "Source"
+      }
+    ],
+    "micro": [
+      [
+        "Create the staging model using a source or ref.",
+        "Select columns explicitly and cast according to design."
+      ],
+      [
+        "Turn DE-202 rules into CASE expressions with distinct reasons.",
+        "Test invalid examples and check invalid_reason."
+      ],
+      [
+        "Identify stable trip attributes and source filename.",
+        "Generate a surrogate key and test null and stability behavior."
+      ],
+      [
+        "Group by key and find count greater than one.",
+        "Inspect duplicates and document the agreed handling."
+      ]
+    ]
+  },
+  "p2/s9": {
+    "sub": [
+      "Compare <code>DESCRIBE</code> on a month from 2024 and one from 2025",
+      "Add <code>union_by_name=true</code> to the read",
+      "Enable <code>contract: {enforced: true}</code> on <code>stg_yellow_trips</code>, with the types from the design",
+      "Write a script that saves each month's schema in the manifest and compares it with the previous one"
+    ],
+    "links": [
+      {
+        "t": "NYC TLC: Trip Record Data",
+        "u": "https://www.nyc.gov/site/tlc/about/tlc-trip-record-data.page",
+        "k": "Source"
+      },
+      {
+        "t": "dbt: model contracts",
+        "u": "https://docs.getdbt.com/docs/collaborate/govern/model-contracts",
+        "k": "Docs"
+      },
+      {
+        "t": "DuckDB: reading Parquet",
+        "u": "https://duckdb.org/docs/stable/data/parquet/overview",
+        "k": "Docs"
+      }
+    ],
+    "micro": [
+      [
+        "DESCRIBE the two files separately.",
+        "Compare field names and types and retain evidence."
+      ],
+      [
+        "Enable union_by_name on the combined scan.",
+        "Check that old months return NULL for new fields."
+      ],
+      [
+        "List the model columns and data types in YAML.",
+        "Enable the contract and run dbt build to detect mismatches."
+      ],
+      [
+        "Extract each month's schema into the manifest.",
+        "Compare against prior schema and report additions, removals and changed types."
+      ]
+    ]
+  },
+  "p2/s10": {
+    "sub": [
+      "<code>config(materialized='incremental', incremental_strategy='delete+insert', unique_key='trip_month')</code>",
+      "Filter: <code>where trip_month = '{{ var(\"month\") }}'</code>",
+      "<code>dim_date</code> with <code>dbt_utils.date_spine</code>",
+      "<code>dbt build --vars '{month: \"2024-01\"}'</code> twice and compare the row counts"
+    ],
+    "links": [
+      {
+        "t": "dbt: incremental models",
+        "u": "https://docs.getdbt.com/docs/build/incremental-models",
+        "k": "Docs"
+      },
+      {
+        "t": "dbt_utils (package)",
+        "u": "https://hub.getdbt.com/dbt-labs/dbt_utils/latest/",
+        "k": "Install"
+      },
+      {
+        "t": "Kimball: dimensional modeling",
+        "u": "https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/",
+        "k": "Tutorial"
+      }
+    ],
+    "micro": [
+      [
+        "Configure incremental materialization as specified.",
+        "Test replacement locally and verify unaffected months."
+      ],
+      [
+        "Read and validate the month variable.",
+        "Filter the source to that month before materialization."
+      ],
+      [
+        "Generate the agreed date range with date_spine.",
+        "Verify exactly one row per day and sufficient coverage."
+      ],
+      [
+        "Build 2024-01 and record the row count.",
+        "Repeat and compare keys and counts, including another month."
+      ]
+    ]
+  },
+  "p2/s11": {
+    "sub": [
+      "<code>models/marts/mart_daily_demand.sql</code> with a <code>group by</code> on day and neighbourhood",
+      "A join on date with the New York weather",
+      "The column descriptions and the link to <code>docs/metrics.md</code>",
+      "The manual check of one day"
+    ],
+    "links": [
+      {
+        "t": "Kimball: dimensional modeling",
+        "u": "https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/",
+        "k": "Tutorial"
+      },
+      {
+        "t": "dbt: project structure guide",
+        "u": "https://docs.getdbt.com/best-practices/how-we-structure/1-guide-overview",
+        "k": "Tutorial"
+      }
+    ],
+    "micro": [
+      [
+        "Create the mart model and reference clean trips.",
+        "Apply agreed metric formulas and group by day and borough."
+      ],
+      [
+        "Prepare one weather row per New York date.",
+        "Join by date and check that row count does not multiply."
+      ],
+      [
+        "Describe every column in YAML.",
+        "Document grain, units, formulas and the link to metrics.md."
+      ],
+      [
+        "Pick an available date and query staging directly.",
+        "Calculate metrics independently and compare with mart values."
+      ]
+    ]
+  },
+  "p2/s12": {
+    "sub": [
+      "Add the tests in <code>schema.yml</code>",
+      "Write the custom tests in <code>tests/</code> as queries that return the wrong rows",
+      "Set <code>severity</code> and <code>warn_if</code>/<code>error_if</code> where you need thresholds",
+      "Run and read the test report"
+    ],
+    "links": [
+      {
+        "t": "dbt: data tests",
+        "u": "https://docs.getdbt.com/docs/build/data-tests",
+        "k": "Docs"
+      },
+      {
+        "t": "dbt_utils (package)",
+        "u": "https://hub.getdbt.com/dbt-labs/dbt_utils/latest/",
+        "k": "Install"
+      }
+    ],
+    "micro": [
+      [
+        "Add relevant not_null, unique and relationships tests in YAML.",
+        "Run selected model tests and fix configuration."
+      ],
+      [
+        "Write a SQL test returning only offending rows.",
+        "Test it using an invalid fixture; remove the fixture afterwards."
+      ],
+      [
+        "Decide warning versus blocking per rule.",
+        "Set severity and measured thresholds and explain the choice."
+      ],
+      [
+        "Run dbt test or dbt build.",
+        "Inspect failures/warnings and the offending rows; record fixes."
+      ]
+    ]
+  },
+  "p2/s13": {
+    "sub": [
+      "<code>dags/nyc_taxi_monthly.py</code> with TaskFlow",
+      "A sensor that does a <code>HEAD</code> on the month's URL (for example a <code>@task.sensor</code>), <code>mode=\"reschedule\"</code>",
+      "A task <code>dbt build --vars</code> with the month from the context",
+      "Test a failure (stop the database) and watch the retries"
+    ],
+    "links": [
+      {
+        "t": "Airflow: TaskFlow",
+        "u": "https://airflow.apache.org/docs/apache-airflow/stable/tutorial/taskflow.html",
+        "k": "Tutorial"
+      },
+      {
+        "t": "Airflow: sensors",
+        "u": "https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/sensors.html",
+        "k": "Docs"
+      },
+      {
+        "t": "Airflow: context variables (data_interval)",
+        "u": "https://airflow.apache.org/docs/apache-airflow/stable/templates-ref.html",
+        "k": "Docs"
+      },
+      {
+        "t": "Airflow: best practices",
+        "u": "https://airflow.apache.org/docs/apache-airflow/stable/best-practices.html",
+        "k": "Docs"
+      }
+    ],
+    "micro": [
+      [
+        "Create a TaskFlow DAG with explicit start date and schedule.",
+        "Set dependency order and inspect the DAG graph."
+      ],
+      [
+        "Construct the URL for the DAG's logical interval.",
+        "Make the HEAD sensor report availability and reschedule appropriately."
+      ],
+      [
+        "Read and validate the context month.",
+        "Execute dbt build with that variable and inspect the task log."
+      ],
+      [
+        "Stop the relevant service in a test environment and trigger the DAG.",
+        "Observe retry, restart the service and verify recovery."
+      ]
+    ]
+  },
+  "p2/s14": {
+    "sub": [
+      "Run the backfill from the Airflow UI or the CLI, with a small <code>max_active_runs</code>",
+      "Watch memory and disk with <code>docker stats</code>",
+      "Note the duration per month in <code>docs/operations.md</code>",
+      "Rerun one month and compare"
+    ],
+    "links": [
+      {
+        "t": "Airflow: backfill",
+        "u": "https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/backfill.html",
+        "k": "Docs"
+      },
+      {
+        "t": "docker stats",
+        "u": "https://docs.docker.com/reference/cli/docker/container/stats/",
+        "k": "Docs"
+      }
+    ],
+    "micro": [
+      [
+        "Select existing months and set low concurrency for local resources.",
+        "Launch backfill with UI or matching Airflow CLI and track states."
+      ],
+      [
+        "Watch CPU and RAM with docker stats.",
+        "Check disk space before, during and after."
+      ],
+      [
+        "Read Airflow start and finish timestamps.",
+        "Record elapsed time and observed resources per month."
+      ],
+      [
+        "Run a processed month again.",
+        "Compare counts, keys and metric values to verify no duplicates."
+      ]
+    ]
+  },
+  "p2/s15": {
+    "sub": [
+      "A weekly task <code>reconcile_sources</code>: <code>HEAD</code> on each month and compare",
+      "Move the old version to <code>lake/raw/_archive/</code> with the date",
+      "Trigger the DAG only for the affected month",
+      "Communicate the impact: which metrics changed and by how much (measured)"
+    ],
+    "links": [
+      {
+        "t": "NYC TLC: Trip Record Data",
+        "u": "https://www.nyc.gov/site/tlc/about/tlc-trip-record-data.page",
+        "k": "Source"
+      },
+      {
+        "t": "Google SRE: blameless postmortems",
+        "u": "https://sre.google/sre-book/postmortem-culture/",
+        "k": "Tutorial"
+      }
+    ],
+    "micro": [
+      [
+        "Create a scheduled task enumerating manifest months.",
+        "HEAD each source and detect changed versions only."
+      ],
+      [
+        "Archive the old file under a timestamped version path.",
+        "Preserve its manifest and check the archive before replacing."
+      ],
+      [
+        "Pass the affected month as a DAG parameter.",
+        "Confirm in logs that other months are untouched."
+      ],
+      [
+        "Calculate metrics before and after the replacement.",
+        "Communicate measured changes, interval, and correction time."
+      ]
+    ]
+  },
+  "p2/s16": {
+    "sub": [
+      "Run the query with <code>EXPLAIN ANALYZE</code> in DuckDB",
+      "Try in turn: <code>table</code> materialization, an extra monthly mart, filters on the partition column",
+      "Measure each variant 3 times and note the median"
+    ],
+    "links": [
+      {
+        "t": "DuckDB: reading Parquet",
+        "u": "https://duckdb.org/docs/stable/data/parquet/overview",
+        "k": "Docs"
+      },
+      {
+        "t": "dbt: incremental models",
+        "u": "https://docs.getdbt.com/docs/build/incremental-models",
+        "k": "Docs"
+      }
+    ],
+    "micro": [
+      [
+        "Identify the slow query and run EXPLAIN ANALYZE.",
+        "Save baseline plan and duration; locate expensive scans/joins."
+      ],
+      [
+        "Try each proposed materialization, mart, or partition filter independently.",
+        "Verify the query output is still equivalent."
+      ],
+      [
+        "Run each version three times under the same conditions.",
+        "Compute median duration and compare with baseline."
+      ]
+    ]
+  },
+  "p2/s17": {
+    "sub": [
+      "<code>uv add --dev sqlfluff sqlfluff-templater-dbt pre-commit ruff</code>",
+      "<code>.sqlfluff</code> with <code>templater = dbt</code> and the <code>duckdb</code> dialect",
+      "In CI, download a single small month for the test",
+      "Enable required status checks on <code>main</code>"
+    ],
+    "links": [
+      {
+        "t": "GitHub Actions",
+        "u": "https://docs.github.com/en/actions",
+        "k": "Docs"
+      },
+      {
+        "t": "SQLFluff",
+        "u": "https://docs.sqlfluff.com/",
+        "k": "Docs"
+      },
+      {
+        "t": "pre-commit",
+        "u": "https://pre-commit.com/",
+        "k": "Install"
+      },
+      {
+        "t": "ruff",
+        "u": "https://docs.astral.sh/ruff/",
+        "k": "Docs"
+      },
+      {
+        "t": "Branch protection",
+        "u": "https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches",
+        "k": "Docs"
+      }
+    ],
+    "micro": [
+      [
+        "Add uv development dependencies.",
+        "Check sqlfluff and ruff versions."
+      ],
+      [
+        "Create .sqlfluff with the dbt templater and DuckDB dialect.",
+        "Lint a model and adjust only justified rules."
+      ],
+      [
+        "Configure CI to download one verified real source month.",
+        "Run lint, deps and dbt build within bounded data volume."
+      ],
+      [
+        "Select successful CI checks in the main protection rule.",
+        "Verify a failed lint/build blocks a test PR."
+      ]
+    ]
+  },
+  "p2/s18": {
+    "sub": [
+      "A final task in the DAG: export <code>mart_daily_demand</code> to Postgres (for example with the <code>postgres</code> extension in DuckDB, upsert on day × neighbourhood)",
+      "Start Metabase and build the dashboard",
+      "<code>dbt docs generate</code>, then <code>dbt docs serve</code>",
+      "Write the runbook for the incidents DE-209 and DE-215"
+    ],
+    "links": [
+      {
+        "t": "dbt docs generate / serve",
+        "u": "https://docs.getdbt.com/reference/commands/cmd-docs",
+        "k": "Docs"
+      },
+      {
+        "t": "Metabase on Docker",
+        "u": "https://www.metabase.com/docs/latest/installation-and-operation/running-metabase-on-docker",
+        "k": "Install"
+      },
+      {
+        "t": "Metabase: dashboards",
+        "u": "https://www.metabase.com/docs/latest/dashboards/introduction",
+        "k": "Docs"
+      },
+      {
+        "t": "README guide",
+        "u": "https://www.makeareadme.com/",
+        "k": "Tutorial"
+      }
+    ],
+    "micro": [
+      [
+        "Export the mart into serving with the day × borough key.",
+        "Use a parameterized upsert or staging merge and check row count and uniqueness."
+      ],
+      [
+        "Start Metabase and connect it to serving PostgreSQL.",
+        "Build charts for defined metrics and test filters."
+      ],
+      [
+        "Run dbt docs generate and dbt docs serve.",
+        "Inspect lineage, descriptions and tests."
+      ],
+      [
+        "Document schema-drift and republished-source incident symptoms, diagnosis and remedy.",
+        "Simulate an issue locally and follow the runbook."
+      ]
+    ]
+  },
+  "p3/s1": {
+    "sub": [
+      "Write the SLOs: latency (for example, p95 under 60 seconds), completeness, duplicates",
+      "Write the alert rule as a formula: the current rate of a wiki compared with its usual level, with a minimum volume",
+      "Note the scope and what stays outside it",
+      "Send the document for review"
+    ],
+    "links": [
+      {
+        "t": "Google SRE: Service Level Objectives",
+        "u": "https://sre.google/sre-book/service-level-objectives/",
+        "k": "Tutorial"
+      },
+      {
+        "t": "ADR: what it is and templates",
+        "u": "https://adr.github.io/",
+        "k": "Tutorial"
+      }
+    ],
+    "micro": [
+      [
+        "Define each SLO formula, unit and measurement window.",
+        "Record the target, measurement method and breach response."
+      ],
+      [
+        "Define per-wiki events per minute.",
+        "Compare with a historical baseline, enforce minimum volume and document the rule."
+      ],
+      [
+        "List data, metrics, services and users in scope.",
+        "Explicitly document exclusions."
+      ],
+      [
+        "Put the requirements in the repository and create a PR.",
+        "Review ambiguity and record decisions."
+      ]
+    ]
+  },
+  "p3/s2": {
+    "sub": [
+      "Run: <code>curl -s -A \"project-name/0.1 (email@example.com)\" https://stream.wikimedia.org/v2/stream/recentchange | head</code>",
+      "Look at the <code>id:</code> line: a list with topic, partition and offset or timestamp, one per data centre",
+      "Open the official JSON schema and pick the fields",
+      "Write a script with <code>requests-sse</code> that counts events per second for 10 minutes",
+      "Note that events with <code>meta.domain = \"canary\"</code> are test events and get filtered out"
+    ],
+    "links": [
+      {
+        "t": "MediaWiki: Recent changes stream",
+        "u": "https://www.mediawiki.org/wiki/API:Recent_changes_stream",
+        "k": "Source"
+      },
+      {
+        "t": "MediaWiki: EventStreams",
+        "u": "https://www.mediawiki.org/wiki/EventStreams",
+        "k": "Source"
+      },
+      {
+        "t": "recentchange schema (JSON Schema)",
+        "u": "https://schema.wikimedia.org/repositories/primary/jsonschema/mediawiki/recentchange/latest.json",
+        "k": "Source"
+      },
+      {
+        "t": "Manual:RCFeed (event fields)",
+        "u": "https://www.mediawiki.org/wiki/Manual:RCFeed",
+        "k": "Source"
+      },
+      {
+        "t": "Wikimedia: User-Agent policy",
+        "u": "https://meta.wikimedia.org/wiki/User-Agent_policy",
+        "k": "Source"
+      },
+      {
+        "t": "requests-sse (Python SSE client)",
+        "u": "https://pypi.org/project/requests-sse/",
+        "k": "Install"
+      },
+      {
+        "t": "Server-Sent Events (MDN)",
+        "u": "https://developer.mozilla.org/en-US/docs/Web/API/Server-sent_events/Using_server-sent_events",
+        "k": "Tutorial"
+      }
+    ],
+    "micro": [
+      [
+        "Adapt the User-Agent to your project and contact.",
+        "Run the command and inspect SSE messages; head stops after a few lines."
+      ],
+      [
+        "Locate id: and data: lines in the response.",
+        "Record ID structure and resume semantics, distinguishing stream ID from event ID."
+      ],
+      [
+        "Open official schema and select required metric fields.",
+        "Document names, types, requiredness and meaning."
+      ],
+      [
+        "Install requests-sse and connect with User-Agent.",
+        "Count events per second over ten minutes and save measurements."
+      ],
+      [
+        "Identify meta.domain and filter test canary messages.",
+        "Test that a canary is excluded from counts."
+      ]
+    ]
+  },
+  "p3/s3": {
+    "sub": [
+      "Draw the flow: EventStreams → producer → Kafka → Spark → Delta → Postgres → Grafana",
+      "Write the ADRs in <code>docs/adr/</code>",
+      "The contract: the fields from DE-302, their types, and what you do with events that do not match the schema"
+    ],
+    "links": [
+      {
+        "t": "ADR: what it is and templates",
+        "u": "https://adr.github.io/",
+        "k": "Tutorial"
+      },
+      {
+        "t": "Mermaid (diagrams in Markdown)",
+        "u": "https://mermaid.js.org/",
+        "k": "Docs"
+      },
+      {
+        "t": "Kafka: documentation",
+        "u": "https://kafka.apache.org/documentation/",
+        "k": "Docs"
+      },
+      {
+        "t": "Delta Lake: documentation",
+        "u": "https://docs.delta.io/",
+        "k": "Docs"
+      },
+      {
+        "t": "JSON Schema: guide",
+        "u": "https://json-schema.org/learn/getting-started-step-by-step",
+        "k": "Tutorial"
+      }
+    ],
+    "micro": [
+      [
+        "List the services and draw the pipeline in order.",
+        "Mark persistence, checkpoints and where metrics are calculated."
+      ],
+      [
+        "Create numbered ADRs for technology decisions.",
+        "Write context, alternatives and operational trade-offs."
+      ],
+      [
+        "List the DE-302 fields in the data contract.",
+        "Define accepted types/schema and the invalid-event handling policy."
+      ]
+    ]
+  },
+  "p3/s4": {
+    "sub": [
+      "Add the <code>kafka</code> and <code>kafka-ui</code> services to <code>docker-compose.yml</code>",
+      "Create the topics with <code>/opt/kafka/bin/kafka-topics.sh --create … --partitions N --config retention.ms=…</code>",
+      "Check with <code>--describe</code>",
+      "Open the web UI and find the topics"
+    ],
+    "links": [
+      {
+        "t": "Kafka 4.3: Docker image",
+        "u": "https://kafka.apache.org/43/getting-started/docker/",
+        "k": "Install"
+      },
+      {
+        "t": "Kafka: documentation",
+        "u": "https://kafka.apache.org/documentation/",
+        "k": "Docs"
+      },
+      {
+        "t": "Kafka UI (kafbat)",
+        "u": "https://github.com/kafbat/kafka-ui",
+        "k": "Install"
+      }
+    ],
+    "micro": [
+      [
+        "Define Kafka and Kafka UI images, configuration, ports and volumes.",
+        "Start local Compose and inspect logs and connectivity."
+      ],
+      [
+        "Run kafka-topics with the correct bootstrap address inside the container.",
+        "Create the designed topics, partitions and retention."
+      ],
+      [
+        "Describe each topic with kafka-topics.",
+        "Compare configurations with the design and correct deviations."
+      ],
+      [
+        "Open Kafka UI and select your local cluster.",
+        "Inspect topics, partitions and broker availability."
+      ]
+    ]
+  },
+  "p3/s5": {
+    "sub": [
+      "<code>uv add requests-sse confluent-kafka</code>",
+      "Connect with the User-Agent header and, if there is one, the <code>Last-Event-ID</code> from the checkpoint",
+      "In the delivery callback, update the last confirmed ID; save the checkpoint every N seconds",
+      "Clean shutdown: <code>producer.flush()</code> and saving the checkpoint",
+      "Test: <code>kill</code> the process, restart it, check for gaps and duplicates"
+    ],
+    "links": [
+      {
+        "t": "requests-sse (Python SSE client)",
+        "u": "https://pypi.org/project/requests-sse/",
+        "k": "Install"
+      },
+      {
+        "t": "confluent-kafka (Python)",
+        "u": "https://docs.confluent.io/kafka-clients/python/current/overview.html",
+        "k": "Docs"
+      },
+      {
+        "t": "Kafka: producer configs",
+        "u": "https://kafka.apache.org/documentation/#producerconfigs",
+        "k": "Docs"
+      },
+      {
+        "t": "MediaWiki: EventStreams",
+        "u": "https://www.mediawiki.org/wiki/EventStreams",
+        "k": "Source"
+      },
+      {
+        "t": "Wikimedia: User-Agent policy",
+        "u": "https://meta.wikimedia.org/wiki/User-Agent_policy",
+        "k": "Source"
+      }
+    ],
+    "micro": [
+      [
+        "Install requests-sse and confluent-kafka with uv.",
+        "Check imports and read connection settings from configuration."
+      ],
+      [
+        "Set the project's User-Agent on the SSE client.",
+        "If a valid checkpoint exists send Last-Event-ID and log the resume position."
+      ],
+      [
+        "Associate the delivery callback with SSE IDs.",
+        "Persist only a safe contiguous confirmed position, atomically, after Kafka acknowledgement."
+      ],
+      [
+        "On termination, stop consuming new events.",
+        "Flush the producer, confirm deliveries and save checkpoint."
+      ],
+      [
+        "Run the producer to a test topic and record offsets.",
+        "Kill and restart; look for gaps and duplicates and document delivery semantics."
+      ]
+    ]
+  },
+  "p3/s6": {
+    "sub": [
+      "Validate with <code>jsonschema</code> against a local copy of the schema, or with a pydantic model",
+      "Publish the invalid ones to the DLQ with a <code>reject_reason</code> header",
+      "Expose the counter (a log line or a metric)"
+    ],
+    "links": [
+      {
+        "t": "jsonschema (Python)",
+        "u": "https://python-jsonschema.readthedocs.io/",
+        "k": "Docs"
+      },
+      {
+        "t": "pydantic",
+        "u": "https://docs.pydantic.dev/latest/",
+        "k": "Docs"
+      },
+      {
+        "t": "recentchange schema (JSON Schema)",
+        "u": "https://schema.wikimedia.org/repositories/primary/jsonschema/mediawiki/recentchange/latest.json",
+        "k": "Source"
+      }
+    ],
+    "micro": [
+      [
+        "Keep a versioned copy of the accepted schema locally.",
+        "Test validation with valid and invalid payloads."
+      ],
+      [
+        "Create a DLQ in the test environment.",
+        "Publish rejected messages with a reject reason and confirm they do not enter the main stream."
+      ],
+      [
+        "Count accepted and rejected events with aggregated reasons.",
+        "Expose logs or metrics and test the counters with a rejection."
+      ]
+    ]
+  },
+  "p3/s7": {
+    "sub": [
+      "<code>java -version</code> (17 or newer)",
+      "Pick the versions from the Delta compatibility table",
+      "<code>uv add pyspark==… delta-spark==…</code>",
+      "<code>spark_session.py</code> with <code>configure_spark_with_delta_pip</code> and the <code>spark-sql-kafka-0-10</code> package",
+      "Test: write and read in <code>lakehouse/_test</code>"
+    ],
+    "links": [
+      {
+        "t": "Java 17 (Temurin)",
+        "u": "https://adoptium.net/temurin/releases/?version=17",
+        "k": "Install"
+      },
+      {
+        "t": "Delta Lake: Spark compatibility",
+        "u": "https://docs.delta.io/releases/",
+        "k": "Source"
+      },
+      {
+        "t": "Delta Lake: quick start",
+        "u": "https://docs.delta.io/quick-start/",
+        "k": "Tutorial"
+      },
+      {
+        "t": "PySpark (PyPI)",
+        "u": "https://pypi.org/project/pyspark/",
+        "k": "Install"
+      },
+      {
+        "t": "delta-spark (PyPI)",
+        "u": "https://pypi.org/project/delta-spark/",
+        "k": "Install"
+      },
+      {
+        "t": "Spark: documentation",
+        "u": "https://spark.apache.org/docs/latest/",
+        "k": "Docs"
+      }
+    ],
+    "micro": [
+      [
+        "Run java -version and check JAVA_HOME.",
+        "Use the Java version compatible with the selected Spark release."
+      ],
+      [
+        "Consult the official Delta/Spark and Scala compatibility matrix.",
+        "Document compatible versions and Kafka connector."
+      ],
+      [
+        "Add pinned pyspark and delta-spark dependencies with uv.",
+        "Check imports and locked versions."
+      ],
+      [
+        "Create a SparkSession configured with Delta extensions.",
+        "Include the matching Spark/Scala Kafka connector coordinate."
+      ],
+      [
+        "Write a tiny demonstration DataFrame to a test Delta directory.",
+        "Read back and verify schema, rows and transaction log."
+      ]
+    ]
+  },
+  "p3/s8": {
+    "sub": [
+      "<code>spark.readStream.format(\"kafka\")</code> with <code>subscribe</code> and <code>startingOffsets=earliest</code>",
+      "<code>writeStream.format(\"delta\").option(\"checkpointLocation\", …)</code>",
+      "<code>trigger(processingTime=\"30 seconds\")</code>",
+      "Check for offset gaps with a query on <code>offset</code> and <code>lag()</code>"
+    ],
+    "links": [
+      {
+        "t": "Spark: Kafka integration (3.5 reference)",
+        "u": "https://spark.apache.org/docs/3.5.7/structured-streaming-kafka-integration.html",
+        "k": "Docs"
+      },
+      {
+        "t": "Spark: documentation",
+        "u": "https://spark.apache.org/docs/latest/",
+        "k": "Docs"
+      },
+      {
+        "t": "Delta Lake: documentation",
+        "u": "https://docs.delta.io/",
+        "k": "Docs"
+      }
+    ],
+    "micro": [
+      [
+        "Configure Kafka bootstrap servers, subscription and initial startingOffsets.",
+        "Select payload and topic, partition, offset and timestamp metadata."
+      ],
+      [
+        "Set a persistent Delta bronze path and distinct checkpoint directory.",
+        "Start the query and verify Delta files and checkpoint progress."
+      ],
+      [
+        "Set processingTime and observe micro-batch duration.",
+        "Compare the batch duration with trigger interval and record overload."
+      ],
+      [
+        "Group offsets by topic and partition and order them.",
+        "Use lag to detect gaps, distinguishing Kafka retention from actual loss."
+      ]
+    ]
+  },
+  "p3/s9": {
+    "sub": [
+      "<code>from_json</code> with the contract schema",
+      "<code>withWatermark(\"event_time\", \"10 minutes\")</code>",
+      "<code>dropDuplicatesWithinWatermark([\"event_id\"])</code>",
+      "Write to <code>lakehouse/silver/recentchange</code>, partitioned by date",
+      "Note in the design how late events arrive, measured as <code>ingest_time − event_time</code>"
+    ],
+    "links": [
+      {
+        "t": "Streaming deduplication (watermark)",
+        "u": "https://docs.databricks.com/aws/en/structured-streaming/deduplication",
+        "k": "Tutorial"
+      },
+      {
+        "t": "Watermarks explained",
+        "u": "https://docs.databricks.com/aws/en/structured-streaming/watermarks",
+        "k": "Tutorial"
+      },
+      {
+        "t": "Spark: documentation",
+        "u": "https://spark.apache.org/docs/latest/",
+        "k": "Docs"
+      }
+    ],
+    "micro": [
+      [
+        "Define Spark's JSON schema from the contract.",
+        "Use from_json and quarantine unparseable records."
+      ],
+      [
+        "Convert the source timestamp to event_time.",
+        "Apply the watermark and document late-event behavior."
+      ],
+      [
+        "Deduplicate on event_id within watermark.",
+        "Inject a duplicate into the test topic and verify one resulting row."
+      ],
+      [
+        "Derive the date from event_time and configure the silver Delta sink.",
+        "Check partition layout, schema and separate checkpoint."
+      ],
+      [
+        "Compute ingest_time minus event_time on real events.",
+        "Measure its distribution and explain the watermark threshold."
+      ]
+    ]
+  },
+  "p3/s10": {
+    "sub": [
+      "<code>groupBy(window(\"event_time\", \"1 minute\"), \"wiki\")</code>",
+      "Write to Delta with <code>foreachBatch</code> and <code>MERGE</code> on (window, wiki)",
+      "A second job or the same logic for the 1-hour windows",
+      "The batch check on a chosen minute"
+    ],
+    "links": [
+      {
+        "t": "Spark: documentation",
+        "u": "https://spark.apache.org/docs/latest/",
+        "k": "Docs"
+      },
+      {
+        "t": "Delta Lake: documentation",
+        "u": "https://docs.delta.io/",
+        "k": "Docs"
+      },
+      {
+        "t": "Watermarks explained",
+        "u": "https://docs.databricks.com/aws/en/structured-streaming/watermarks",
+        "k": "Tutorial"
+      }
+    ],
+    "micro": [
+      [
+        "Define one-minute windows and wiki key.",
+        "Aggregate event counts over consecutive windows."
+      ],
+      [
+        "Prepare each foreachBatch source and window/wiki key.",
+        "Run an idempotent MERGE and test replaying a batch."
+      ],
+      [
+        "Use equivalent logic for hourly windows and a distinct sink.",
+        "Check against finalized minute windows."
+      ],
+      [
+        "Choose a complete minute and wiki in silver data.",
+        "Count independently in batch and compare to gold."
+      ]
+    ]
+  },
+  "p3/s11": {
+    "sub": [
+      "Add <code>postgres-serving</code> and <code>grafana</code> to Compose",
+      "The table <code>serving.activity_1min</code> with key (window_start, wiki)",
+      "In <code>foreachBatch</code>: <code>INSERT … ON CONFLICT DO UPDATE</code>",
+      "In Grafana add the PostgreSQL source and build the panels; under each one, write the decision it supports"
+    ],
+    "links": [
+      {
+        "t": "Grafana on Docker",
+        "u": "https://grafana.com/docs/grafana/latest/setup-grafana/installation/docker/",
+        "k": "Install"
+      },
+      {
+        "t": "Grafana: PostgreSQL data source",
+        "u": "https://grafana.com/docs/grafana/latest/datasources/postgres/",
+        "k": "Docs"
+      },
+      {
+        "t": "PostgreSQL: INSERT … ON CONFLICT",
+        "u": "https://www.postgresql.org/docs/current/sql-insert.html",
+        "k": "Docs"
+      },
+      {
+        "t": "psycopg 3",
+        "u": "https://www.psycopg.org/psycopg3/docs/",
+        "k": "Docs"
+      }
+    ],
+    "micro": [
+      [
+        "Add serving PostgreSQL and Grafana to Compose.",
+        "Configure volumes, networking and local credentials and check startup."
+      ],
+      [
+        "Create serving schema and activity_1min with designed types.",
+        "Define the window/wiki composite key and verify uniqueness."
+      ],
+      [
+        "Use parameterized upsert or staging + upsert in foreachBatch.",
+        "Replay a batch and compare row count and values."
+      ],
+      [
+        "Configure Grafana's serving PostgreSQL datasource.",
+        "Build activity/latency panels, test filters and describe supported decisions."
+      ]
+    ]
+  },
+  "p3/s12": {
+    "sub": [
+      "Compute the usual level with a query on <code>serving.activity_1min</code>",
+      "Simulate the rule on the history for a few values of k and choose one",
+      "Create the rule in Grafana Alerting",
+      "Configure the contact point and press Test"
+    ],
+    "links": [
+      {
+        "t": "Grafana: alerting",
+        "u": "https://grafana.com/docs/grafana/latest/alerting/",
+        "k": "Docs"
+      },
+      {
+        "t": "Grafana: Telegram contact point",
+        "u": "https://grafana.com/docs/grafana/latest/alerting/configure-notifications/manage-contact-points/integrations/configure-telegram/",
+        "k": "Tutorial"
+      }
+    ],
+    "micro": [
+      [
+        "Extract per-wiki activity history from serving.",
+        "Compute the design baseline and exclude incomplete windows."
+      ],
+      [
+        "Apply the rule to history with several k values.",
+        "Count alerts, examine examples and choose a measured threshold."
+      ],
+      [
+        "Create the alert query and condition in Grafana.",
+        "Set evaluation cadence and confirmation period; test locally."
+      ],
+      [
+        "Add a safe test contact point.",
+        "Send a test and verify notification and alert reference."
+      ]
+    ]
+  },
+  "p3/s13": {
+    "sub": [
+      "Add <code>prometheus</code> and <code>kafka-exporter</code> to Compose",
+      "<code>prometheus.yml</code> with <code>scrape_configs</code> pointing at the exporter",
+      "The Prometheus source in Grafana and the panels",
+      "Alerts on lag and freshness; test by stopping the job"
+    ],
+    "links": [
+      {
+        "t": "Prometheus: getting started",
+        "u": "https://prometheus.io/docs/prometheus/latest/getting_started/",
+        "k": "Install"
+      },
+      {
+        "t": "kafka_exporter",
+        "u": "https://github.com/danielqsj/kafka_exporter",
+        "k": "Install"
+      },
+      {
+        "t": "Grafana: Prometheus data source",
+        "u": "https://grafana.com/docs/grafana/latest/datasources/prometheus/",
+        "k": "Docs"
+      },
+      {
+        "t": "Spark: Web UI",
+        "u": "https://spark.apache.org/docs/latest/web-ui.html",
+        "k": "Docs"
+      },
+      {
+        "t": "Google SRE: Service Level Objectives",
+        "u": "https://sre.google/sre-book/service-level-objectives/",
+        "k": "Tutorial"
+      }
+    ],
+    "micro": [
+      [
+        "Add Prometheus and Kafka exporter connected to the local broker.",
+        "Start and check the metrics endpoint."
+      ],
+      [
+        "Define a scrape job and target in prometheus.yml.",
+        "Check Targets UP status and lag metric existence."
+      ],
+      [
+        "Configure Prometheus as a Grafana datasource.",
+        "Create lag, throughput and health panels with correct units."
+      ],
+      [
+        "Define SLO-based lag and freshness alerts.",
+        "Stop a test job, observe alerting and verify recovery after restart."
+      ]
+    ]
+  },
+  "p3/s14": {
+    "sub": [
+      "Count the files with <code>DESCRIBE DETAIL</code>",
+      "Run <code>OPTIMIZE</code> and measure again",
+      "Choose the retention for <code>VACUUM</code> and write down why",
+      "Put the steps in a daily DAG"
+    ],
+    "links": [
+      {
+        "t": "Delta Lake: documentation",
+        "u": "https://docs.delta.io/",
+        "k": "Docs"
+      },
+      {
+        "t": "Airflow: TaskFlow",
+        "u": "https://airflow.apache.org/docs/apache-airflow/stable/tutorial/taskflow.html",
+        "k": "Tutorial"
+      }
+    ],
+    "micro": [
+      [
+        "Run DESCRIBE DETAIL and record numFiles and sizeInBytes.",
+        "Compare average file size with micro-batch rate."
+      ],
+      [
+        "Run OPTIMIZE in a compatible test environment.",
+        "Measure file count and query time again."
+      ],
+      [
+        "Choose retention compatible with rollback, time travel and active readers.",
+        "Document deletion risks; do not lower retention unsafely."
+      ],
+      [
+        "Create a scheduled maintenance DAG with logging.",
+        "Manually test against a test table before scheduling."
+      ]
+    ]
+  },
+  "p3/s15": {
+    "sub": [
+      "Reproduce: a request without a User-Agent",
+      "Fix it and add the test (for example, a mock server that checks the header)",
+      "Restart the producer with the existing checkpoint",
+      "Check for gaps per minute in silver",
+      "Postmortem: Summary, Timeline, Cause, What went well, Actions"
+    ],
+    "links": [
+      {
+        "t": "Real incident: 403 without User-Agent (Phabricator T402796)",
+        "u": "https://phabricator.wikimedia.org/T402796",
+        "k": "Source"
+      },
+      {
+        "t": "Wikimedia: User-Agent policy",
+        "u": "https://meta.wikimedia.org/wiki/User-Agent_policy",
+        "k": "Source"
+      },
+      {
+        "t": "Google SRE: blameless postmortems",
+        "u": "https://sre.google/sre-book/postmortem-culture/",
+        "k": "Tutorial"
+      },
+      {
+        "t": "Google SRE: being on-call",
+        "u": "https://sre.google/sre-book/being-on-call/",
+        "k": "Tutorial"
+      }
+    ],
+    "micro": [
+      [
+        "Use a controlled mocked client request without User-Agent.",
+        "Record the rejection; avoid repeated live requests."
+      ],
+      [
+        "Set the configured User-Agent and validate missing values.",
+        "Write a mock test asserting the header and response."
+      ],
+      [
+        "Retain the existing checkpoint and restart the producer.",
+        "Check the resume position and Kafka delivery."
+      ],
+      [
+        "Aggregate silver data by minute for the incident interval.",
+        "Find missing minutes and compare with activity; document gaps."
+      ],
+      [
+        "Build timeline and verified cause from logs.",
+        "Add preventive actions, owners and regression test."
+      ]
+    ]
+  },
+  "p3/s16": {
+    "sub": [
+      "Start the producer with the saved checkpoint or with <code>?since=&lt;incident time&gt;</code>",
+      "Watch the lag until it returns to normal",
+      "Check per minute that no gaps remain",
+      "Add <code>restart: unless-stopped</code> and test with a reboot",
+      "Write in the runbook the history window and how much time you have"
+    ],
+    "links": [
+      {
+        "t": "MediaWiki: EventStreams",
+        "u": "https://www.mediawiki.org/wiki/EventStreams",
+        "k": "Source"
+      },
+      {
+        "t": "Docker Compose",
+        "u": "https://docs.docker.com/compose/",
+        "k": "Docs"
+      },
+      {
+        "t": "Google SRE: blameless postmortems",
+        "u": "https://sre.google/sre-book/postmortem-culture/",
+        "k": "Tutorial"
+      }
+    ],
+    "micro": [
+      [
+        "Identify the last confirmed checkpoint and source replay window.",
+        "Restart with the documented resume mechanism and track position."
+      ],
+      [
+        "Open lag panels and producer/consumer logs.",
+        "Measure recovery time and confirm normal levels return."
+      ],
+      [
+        "Aggregate events per minute during the incident.",
+        "Compare continuity and document unrecoverable intervals."
+      ],
+      [
+        "Set restart: unless-stopped for the relevant service.",
+        "Simulate interruption in test and verify restart preserves checkpoint."
+      ],
+      [
+        "Document the available source/Kafka history with your configuration.",
+        "Define the intervention deadline and fallback when data is lost."
+      ]
+    ]
+  },
+  "p3/s17": {
+    "sub": [
+      "Write the test that reproduces the bug on a small DataFrame",
+      "Fix the logic",
+      "A batch job: recompute the interval from silver and write with <code>replaceWhere</code>",
+      "Compare with <code>option(\"versionAsOf\", N)</code>",
+      "A message to the research team: what changed and since when"
+    ],
+    "links": [
+      {
+        "t": "Delta Lake: documentation",
+        "u": "https://docs.delta.io/",
+        "k": "Docs"
+      },
+      {
+        "t": "pytest",
+        "u": "https://docs.pytest.org/",
+        "k": "Docs"
+      }
+    ],
+    "micro": [
+      [
+        "Create a small DataFrame reproducing the bug.",
+        "Assert correct output and confirm the test fails before the fix."
+      ],
+      [
+        "Isolate the offending transform and correct it.",
+        "Run regression and related tests with varied input."
+      ],
+      [
+        "Identify affected interval and recompute gold from silver.",
+        "Use replaceWhere only on the verified interval; inspect unaffected partitions."
+      ],
+      [
+        "Find the prior Delta table version.",
+        "Read using versionAsOf and compare on identical keys."
+      ],
+      [
+        "Describe affected metrics, interval and measured impact.",
+        "Communicate correction time and any required follow-up."
+      ]
+    ]
+  },
+  "p3/s18": {
+    "sub": [
+      "Add a panel with the number of events per <code>$schema</code> version",
+      "Enable <code>mergeSchema</code> when writing to silver for new fields",
+      "For incompatible types: validation and quarantine",
+      "Test both cases with events injected into the test topic"
+    ],
+    "links": [
+      {
+        "t": "recentchange schema (JSON Schema)",
+        "u": "https://schema.wikimedia.org/repositories/primary/jsonschema/mediawiki/recentchange/latest.json",
+        "k": "Source"
+      },
+      {
+        "t": "Delta Lake: documentation",
+        "u": "https://docs.delta.io/",
+        "k": "Docs"
+      },
+      {
+        "t": "JSON Schema: guide",
+        "u": "https://json-schema.org/learn/getting-started-step-by-step",
+        "k": "Tutorial"
+      }
+    ],
+    "micro": [
+      [
+        "Extract the $schema version of incoming messages.",
+        "Aggregate counts by version and create a monitoring panel."
+      ],
+      [
+        "Test a nullable additive field against a local schema.",
+        "Enable mergeSchema only for permitted evolution and inspect final schema."
+      ],
+      [
+        "Define incompatible changes, such as a changed field type.",
+        "Quarantine such messages in DLQ with reason, excluding them from silver."
+      ],
+      [
+        "Inject one additive and one incompatible event in a test topic.",
+        "Verify that only the allowed change is accepted."
+      ]
+    ]
+  },
+  "p3/s19": {
+    "sub": [
+      "Start a separate producer, with <code>since</code> a few hours back, towards a test topic",
+      "Measure the throughput (Kafka UI, Prometheus) and the latency",
+      "Watch CPU and memory with <code>docker stats</code> and the Spark UI",
+      "Change one setting at a time and repeat"
+    ],
+    "links": [
+      {
+        "t": "Spark: tuning",
+        "u": "https://spark.apache.org/docs/latest/tuning.html",
+        "k": "Docs"
+      },
+      {
+        "t": "Spark: Web UI",
+        "u": "https://spark.apache.org/docs/latest/web-ui.html",
+        "k": "Docs"
+      },
+      {
+        "t": "docker stats",
+        "u": "https://docs.docker.com/reference/cli/docker/container/stats/",
+        "k": "Docs"
+      },
+      {
+        "t": "MediaWiki: EventStreams",
+        "u": "https://www.mediawiki.org/wiki/EventStreams",
+        "k": "Source"
+      }
+    ],
+    "micro": [
+      [
+        "Configure a separate producer with its own test topic and checkpoint.",
+        "Choose an available since interval and measure without changing production."
+      ],
+      [
+        "Collect messages per second and end-to-end delay from metrics.",
+        "Record throughput, p95 and observed gaps over the same window."
+      ],
+      [
+        "Monitor CPU/RAM with docker stats and batches with Spark UI.",
+        "Identify saturation and save observations."
+      ],
+      [
+        "Change only one setting, such as partitions or trigger interval.",
+        "Repeat the test and compare with baseline and correctness."
+      ]
+    ]
+  },
+  "p3/s20": {
+    "sub": [
+      "Create the AWS account, enable MFA and set a budget with an alert",
+      "Install Terraform and the AWS CLI",
+      "<code>infra/main.tf</code> with the bucket and the security settings",
+      "The IAM role for GitHub OIDC; the workflow with <code>id-token: write</code>",
+      "<code>terraform destroy</code> at the end"
+    ],
+    "links": [
+      {
+        "t": "Terraform: installation",
+        "u": "https://developer.hashicorp.com/terraform/install",
+        "k": "Install"
+      },
+      {
+        "t": "Terraform: aws_s3_bucket",
+        "u": "https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/s3_bucket",
+        "k": "Docs"
+      },
+      {
+        "t": "AWS CLI: installation",
+        "u": "https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html",
+        "k": "Install"
+      },
+      {
+        "t": "AWS Budgets: creating a budget",
+        "u": "https://docs.aws.amazon.com/cost-management/latest/userguide/budgets-create.html",
+        "k": "Docs"
+      },
+      {
+        "t": "GitHub Actions: OIDC to AWS",
+        "u": "https://docs.github.com/en/actions/how-tos/secure-your-work/security-harden-deployments/oidc-in-aws",
+        "k": "Tutorial"
+      }
+    ],
+    "micro": [
+      [
+        "Configure MFA and budget alerts before provisioning.",
+        "Review estimated costs and bound the experiment."
+      ],
+      [
+        "Install Terraform and AWS CLI and check versions.",
+        "Use temporary credentials and verify identity without committing secrets."
+      ],
+      [
+        "Write HCL for the bucket, encryption, public access block and access policy.",
+        "Run fmt, validate and plan; apply only after checking security and cost."
+      ],
+      [
+        "Configure OIDC trust restricted to the repository and branch/context.",
+        "Use id-token: write with least-privilege role and test it."
+      ],
+      [
+        "Inspect the destroy plan before confirming.",
+        "Verify removal of test resources and review ongoing costs."
+      ]
+    ]
+  },
+  "p3/s21": {
+    "sub": [
+      "For every Grafana alert, add the link to the runbook in its description",
+      "Write the catalog in <code>docs/catalog.md</code>",
+      "Simulate an incident and time the resolution from the documentation alone",
+      "Pin the repo to your GitHub profile"
+    ],
+    "links": [
+      {
+        "t": "README guide",
+        "u": "https://www.makeareadme.com/",
+        "k": "Tutorial"
+      },
+      {
+        "t": "Google SRE: being on-call",
+        "u": "https://sre.google/sre-book/being-on-call/",
+        "k": "Tutorial"
+      },
+      {
+        "t": "Google SRE: blameless postmortems",
+        "u": "https://sre.google/sre-book/postmortem-culture/",
+        "k": "Tutorial"
+      },
+      {
+        "t": "Mermaid (diagrams in Markdown)",
+        "u": "https://mermaid.js.org/",
+        "k": "Docs"
+      }
+    ],
+    "micro": [
+      [
+        "Open each Grafana alert rule.",
+        "Add and test a link to the matching runbook section."
+      ],
+      [
+        "Describe source, owner, schema and grain of each table and topic.",
+        "Document retention, SLO and access, excluding sensitive fields."
+      ],
+      [
+        "Choose a controlled test incident and start timing.",
+        "Follow documentation only, record gaps and improve it."
+      ],
+      [
+        "Review README, setup instructions, diagram, demo and postmortems.",
+        "Use GitHub Customize your pins to pin the repository."
+      ]
+    ]
+  },
+  "env/e1": {
+    "sub": [
+      "On macOS: `brew install --cask docker`, then start Docker Desktop; `brew install openjdk@17`",
+      "Check: `docker --version`, `docker compose version`, `java -version`"
+    ],
+    "links": [
+      {
+        "t": "Homebrew",
+        "u": "https://brew.sh",
+        "k": "Install"
+      },
+      {
+        "t": "Docker Desktop",
+        "u": "https://docs.docker.com/desktop/",
+        "k": "Install"
+      },
+      {
+        "t": "Java 17 (Temurin)",
+        "u": "https://adoptium.net/temurin/releases/?version=17",
+        "k": "Install"
+      },
+      {
+        "t": "WSL2 on Windows",
+        "u": "https://learn.microsoft.com/windows/wsl/install",
+        "k": "Install"
+      }
+    ]
+  },
+  "env/e2": {
+    "sub": [
+      "`git config --global user.name \"Your Name\"` and `git config --global user.email \"email@example.com\"`",
+      "Create one empty public repo for each project"
+    ],
+    "links": [
+      {
+        "t": "Git",
+        "u": "https://git-scm.com/downloads",
+        "k": "Install"
+      },
+      {
+        "t": "Creating a repo on GitHub",
+        "u": "https://docs.github.com/en/repositories/creating-and-managing-repositories/creating-a-new-repository",
+        "k": "Docs"
+      }
+    ]
+  },
+  "env/e3": {
+    "sub": [
+      "Install uv, then `uv python install 3.12`",
+      "Check: `uv --version` and `uv run python --version`"
+    ],
+    "links": [
+      {
+        "t": "uv: installation",
+        "u": "https://docs.astral.sh/uv/getting-started/installation/",
+        "k": "Install"
+      },
+      {
+        "t": "uv: projects",
+        "u": "https://docs.astral.sh/uv/guides/projects/",
+        "k": "Docs"
+      }
+    ]
+  },
+  "env/e4": {
+    "sub": [
+      "In VS Code install the Python and Docker extensions and (for Project 2) dbt Power User",
+      "Open DBeaver; you will connect it to Postgres in Ticket 4"
+    ],
+    "links": [
+      {
+        "t": "VS Code",
+        "u": "https://code.visualstudio.com/download",
+        "k": "Install"
+      },
+      {
+        "t": "DBeaver Community",
+        "u": "https://dbeaver.io/download/",
+        "k": "Install"
+      },
+      {
+        "t": "dbt Power User extension",
+        "u": "https://marketplace.visualstudio.com/items?itemName=innoverio.vscode-dbt-power-user",
+        "k": "Install"
+      }
+    ]
+  },
+  "env/e5": {
+    "sub": [
+      "Docker Desktop → Settings → Resources: Project 1 runs with 8 GB RAM; for Projects 2 and 3 allocate as much as you can (target 16 GB in total)",
+      "Disk space: leave at least 30 GB free for the TLC files and the Delta tables"
+    ],
+    "links": [
+      {
+        "t": "Docker Desktop resource settings",
+        "u": "https://docs.docker.com/desktop/settings-and-maintenance/settings/",
+        "k": "Docs"
+      }
+    ]
+  }
 }

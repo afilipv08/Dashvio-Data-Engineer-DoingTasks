@@ -1,5 +1,5 @@
 // Dashivo Data Engineer · Doing Tasks: dashboard, project pages (understand · steps · done · recap · impact), guide, after-projects.
-const VERSION = 'V2.2';
+const VERSION = 'V2.3';
 Object.assign(ICONS, {
   route: '<circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h8a4 4 0 000-8H8a4 4 0 010-8h8"/>',
   list: '<path d="M9 6h12M9 12h12M9 18h12M4 6h.01M4 12h.01M4 18h.01"/>',
@@ -10,6 +10,9 @@ Object.assign(ICONS, {
   rocket: '<path d="M5 15c-1 1-2 4-2 6 2 0 5-1 6-2M14 4c3 0 6 1 6 1s1 3 1 6c-2 3-5 6-8 8l-4-4c2-3 5-6 5-11zM15 9h.01"/>',
   briefcase: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 012-2h4a2 2 0 012 2v2M3 13h18"/>',
   chevd: '<path d="m6 9 6 6 6-6"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  minus: '<path d="M5 12h14"/>',
+  info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7h.01"/>',
 });
 const sv = (tag, attrs = {}, ...kids) => {
   const n = document.createElementNS('http://www.w3.org/2000/svg', tag);
@@ -82,7 +85,132 @@ const linkList = (links) => h('ul', { class: 'de-links' }, (links || []).map((l)
 const subId = (sid, j) => `${sid}/ss${j}`;
 const subCount = (sid) => { const x = EX[sid]; if (!x) return [0, 0]; return [x.sub.filter((_, j) => saved.checks[subId(sid, j)]).length, x.sub.length]; };
 const codeRich = (t) => { const d = h('span'); d.innerHTML = t.replace(/`([^`]+)`/g, '<code>$1</code>'); return d; };
-const subList = (sid) => { const x = EX[sid]; if (!x) return null; return h('div', { class: 'de-sub' }, h('div', { class: 'de-subh' }, t('Subpași practici')), h('ol', null, x.sub.map((t, j) => h('li', { class: saved.checks[subId(sid, j)] ? 'done' : '' }, h('label', null, h('input', { type: 'checkbox', checked: !!saved.checks[subId(sid, j)], onchange: () => { toggle(subId(sid, j)); App.rerender(); } }), h('span', null, codeRich(t)))))), h('div', { class: 'de-subh' }, t('Ce îți trebuie · linkuri')), linkList(x.links)); };
+// Hover/focus help, and an explicit info button for touch or keyboard use.
+const Help = {
+  box: null, target: null, pending: null, timer: null, closeTimer: null, pinned: false, trigger: null,
+  hide(restore = false) {
+    clearTimeout(this.timer); clearTimeout(this.closeTimer); this.pending = null;
+    const trigger = this.trigger;
+    if (trigger) trigger.setAttribute('aria-expanded', 'false');
+    this.box?.remove();
+    this.box = this.target = this.trigger = null; this.pinned = false;
+    if (restore && trigger?.isConnected) trigger.focus({ preventScroll: true });
+  },
+  position() {
+    if (!this.box || !this.target?.isConnected) { if (this.box) this.hide(); return; }
+    const a = this.target.getBoundingClientRect();
+    const vw = innerWidth, vh = innerHeight, pad = 12, gap = 8;
+    if (a.bottom < 0 || a.top > vh) { this.hide(); return; }
+    const max = Math.min(560, vh * .65);
+    this.box.style.maxHeight = max + 'px';
+    const w = this.box.offsetWidth;
+    // Prefer a side panel. On narrow screens constrain its height to the available
+    // side of the row so the tooltip never covers the + or checkbox.
+    let x, y;
+    if (vw - a.right >= w + gap + pad) { x = a.right + gap; y = a.top; }
+    else if (a.left >= w + gap + pad) { x = a.left - w - gap; y = a.top; }
+    else {
+      x = Math.max(pad, Math.min(a.left, vw - w - pad));
+      const below = vh - a.bottom - gap - pad, above = a.top - gap - pad;
+      const useBelow = below >= Math.min(max, this.box.offsetHeight) || below >= above;
+      const available = Math.max(100, useBelow ? below : above);
+      this.box.style.maxHeight = Math.min(max, available) + 'px';
+      y = useBelow ? a.bottom + gap : a.top - this.box.offsetHeight - gap;
+    }
+    const ht = this.box.offsetHeight;
+    this.box.style.left = Math.max(pad, Math.min(x, vw - w - pad)) + 'px';
+    this.box.style.top = Math.max(pad, Math.min(y, vh - ht - pad)) + 'px';
+  },
+  open(target, trigger, title, body, pinned = false) {
+    if (this.target === target && this.box) {
+      clearTimeout(this.closeTimer);
+      if (pinned) { this.pinned = true; trigger.setAttribute('aria-expanded', 'true'); this.box.setAttribute('role', 'dialog'); this.box.focus({ preventScroll: true }); }
+      return;
+    }
+    if (this.pinned && !pinned) return;
+    this.hide();
+    this.target = target; this.trigger = trigger; this.pinned = pinned;
+    this.box = h('aside', { class: 'de-help', id: 'de-task-help', role: 'dialog', 'aria-label': t('Detalii task'), tabindex: '-1',
+      onpointerenter: () => clearTimeout(this.closeTimer),
+      onpointerleave: () => this.leave(),
+      onfocusin: () => clearTimeout(this.closeTimer),
+      onfocusout: (e) => { if (!this.pinned && !this.box?.contains(e.relatedTarget)) this.leave(); } },
+      h('div', { class: 'de-help-head' }, h('strong', null, t('Detalii task')),
+        h('button', { type: 'button', class: 'de-help-close', 'aria-label': t('Închide detaliile'), onclick: () => this.hide(this.pinned) }, icon('close', 18))),
+      h('div', { class: 'de-help-title' }, title()), h('div', { class: 'de-help-body' }, body()));
+    document.body.append(this.box);
+    trigger.setAttribute('aria-expanded', 'true');
+    this.position();
+    if (pinned) this.box.focus({ preventScroll: true });
+  },
+  leave() {
+    clearTimeout(this.timer); this.pending = null; clearTimeout(this.closeTimer);
+    if (!this.pinned) this.closeTimer = setTimeout(() => this.hide(), 260);
+  },
+  attach(target, title, body) {
+    const trigger = h('button', { type: 'button', class: 'de-info', 'aria-label': t('Detalii task'), 'aria-expanded': 'false', 'aria-haspopup': 'dialog',
+      onclick: (event) => {
+        event.stopPropagation();
+        if (this.pinned && this.target === target) this.hide(true);
+        else this.open(target, trigger, title, body, true);
+      } }, icon('info', 17));
+    target.addEventListener('pointerenter', (e) => {
+      if (e.pointerType === 'touch' || this.pinned) return;
+      clearTimeout(this.closeTimer); clearTimeout(this.timer); this.pending = target;
+      this.timer = setTimeout(() => { if (this.pending === target && target.isConnected) this.open(target, trigger, title, body); }, 180);
+    });
+    target.addEventListener('pointerleave', () => this.leave());
+    return trigger;
+  },
+  install() {
+    document.addEventListener('pointerdown', (e) => {
+      if (this.box && !this.box.contains(e.target) && !this.target?.contains(e.target)) this.hide();
+    });
+    window.addEventListener('resize', () => this.position());
+    window.addEventListener('scroll', () => this.position(), { passive: true });
+  },
+};
+const detailSection = (label, body) => h('section', { class: 'de-help-section' }, h('h4', null, label), body);
+const plainCode = (line) => h('span', null, line.split('`').map((part, i) => i % 2 ? h('code', null, part) : part));
+const microId = (sid, j, k) => sid + '/ss' + j + '/m' + k;
+const microList = (sid, j, checkable = false) => {
+  const arr = EX[sid]?.micro?.[j] || [];
+  return h('ol', { class: checkable ? 'de-micro-list' : 'de-help-list' }, arr.map((line, k) => {
+    if (!checkable) return h('li', null, plainCode(line));
+    const id = microId(sid, j, k);
+    const label = h('span', { class: 'de-micro-text' }, plainCode(line));
+    const row = h('li', { class: saved.checks[id] ? 'micro-done' : '' }, h('label', null,
+      h('input', { type: 'checkbox', checked: !!saved.checks[id], onchange: (e) => { toggle(id); row.classList.toggle('micro-done', e.target.checked); } }), label));
+    return row;
+  }));
+};
+const ticketHelp = (s) => h('div', null,
+  s.rows.map(([k, html]) => detailSection(k, rich(html))),
+  EX[s.id]?.sub?.length ? detailSection(t('Subpași practici'), h('ol', { class: 'de-help-list' }, EX[s.id].sub.map((line) => h('li', null, codeRich(line))))) : null,
+  EX[s.id]?.links?.length ? detailSection(t('Ce îți trebuie · linkuri'), linkList(EX[s.id].links)) : null);
+const subHelp = (sid, j) => {
+  const x = EX[sid], p = P.find((item) => item.id === sid.split('/')[0]), parent = p?.steps.find((s) => s.id === sid);
+  const verification = parent?.rows.find(([k]) => ['Verificare','Check'].includes(k));
+  return h('div', null,
+    detailSection(t('Ce faci concret'), microList(sid, j)),
+    verification ? detailSection(t('Verificare tichet'), rich(verification[1])) : null,
+    x.links?.length ? detailSection(t('Ce îți trebuie · linkuri'), linkList(x.links)) : null);
+};
+const subList = (sid) => {
+  const x = EX[sid]; if (!x) return null;
+  return h('div', { class: 'de-sub' }, h('div', { class: 'de-subh' }, t('Subpași practici')), h('ol', { class: 'de-sub-list' }, x.sub.map((line, j) => {
+    const id = subId(sid, j), open = App.microOpen.has(id), micros = x.micro?.[j] || [];
+    const row = h('div', { class: 'de-subrow' });
+    row.append(h('label', { class: 'de-subtask-label' },
+      h('input', { type: 'checkbox', checked: !!saved.checks[id], onchange: () => { toggle(id); App.rerender(); } }),
+      h('span', { class: 'de-subtask-text' }, codeRich(line))));
+    row.append(Help.attach(row, () => codeRich(line), () => subHelp(sid, j)));
+    if (micros.length) row.append(h('button', { type: 'button', class: 'de-expand', 'aria-expanded': open, 'aria-label': t(open ? 'Restrânge pașii mici' : 'Arată pașii mici'),
+      title: t(open ? 'Restrânge pașii mici' : 'Arată pașii mici'), onclick: () => { Help.hide(); if (open) App.microOpen.delete(id); else App.microOpen.add(id); App.rerender(); } }, icon(open ? 'minus' : 'plus', 17)));
+    return h('li', { class: 'de-subitem' + (saved.checks[id] ? ' done' : '') }, row,
+      open && micros.length ? h('div', { class: 'de-micro' }, h('div', { class: 'de-subh' }, t('Pași mici · execută și verifică')), microList(sid, j, true)) : null);
+  })), h('div', { class: 'de-subh' }, t('Ce îți trebuie · linkuri')), linkList(x.links));
+};
 
 const TABS = [['invata', 'Înțelege', 'bulb'], ['pasi', 'Tichetele', 'list'], ['gata', 'Gata când', 'flag'], ['recap', 'Recapitulare', 'book'], ['impact', 'Impact', 'target']];
 const closePops = (a) => { a.themePop.classList.remove('on'); a.langPop.classList.remove('on'); };
@@ -92,7 +220,9 @@ const App = {
   themePop: null,
   langPop: null,
   open: new Set(),
+  microOpen: new Set(),
   boot() {
+    Help.install();
     Theme.init();
     I18N.init();
     loadData();
@@ -107,7 +237,7 @@ const App = {
       const b = e.target.closest('.de-code .cp');
       if (b && navigator.clipboard) navigator.clipboard.writeText(b.parentNode.querySelector('pre').textContent).then(() => { const o = b.textContent; b.textContent = t('Copiat'); setTimeout(() => { b.textContent = o; }, 1200); });
     });
-    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { this.menu(false); closePops(this); } });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { if (Help.box) Help.hide(Help.pinned); else { this.menu(false); closePops(this); } } });
     document.querySelector('.skip-link').addEventListener('click', (e) => { e.preventDefault(); document.getElementById('view').focus(); });
     this.render();
   },
@@ -147,6 +277,7 @@ const App = {
       h('div', { class: 'theme-wrap', id: 'langWrap' }, langButton(this.langPop), this.langPop));
   },
   render() {
+    Help.hide();
     const rt = this.route();
     document.title = `${rt.p ? t('Proiectul {0} · ', rt.p.num) : ''}Dashivo Data Engineer`;
     document.querySelector('.skip-link').textContent = t('Sari la conținut');
@@ -220,16 +351,21 @@ const App = {
       h('button', { class: 'btn sm', type: 'button', onclick: () => { p.steps.forEach((s) => this.open.delete(s.id)); this.rerender(); } }, t('Închide tot')));
     const first = nextStep(p);
     return h('div', null, h('section', { class: 'card mt' }, h('div', { class: 'de-sechead' }, h('h3', { class: 'lc-h3' }, t('3 · Tichetele '), h('small', null, t('{0} tichete · bifează fiecare după verificare', p.steps.length))), all),
+      h('p', { class: 'lc-muted de-hover-note' }, t('Treci cu mouse-ul peste un task sau apasă ⓘ pentru explicații. Apasă + pentru pași mai mici.')),
       p.phases.map((ph) => {
         const d = ph.steps.filter(on).length;
         return h('div', { class: 'de-phase' }, h('div', { class: 'de-ph' }, h('h4', null, ph.name), h('span', null, `${d}/${ph.steps.length}`)),
           ph.steps.map((s) => {
             const open = this.open.has(s.id);
+            const change = () => { Help.hide(); if (open) this.open.delete(s.id); else this.open.add(s.id); this.rerender(); };
+            const header = h('div', { class: 'de-sh' }, ck(s, t('Tichetul {0} gata', s.n)),
+              h('button', { class: 'de-st', type: 'button', 'aria-expanded': open, onclick: change },
+                h('span', { class: 'de-stt' }, inl(s.title)), (() => { const [a, b] = subCount(s.id); return b ? h('span', { class: 'de-sc' }, `${a}/${b}`) : null; })()));
+            header.append(Help.attach(header, () => inl(s.title), () => ticketHelp(s)));
+            header.append(h('button', { class: 'de-expand de-ticket-expand', type: 'button', 'aria-expanded': open,
+              'aria-label': t(open ? 'Restrânge tichetele' : 'Arată subpașii'), title: t(open ? 'Restrânge tichetele' : 'Arată subpașii'), onclick: change }, icon(open ? 'minus' : 'plus', 18)));
             return h('article', { class: `de-step${on(s) ? ' done' : ''}${open ? ' open' : ''}${s === first ? ' next' : ''}`, id: `s-${s.id.replace('/', '-')}` },
-              h('div', { class: 'de-sh' }, ck(s, t('Tichetul {0} gata', s.n)),
-                h('button', { class: 'de-st', type: 'button', 'aria-expanded': open, onclick: () => { if (open) this.open.delete(s.id); else this.open.add(s.id); this.rerender(); } },
-                  h('span', { class: 'de-stt' }, inl(s.title)), (() => { const [a, b] = subCount(s.id); return b ? h('span', { class: 'de-sc' }, `${a}/${b}`) : null; })(), icon('chevd', 16))),
-              open ? h('div', { class: 'de-sb' }, subList(s.id), s.rows.map(([k, html]) => h('div', { class: `de-row ${ROWCLS[k] || ''}` }, k ? h('span', { class: 'de-k' }, k) : null, rich(html)))) : null);
+              header, open ? h('div', { class: 'de-sb' }, subList(s.id), s.rows.map(([k, html]) => h('div', { class: `de-row ${ROWCLS[k] || ''}` }, k ? h('span', { class: 'de-k' }, k) : null, rich(html)))) : null);
           }));
       })),
       h('div', { class: 'lc-pager' }, this.link([icon('left', 15), t('Înțelege')], `${p.id}/invata`, { class: 'btn' }), this.link([t('Gata când'), icon('right', 15)], `${p.id}/gata`, { class: 'btn pri' })));

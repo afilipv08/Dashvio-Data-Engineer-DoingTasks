@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Construiește index.html și Dashivo-DataEngineerDoingTasks_V2.2.html (self-contained) din src/ + content/. Rulează: python3 scripts/build.py"""
+"""Construiește index.html și Dashivo-DataEngineerDoingTasks_V2.3.html (self-contained) din src/ + content/. Rulează: python3 scripts/build.py"""
 import json, base64, pathlib, re
 R = pathlib.Path(__file__).resolve().parent.parent
 rd = lambda p: (R / p).read_text(encoding='utf-8')
-VERSION = 'V2.2'
+VERSION = 'V2.3'
 def load(lang):
     d = json.load(open(R / f'content/data.{lang}.json', encoding='utf-8'))
     d['extras'] = json.load(open(R / f'content/extras.{lang}.json', encoding='utf-8'))

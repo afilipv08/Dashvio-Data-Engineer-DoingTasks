@@ -1,1597 +1,2631 @@
 {
- "p1/s1": {
-  "sub": [
-   "Instalează Docker Desktop și verifică: <code>docker run hello-world</code>",
-   "Instalează uv, apoi <code>uv python install 3.12</code>",
-   "Creează repo-ul pe GitHub și clonează-l: <code>git clone &lt;url&gt;</code>",
-   "<code>uv init --package weather-ingest</code>, apoi commit și push",
-   "GitHub → Settings → Branches: regulă pentru <code>main</code> cu „Require a pull request before merging”",
-   "În <code>WORKLOG.md</code> scrie formatul de standup: Ieri / Azi / Blocaje"
-  ],
-  "links": [
-   {
-    "t": "Docker Desktop",
-    "u": "https://docs.docker.com/desktop/",
-    "k": "Instalare"
-   },
-   {
-    "t": "uv: instalare",
-    "u": "https://docs.astral.sh/uv/getting-started/installation/",
-    "k": "Instalare"
-   },
-   {
-    "t": "uv: proiecte",
-    "u": "https://docs.astral.sh/uv/guides/projects/",
-    "k": "Documentație"
-   },
-   {
-    "t": "Git",
-    "u": "https://git-scm.com/downloads",
-    "k": "Instalare"
-   },
-   {
-    "t": "GitHub: creare repo",
-    "u": "https://docs.github.com/en/repositories/creating-and-managing-repositories/creating-a-new-repository",
-    "k": "Documentație"
-   },
-   {
-    "t": "Branch protection",
-    "u": "https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches",
-    "k": "Documentație"
-   }
-  ]
- },
- "p1/s2": {
-  "sub": [
-   "Citește pagina Historical Weather API: endpoint-ul <code>/v1/archive</code> pe <code>archive-api.open-meteo.com</code>, parametrii <code>latitude</code>, <code>longitude</code>, <code>start_date</code>, <code>end_date</code>",
-   "Alege variabilele zilnice de start: <code>temperature_2m_max</code>, <code>temperature_2m_min</code>, <code>precipitation_sum</code>",
-   "Notează: dacă ceri variabile <code>daily</code>, parametrul <code>timezone</code> e obligatoriu",
-   "Notează întârzierea: ERA5 are date zilnice cu ~5 zile întârziere, iar „Best Match” combină și un model actualizat la 6 ore, deci ultimele zile se pot schimba",
-   "Notează limitele gratuite: sub 10.000 de apeluri pe zi, 5.000 pe oră și 600 pe minut, doar uz necomercial; datele sunt sub CC BY 4.0 (atribuire obligatorie)",
-   "Fă un apel din browser pentru New York pe 2 zile și salvează răspunsul ca exemplu"
-  ],
-  "links": [
-   {
-    "t": "Open-Meteo: Historical Weather API",
-    "u": "https://open-meteo.com/en/docs/historical-weather-api",
-    "k": "Sursă"
-   },
-   {
-    "t": "Open-Meteo: parametri (timezone, daily)",
-    "u": "https://open-meteo.com/en/docs",
-    "k": "Sursă"
-   },
-   {
-    "t": "Open-Meteo: termeni și limite",
-    "u": "https://open-meteo.com/en/terms",
-    "k": "Sursă"
-   },
-   {
-    "t": "Open-Meteo: limitele API-ului gratuit",
-    "u": "https://openmeteo.substack.com/p/weather-data-for-multiple-locations",
-    "k": "Sursă"
-   }
-  ]
- },
- "p1/s3": {
-  "sub": [
-   "<code>docker-compose.yml</code>: serviciul <code>postgres</code>, port 5432, volum numit, variabile din <code>.env</code> (nu pune <code>.env</code> în Git; pune <code>.env.example</code>)",
-   "<code>docker compose up -d</code>, apoi conectează-te din DBeaver",
-   "<code>sql/001_schemas.sql</code>: <code>raw</code>, <code>core</code>, <code>meta</code>",
-   "<code>raw.api_response(run_id, location_id, requested_at, url, payload jsonb)</code>",
-   "<code>core.daily_weather(location_id, obs_date, temp_max_c, temp_min_c, precip_mm, source_model, loaded_at, run_id, PRIMARY KEY(location_id, obs_date))</code>",
-   "<code>meta.pipeline_run(run_id, started_at, finished_at, status, rows_in, rows_upserted, error)</code>",
-   "Ramură <code>feature/DE-103-schema</code>, commit, PR cu descrierea „Ce / De ce / Cum am testat”"
-  ],
-  "links": [
-   {
-    "t": "Imaginea postgres (Docker Hub)",
-    "u": "https://hub.docker.com/_/postgres",
-    "k": "Instalare"
-   },
-   {
-    "t": "Docker Compose",
-    "u": "https://docs.docker.com/compose/",
-    "k": "Documentație"
-   },
-   {
-    "t": "PostgreSQL: constrângeri",
-    "u": "https://www.postgresql.org/docs/current/ddl-constraints.html",
-    "k": "Documentație"
-   },
-   {
-    "t": "DBeaver Community",
-    "u": "https://dbeaver.io/download/",
-    "k": "Instalare"
-   },
-   {
-    "t": "GitHub: pull requests",
-    "u": "https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/proposing-changes-to-your-work-with-pull-requests/about-pull-requests",
-    "k": "Documentație"
-   },
-   {
-    "t": "Conventional Commits",
-    "u": "https://www.conventionalcommits.org/",
-    "k": "Documentație"
-   }
-  ]
- },
- "p1/s4": {
-  "sub": [
-   "<code>uv add requests psycopg[binary] python-dotenv pyyaml</code>",
-   "Construiește parametrii: <code>daily=temperature_2m_max,temperature_2m_min,precipitation_sum</code>, <code>timezone</code> din config",
-   "Folosește o <code>Session</code> cu <code>Retry</code> din urllib3 (status 429, 500, 502, 503, 504) și <code>timeout=30</code>",
-   "Apelează <code>raise_for_status()</code>; la 4xx (în afară de 429) nu reîncerca",
-   "Inserează răspunsul ca <code>jsonb</code> cu <code>run_id</code> (un UUID per rulare)",
-   "PR mic, doar pentru client"
-  ],
-  "links": [
-   {
-    "t": "requests",
-    "u": "https://requests.readthedocs.io/",
-    "k": "Documentație"
-   },
-   {
-    "t": "urllib3 Retry",
-    "u": "https://urllib3.readthedocs.io/en/stable/reference/urllib3.util.html#urllib3.util.Retry",
-    "k": "Documentație"
-   },
-   {
-    "t": "tenacity (reîncercări)",
-    "u": "https://tenacity.readthedocs.io/",
-    "k": "Documentație"
-   },
-   {
-    "t": "Open-Meteo: Historical Weather API",
-    "u": "https://open-meteo.com/en/docs/historical-weather-api",
-    "k": "Sursă"
-   },
-   {
-    "t": "psycopg 3",
-    "u": "https://www.psycopg.org/psycopg3/docs/",
-    "k": "Documentație"
-   }
-  ]
- },
- "p1/s5": {
-  "sub": [
-   "Combină vectorii pe poziție (<code>zip</code>) într-o listă de dicționare",
-   "Verifică <code>daily_units</code>: <code>°C</code> pentru temperaturi, <code>mm</code> pentru precipitații",
-   "Convertește textul <code>time</code> în <code>date</code>",
-   "Scrie funcția în <code>src/weather_ingest/transform.py</code>"
-  ],
-  "links": [
-   {
-    "t": "Open-Meteo: Historical Weather API",
-    "u": "https://open-meteo.com/en/docs/historical-weather-api",
-    "k": "Sursă"
-   },
-   {
-    "t": "pydantic",
-    "u": "https://docs.pydantic.dev/latest/",
-    "k": "Documentație"
-   }
-  ]
- },
- "p1/s6": {
-  "sub": [
-   "Scrie <code>load.py</code> cu upsert pe toate coloanele de valori, <code>loaded_at = now()</code>",
-   "Deschide rândul din <code>meta.pipeline_run</code> la început și închide-l la final (inclusiv pe ramura de eroare)",
-   "Rulează de 3 ori și verifică numărul de rânduri",
-   "Provoacă o eroare (parolă greșită) și verifică statusul <code>failed</code>"
-  ],
-  "links": [
-   {
-    "t": "PostgreSQL: INSERT … ON CONFLICT",
-    "u": "https://www.postgresql.org/docs/current/sql-insert.html",
-    "k": "Documentație"
-   },
-   {
-    "t": "psycopg: tranzacții",
-    "u": "https://www.psycopg.org/psycopg3/docs/basic/transactions.html",
-    "k": "Documentație"
-   }
-  ]
- },
- "p1/s7": {
-  "sub": [
-   "Adaugă <code>argparse</code>: <code>--mode daily|backfill</code>, <code>--start</code>, <code>--end</code>",
-   "Generează intervalele lunare și fă un apel per locație per lună",
-   "Calculează apelurile: locații × luni; ține-le mult sub 600 pe minut (de exemplu, o pauză de 1 secundă)",
-   "Rulează și verifică: <code>SELECT location_id, extract(year from obs_date), count(*) FROM core.daily_weather GROUP BY 1,2</code>"
-  ],
-  "links": [
-   {
-    "t": "argparse",
-    "u": "https://docs.python.org/3/library/argparse.html",
-    "k": "Documentație"
-   },
-   {
-    "t": "Open-Meteo: limitele API-ului gratuit",
-    "u": "https://openmeteo.substack.com/p/weather-data-for-multiple-locations",
-    "k": "Sursă"
-   },
-   {
-    "t": "Open-Meteo: Historical Weather API",
-    "u": "https://open-meteo.com/en/docs/historical-weather-api",
-    "k": "Sursă"
-   }
-  ]
- },
- "p1/s8": {
-  "sub": [
-   "Parametrizează fereastra în config (<code>window_days: 10</code>)",
-   "Compară valorile vechi cu cele noi (de exemplu cu <code>RETURNING</code> și <code>xmax</code>, sau un hash pe valori) și loghează câte s-au schimbat",
-   "Notează în <code>docs/source-notes.md</code> cât de des se schimbă valorile, din ce observi tu"
-  ],
-  "links": [
-   {
-    "t": "Open-Meteo: Historical Weather API",
-    "u": "https://open-meteo.com/en/docs/historical-weather-api",
-    "k": "Sursă"
-   },
-   {
-    "t": "PostgreSQL: INSERT … ON CONFLICT",
-    "u": "https://www.postgresql.org/docs/current/sql-insert.html",
-    "k": "Documentație"
-   }
-  ]
- },
- "p1/s9": {
-  "sub": [
-   "Scrie <code>quality.py</code> cu câte o funcție SQL per regulă",
-   "Completitudinea: generează zilele cu <code>generate_series</code> și caută golurile cu <code>LEFT JOIN</code>",
-   "Scrie rezultatul fiecărei reguli în log și în <code>meta.pipeline_run</code>",
-   "Strică intenționat un rând și verifică dacă jobul pică"
-  ],
-  "links": [
-   {
-    "t": "PostgreSQL: funcții fereastră",
-    "u": "https://www.postgresql.org/docs/current/functions-window.html",
-    "k": "Documentație"
-   },
-   {
-    "t": "Python logging HOWTO",
-    "u": "https://docs.python.org/3/howto/logging.html",
-    "k": "Tutorial"
-   }
-  ]
- },
- "p1/s10": {
-  "sub": [
-   "<code>uv add --dev pytest ruff</code>",
-   "<code>tests/test_transform.py</code> citește <code>docs/sample_response.json</code>",
-   "<code>tests/test_load.py</code>: încarcă de două ori, verifică numărul de rânduri",
-   "<code>.github/workflows/ci.yml</code> cu <code>services: postgres</code>",
-   "În regula de branch protection, bifează „Require status checks to pass”"
-  ],
-  "links": [
-   {
-    "t": "pytest: getting started",
-    "u": "https://docs.pytest.org/en/stable/getting-started.html",
-    "k": "Tutorial"
-   },
-   {
-    "t": "ruff",
-    "u": "https://docs.astral.sh/ruff/",
-    "k": "Documentație"
-   },
-   {
-    "t": "GitHub Actions",
-    "u": "https://docs.github.com/en/actions",
-    "k": "Documentație"
-   },
-   {
-    "t": "GitHub Actions: service containers",
-    "u": "https://docs.github.com/en/actions/using-containerized-services/about-service-containers",
-    "k": "Documentație"
-   },
-   {
-    "t": "Branch protection",
-    "u": "https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches",
-    "k": "Documentație"
-   }
-  ]
- },
- "p1/s11": {
-  "sub": [
-   "Variantă A, cron local: <code>crontab -e</code>, cu calea completă spre uv; verifică expresia pe crontab.guru",
-   "Variantă B, GitHub Actions: <code>on: schedule</code> cu expresie în UTC, baza într-un Postgres găzduit, secretele în GitHub Secrets",
-   "Configurează <code>logging</code> cu format care include <code>run_id</code>",
-   "Scrie în README la ce oră rulează în UTC și în ora locală"
-  ],
-  "links": [
-   {
-    "t": "crontab.guru",
-    "u": "https://crontab.guru/",
-    "k": "Unealtă"
-   },
-   {
-    "t": "GitHub Actions: evenimentul schedule",
-    "u": "https://docs.github.com/en/actions/writing-workflows/choosing-when-your-workflow-runs/events-that-trigger-workflows#schedule",
-    "k": "Documentație"
-   },
-   {
-    "t": "Python logging HOWTO",
-    "u": "https://docs.python.org/3/howto/logging.html",
-    "k": "Tutorial"
-   }
-  ]
- },
- "p1/s12": {
-  "sub": [
-   "Citește eroarea din <code>meta.pipeline_run</code>, nu doar codul de ieșire",
-   "Scrie un mesaj scurt pentru analistă: impact, ce faci, când revii",
-   "Adaugă un contor de apeluri (tabel <code>meta.api_calls</code> pe zi) și o limită proprie sub cea oficială",
-   "Testează cu un mock care întoarce eroarea de limită",
-   "Postmortem: Rezumat, Cronologie, Cauză, Ce a mers bine, Acțiuni (cu responsabil)"
-  ],
-  "links": [
-   {
-    "t": "Open-Meteo: termeni și limite",
-    "u": "https://open-meteo.com/en/terms",
-    "k": "Sursă"
-   },
-   {
-    "t": "Google SRE: postmortem fără vinovați",
-    "u": "https://sre.google/sre-book/postmortem-culture/",
-    "k": "Tutorial"
-   },
-   {
-    "t": "Google SRE: on-call",
-    "u": "https://sre.google/sre-book/being-on-call/",
-    "k": "Tutorial"
-   }
-  ]
- },
- "p1/s13": {
-  "sub": [
-   "<code>sql/004_add_wind.sql</code>: <code>ALTER TABLE core.daily_weather ADD COLUMN wind_max_kmh numeric</code>",
-   "Actualizează lista <code>daily</code> și maparea în <code>to_rows</code>",
-   "Rulează backfill-ul din DE-107 (upsert-ul completează coloana)",
-   "Actualizează <code>docs/data-contract.md</code> și testul"
-  ],
-  "links": [
-   {
-    "t": "PostgreSQL: ALTER TABLE",
-    "u": "https://www.postgresql.org/docs/current/sql-altertable.html",
-    "k": "Documentație"
-   },
-   {
-    "t": "Open-Meteo: Historical Weather API",
-    "u": "https://open-meteo.com/en/docs/historical-weather-api",
-    "k": "Sursă"
-   }
-  ]
- },
- "p1/s14": {
-  "sub": [
-   "Creează view-urile cu <code>CREATE VIEW mart.…</code> și funcții fereastră pentru medii",
-   "Adaugă Metabase în Docker Compose; în Compose, host-ul bazei e numele serviciului",
-   "Sub fiecare grafic scrie ce decizie susține",
-   "Scrie runbook-ul pe scenariile din DE-112 și DE-113",
-   "Fixează repo-ul pe profilul GitHub"
-  ],
-  "links": [
-   {
-    "t": "PostgreSQL: CREATE VIEW",
-    "u": "https://www.postgresql.org/docs/current/sql-createview.html",
-    "k": "Documentație"
-   },
-   {
-    "t": "Metabase în Docker",
-    "u": "https://www.metabase.com/docs/latest/installation-and-operation/running-metabase-on-docker",
-    "k": "Instalare"
-   },
-   {
-    "t": "Metabase: conectare la PostgreSQL",
-    "u": "https://www.metabase.com/docs/latest/databases/connections/postgresql",
-    "k": "Documentație"
-   },
-   {
-    "t": "Metabase: dashboards",
-    "u": "https://www.metabase.com/docs/latest/dashboards/introduction",
-    "k": "Documentație"
-   },
-   {
-    "t": "Ghid de README",
-    "u": "https://www.makeareadme.com/",
-    "k": "Tutorial"
-   },
-   {
-    "t": "Mermaid (diagrame în Markdown)",
-    "u": "https://mermaid.js.org/",
-    "k": "Documentație"
-   }
-  ]
- },
- "p2/s1": {
-  "sub": [
-   "Citește pagina TLC Trip Record Data: format Parquet, publicare lunară, întârziere de ~2 luni",
-   "Definește: <code>curse_pe_zi</code>, <code>tarif_mediu</code>, <code>procent_bacsis</code> (doar plăți cu card, unde bacșișul e înregistrat; verifică în dicționar), <code>curse_aeroport</code>",
-   "Alege coloana de timp: <code>tpep_pickup_datetime</code>, în ora locală New York",
-   "Trimite întrebările deschise și notează răspunsurile ca decizii"
-  ],
-  "links": [
-   {
-    "t": "NYC TLC: Trip Record Data",
-    "u": "https://www.nyc.gov/site/tlc/about/tlc-trip-record-data.page",
-    "k": "Sursă"
-   },
-   {
-    "t": "Dicționar de date Yellow Taxi (PDF)",
-    "u": "https://www.nyc.gov/assets/tlc/downloads/pdf/data_dictionary_trip_records_yellow.pdf",
-    "k": "Sursă"
-   },
-   {
-    "t": "Trip Record User Guide (PDF)",
-    "u": "https://www.nyc.gov/assets/tlc/downloads/pdf/trip_record_user_guide.pdf",
-    "k": "Sursă"
-   }
-  ]
- },
- "p2/s2": {
-  "sub": [
-   "Descarcă o lună: <code>https://d37ci6vzurychx.cloudfront.net/trip-data/yellow_tripdata_2024-01.parquet</code>",
-   "<code>uv add duckdb jupyterlab</code>, apoi <code>uv run jupyter lab</code>",
-   "<code>DESCRIBE SELECT * FROM 'yellow_tripdata_2024-01.parquet'</code>",
-   "<code>SUMMARIZE SELECT * FROM '…parquet'</code> pentru nuluri, minime, maxime",
-   "Numără anomaliile cu <code>count(*) FILTER (WHERE …)</code>",
-   "Compară schema cu o lună din 2025 (coloana <code>cbd_congestion_fee</code> există din 2025)"
-  ],
-  "links": [
-   {
-    "t": "NYC TLC: Trip Record Data",
-    "u": "https://www.nyc.gov/site/tlc/about/tlc-trip-record-data.page",
-    "k": "Sursă"
-   },
-   {
-    "t": "TLC: Working With Parquet (PDF)",
-    "u": "https://www.nyc.gov/assets/tlc/downloads/pdf/working_parquet_format.pdf",
-    "k": "Sursă"
-   },
-   {
-    "t": "DuckDB: instalare",
-    "u": "https://duckdb.org/docs/installation/",
-    "k": "Instalare"
-   },
-   {
-    "t": "DuckDB: citire Parquet",
-    "u": "https://duckdb.org/docs/stable/data/parquet/overview",
-    "k": "Documentație"
-   },
-   {
-    "t": "Jupyter",
-    "u": "https://jupyter.org/install",
-    "k": "Instalare"
-   }
-  ]
- },
- "p2/s3": {
-  "sub": [
-   "Desenează diagrama (Mermaid în Markdown sau draw.io)",
-   "Scrie granularitatea fiecărui tabel într-o propoziție",
-   "Strategia: o partiție = o lună de plecare; reîncărcarea unei luni îi înlocuiește complet partiția",
-   "ADR-urile în <code>docs/adr/0001-…md</code>: Context, Decizie, Alternative, Consecințe"
-  ],
-  "links": [
-   {
-    "t": "Kimball: modelare dimensională",
-    "u": "https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/",
-    "k": "Tutorial"
-   },
-   {
-    "t": "ADR: ce este și șabloane",
-    "u": "https://adr.github.io/",
-    "k": "Tutorial"
-   },
-   {
-    "t": "Mermaid (diagrame în Markdown)",
-    "u": "https://mermaid.js.org/",
-    "k": "Documentație"
-   },
-   {
-    "t": "draw.io",
-    "u": "https://www.drawio.com/",
-    "k": "Unealtă"
-   },
-   {
-    "t": "dbt: ghid de structurare",
-    "u": "https://docs.getdbt.com/best-practices/how-we-structure/1-guide-overview",
-    "k": "Tutorial"
-   }
-  ]
- },
- "p2/s4": {
-  "sub": [
-   "Descarcă <code>docker-compose.yaml</code> din documentația oficială Airflow",
-   "Creează <code>.env</code> cu <code>AIRFLOW_UID</code>",
-   "Adaugă un volum pentru <code>./lake</code> în secțiunea comună a serviciilor",
-   "<code>Dockerfile</code>: <code>FROM apache/airflow:&lt;versiunea din compose&gt;</code> + <code>pip install duckdb dbt-duckdb</code>",
-   "<code>docker compose build</code>, <code>docker compose up airflow-init</code>, <code>docker compose up -d</code>"
-  ],
-  "links": [
-   {
-    "t": "Airflow: Docker Compose oficial",
-    "u": "https://airflow.apache.org/docs/apache-airflow/stable/howto/docker-compose/index.html",
-    "k": "Instalare"
-   },
-   {
-    "t": "Docker Compose",
-    "u": "https://docs.docker.com/compose/",
-    "k": "Documentație"
-   },
-   {
-    "t": "Docker Desktop",
-    "u": "https://docs.docker.com/desktop/",
-    "k": "Instalare"
-   }
-  ]
- },
- "p2/s5": {
-  "sub": [
-   "URL-ul: <code>https://d37ci6vzurychx.cloudfront.net/trip-data/yellow_tripdata_YYYY-MM.parquet</code>",
-   "<code>requests.head(url, timeout=30)</code>: citește <code>ETag</code> și <code>Content-Length</code>",
-   "Descarcă în streaming (<code>stream=True</code>) într-un fișier <code>.part</code>, apoi redenumește",
-   "Numără rândurile cu DuckDB și scrie-le în manifest",
-   "Rulează de două ori: a doua oară nu se descarcă nimic"
-  ],
-  "links": [
-   {
-    "t": "NYC TLC: Trip Record Data",
-    "u": "https://www.nyc.gov/site/tlc/about/tlc-trip-record-data.page",
-    "k": "Sursă"
-   },
-   {
-    "t": "requests",
-    "u": "https://requests.readthedocs.io/",
-    "k": "Documentație"
-   },
-   {
-    "t": "DuckDB: citire Parquet",
-    "u": "https://duckdb.org/docs/stable/data/parquet/overview",
-    "k": "Documentație"
-   }
-  ]
- },
- "p2/s6": {
-  "sub": [
-   "Descarcă <code>https://d37ci6vzurychx.cloudfront.net/misc/taxi_zone_lookup.csv</code> în <code>seeds/</code>",
-   "Creează <code>seeds/payment_type.csv</code> și <code>seeds/ratecode.csv</code> din dicționarul PDF",
-   "Exportă vremea din Proiectul 1 într-un Parquet sau citește direct din Postgres (extensia <code>postgres</code> din DuckDB)",
-   "<code>dbt seed</code>"
-  ],
-  "links": [
-   {
-    "t": "Taxi Zone Lookup (CSV)",
-    "u": "https://d37ci6vzurychx.cloudfront.net/misc/taxi_zone_lookup.csv",
-    "k": "Sursă"
-   },
-   {
-    "t": "Dicționar de date Yellow Taxi (PDF)",
-    "u": "https://www.nyc.gov/assets/tlc/downloads/pdf/data_dictionary_trip_records_yellow.pdf",
-    "k": "Sursă"
-   },
-   {
-    "t": "dbt: seeds",
-    "u": "https://docs.getdbt.com/docs/build/seeds",
-    "k": "Documentație"
-   },
-   {
-    "t": "Open-Meteo: Historical Weather API",
-    "u": "https://open-meteo.com/en/docs/historical-weather-api",
-    "k": "Sursă"
-   }
-  ]
- },
- "p2/s7": {
-  "sub": [
-   "<code>uv add dbt-duckdb</code>, apoi <code>dbt init nyc_taxi</code>",
-   "În <code>profiles.yml</code>: <code>type: duckdb</code>, <code>path: warehouse.duckdb</code>",
-   "Sursa ca view peste <code>read_parquet('lake/raw/yellow/*/*/*.parquet', hive_partitioning=true, union_by_name=true)</code> (de exemplu cu <code>external_location</code> în dbt-duckdb, sau un model de staging)",
-   "Adaugă <code>dbt_utils</code> în <code>packages.yml</code>, apoi <code>dbt deps</code>"
-  ],
-  "links": [
-   {
-    "t": "dbt: instalare",
-    "u": "https://docs.getdbt.com/docs/core/installation-overview",
-    "k": "Instalare"
-   },
-   {
-    "t": "dbt-duckdb (adaptor)",
-    "u": "https://github.com/duckdb/dbt-duckdb",
-    "k": "Instalare"
-   },
-   {
-    "t": "dbt: surse și prospețime",
-    "u": "https://docs.getdbt.com/docs/build/sources",
-    "k": "Documentație"
-   },
-   {
-    "t": "dbt_utils (pachet)",
-    "u": "https://hub.getdbt.com/dbt-labs/dbt_utils/latest/",
-    "k": "Instalare"
-   },
-   {
-    "t": "DuckDB: citire Parquet",
-    "u": "https://duckdb.org/docs/stable/data/parquet/overview",
-    "k": "Documentație"
-   }
-  ]
- },
- "p2/s8": {
-  "sub": [
-   "Creează <code>models/staging/stg_yellow_trips.sql</code>",
-   "Regulile din DE-202 devin expresii <code>CASE</code> pentru <code>invalid_reason</code>",
-   "Cheie surogat cu <code>dbt_utils.generate_surrogate_key</code> pe coloanele care descriu cursa, plus fișierul sursă",
-   "Verifică unicitatea cheii; dacă există duplicate exacte, documentează-le și decide împreună cu analistul"
-  ],
-  "links": [
-   {
-    "t": "dbt: ghid de structurare",
-    "u": "https://docs.getdbt.com/best-practices/how-we-structure/1-guide-overview",
-    "k": "Tutorial"
-   },
-   {
-    "t": "dbt_utils (pachet)",
-    "u": "https://hub.getdbt.com/dbt-labs/dbt_utils/latest/",
-    "k": "Instalare"
-   },
-   {
-    "t": "Dicționar de date Yellow Taxi (PDF)",
-    "u": "https://www.nyc.gov/assets/tlc/downloads/pdf/data_dictionary_trip_records_yellow.pdf",
-    "k": "Sursă"
-   }
-  ]
- },
- "p2/s9": {
-  "sub": [
-   "Compară <code>DESCRIBE</code> pe o lună din 2024 și una din 2025",
-   "Adaugă <code>union_by_name=true</code> la citire",
-   "Activează <code>contract: {enforced: true}</code> pe <code>stg_yellow_trips</code>, cu tipurile din design",
-   "Scrie un script care salvează schema fiecărei luni în manifest și o compară cu precedenta"
-  ],
-  "links": [
-   {
-    "t": "NYC TLC: Trip Record Data",
-    "u": "https://www.nyc.gov/site/tlc/about/tlc-trip-record-data.page",
-    "k": "Sursă"
-   },
-   {
-    "t": "dbt: model contracts",
-    "u": "https://docs.getdbt.com/docs/collaborate/govern/model-contracts",
-    "k": "Documentație"
-   },
-   {
-    "t": "DuckDB: citire Parquet",
-    "u": "https://duckdb.org/docs/stable/data/parquet/overview",
-    "k": "Documentație"
-   }
-  ]
- },
- "p2/s10": {
-  "sub": [
-   "<code>config(materialized='incremental', incremental_strategy='delete+insert', unique_key='trip_month')</code>",
-   "Filtru: <code>where trip_month = '{{ var(\"month\") }}'</code>",
-   "<code>dim_date</code> cu <code>dbt_utils.date_spine</code>",
-   "<code>dbt build --vars '{month: \"2024-01\"}'</code> de două ori și compară numărul de rânduri"
-  ],
-  "links": [
-   {
-    "t": "dbt: modele incrementale",
-    "u": "https://docs.getdbt.com/docs/build/incremental-models",
-    "k": "Documentație"
-   },
-   {
-    "t": "dbt_utils (pachet)",
-    "u": "https://hub.getdbt.com/dbt-labs/dbt_utils/latest/",
-    "k": "Instalare"
-   },
-   {
-    "t": "Kimball: modelare dimensională",
-    "u": "https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/",
-    "k": "Tutorial"
-   }
-  ]
- },
- "p2/s11": {
-  "sub": [
-   "<code>models/marts/mart_daily_demand.sql</code> cu <code>group by</code> pe zi și cartier",
-   "Join pe dată cu vremea New York",
-   "Descrierea coloanelor și link-ul spre <code>docs/metrics.md</code>",
-   "Verificarea manuală a unei zile"
-  ],
-  "links": [
-   {
-    "t": "Kimball: modelare dimensională",
-    "u": "https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/",
-    "k": "Tutorial"
-   },
-   {
-    "t": "dbt: ghid de structurare",
-    "u": "https://docs.getdbt.com/best-practices/how-we-structure/1-guide-overview",
-    "k": "Tutorial"
-   }
-  ]
- },
- "p2/s12": {
-  "sub": [
-   "Adaugă testele în <code>schema.yml</code>",
-   "Scrie testele proprii în <code>tests/</code> ca interogări care întorc rândurile greșite",
-   "Setează <code>severity</code> și <code>warn_if</code>/<code>error_if</code> unde ai nevoie de praguri",
-   "Rulează și citește raportul de teste"
-  ],
-  "links": [
-   {
-    "t": "dbt: teste de date",
-    "u": "https://docs.getdbt.com/docs/build/data-tests",
-    "k": "Documentație"
-   },
-   {
-    "t": "dbt_utils (pachet)",
-    "u": "https://hub.getdbt.com/dbt-labs/dbt_utils/latest/",
-    "k": "Instalare"
-   }
-  ]
- },
- "p2/s13": {
-  "sub": [
-   "<code>dags/nyc_taxi_monthly.py</code> cu TaskFlow",
-   "Sensor care face <code>HEAD</code> pe URL-ul lunii (de exemplu un <code>@task.sensor</code>), <code>mode=\"reschedule\"</code>",
-   "Task <code>dbt build --vars</code> cu luna din context",
-   "Testează un eșec (oprește baza) și urmărește reîncercările"
-  ],
-  "links": [
-   {
-    "t": "Airflow: TaskFlow",
-    "u": "https://airflow.apache.org/docs/apache-airflow/stable/tutorial/taskflow.html",
-    "k": "Tutorial"
-   },
-   {
-    "t": "Airflow: sensors",
-    "u": "https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/sensors.html",
-    "k": "Documentație"
-   },
-   {
-    "t": "Airflow: variabile de context (data_interval)",
-    "u": "https://airflow.apache.org/docs/apache-airflow/stable/templates-ref.html",
-    "k": "Documentație"
-   },
-   {
-    "t": "Airflow: bune practici",
-    "u": "https://airflow.apache.org/docs/apache-airflow/stable/best-practices.html",
-    "k": "Documentație"
-   }
-  ]
- },
- "p2/s14": {
-  "sub": [
-   "Rulează backfill-ul din interfața Airflow sau din CLI, cu <code>max_active_runs</code> mic",
-   "Urmărește memoria și discul cu <code>docker stats</code>",
-   "Notează durata pe lună în <code>docs/operations.md</code>",
-   "Rulează din nou o lună și compară"
-  ],
-  "links": [
-   {
-    "t": "Airflow: backfill",
-    "u": "https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/backfill.html",
-    "k": "Documentație"
-   },
-   {
-    "t": "docker stats",
-    "u": "https://docs.docker.com/reference/cli/docker/container/stats/",
-    "k": "Documentație"
-   }
-  ]
- },
- "p2/s15": {
-  "sub": [
-   "Task săptămânal <code>reconcile_sources</code>: <code>HEAD</code> pe fiecare lună și compară",
-   "Mută versiunea veche în <code>lake/raw/_archive/</code> cu data",
-   "Declanșează DAG-ul doar pentru luna afectată",
-   "Comunică impactul: ce metrici s-au schimbat și cu cât (măsurat)"
-  ],
-  "links": [
-   {
-    "t": "NYC TLC: Trip Record Data",
-    "u": "https://www.nyc.gov/site/tlc/about/tlc-trip-record-data.page",
-    "k": "Sursă"
-   },
-   {
-    "t": "Google SRE: postmortem fără vinovați",
-    "u": "https://sre.google/sre-book/postmortem-culture/",
-    "k": "Tutorial"
-   }
-  ]
- },
- "p2/s16": {
-  "sub": [
-   "Rulează interogarea cu <code>EXPLAIN ANALYZE</code> în DuckDB",
-   "Încearcă pe rând: materializare <code>table</code>, un mart lunar suplimentar, filtre pe coloana de partiție",
-   "Măsoară fiecare variantă de 3 ori și notează mediana"
-  ],
-  "links": [
-   {
-    "t": "DuckDB: citire Parquet",
-    "u": "https://duckdb.org/docs/stable/data/parquet/overview",
-    "k": "Documentație"
-   },
-   {
-    "t": "dbt: modele incrementale",
-    "u": "https://docs.getdbt.com/docs/build/incremental-models",
-    "k": "Documentație"
-   }
-  ]
- },
- "p2/s17": {
-  "sub": [
-   "<code>uv add --dev sqlfluff sqlfluff-templater-dbt pre-commit ruff</code>",
-   "<code>.sqlfluff</code> cu <code>templater = dbt</code> și dialectul <code>duckdb</code>",
-   "În CI descarcă o singură lună mică pentru test",
-   "Activează status checks obligatorii pe <code>main</code>"
-  ],
-  "links": [
-   {
-    "t": "GitHub Actions",
-    "u": "https://docs.github.com/en/actions",
-    "k": "Documentație"
-   },
-   {
-    "t": "SQLFluff",
-    "u": "https://docs.sqlfluff.com/",
-    "k": "Documentație"
-   },
-   {
-    "t": "pre-commit",
-    "u": "https://pre-commit.com/",
-    "k": "Instalare"
-   },
-   {
-    "t": "ruff",
-    "u": "https://docs.astral.sh/ruff/",
-    "k": "Documentație"
-   },
-   {
-    "t": "Branch protection",
-    "u": "https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches",
-    "k": "Documentație"
-   }
-  ]
- },
- "p2/s18": {
-  "sub": [
-   "Task final în DAG: exportă <code>mart_daily_demand</code> în Postgres (de exemplu cu extensia <code>postgres</code> din DuckDB, upsert pe zi × cartier)",
-   "Pornește Metabase și construiește dashboard-ul",
-   "<code>dbt docs generate</code>, apoi <code>dbt docs serve</code>",
-   "Scrie runbook-ul pe incidentele DE-209 și DE-215"
-  ],
-  "links": [
-   {
-    "t": "dbt docs generate / serve",
-    "u": "https://docs.getdbt.com/reference/commands/cmd-docs",
-    "k": "Documentație"
-   },
-   {
-    "t": "Metabase în Docker",
-    "u": "https://www.metabase.com/docs/latest/installation-and-operation/running-metabase-on-docker",
-    "k": "Instalare"
-   },
-   {
-    "t": "Metabase: dashboards",
-    "u": "https://www.metabase.com/docs/latest/dashboards/introduction",
-    "k": "Documentație"
-   },
-   {
-    "t": "Ghid de README",
-    "u": "https://www.makeareadme.com/",
-    "k": "Tutorial"
-   }
-  ]
- },
- "p3/s1": {
-  "sub": [
-   "Formulează SLO-urile: latență (de exemplu, p95 sub 60 de secunde), completitudine, duplicate",
-   "Scrie regula de alertă ca formulă: rata curentă a unei wiki comparată cu nivelul ei obișnuit, cu volum minim",
-   "Notează scopul și ce rămâne în afara lui",
-   "Trimite documentul la review"
-  ],
-  "links": [
-   {
-    "t": "Google SRE: Service Level Objectives",
-    "u": "https://sre.google/sre-book/service-level-objectives/",
-    "k": "Tutorial"
-   },
-   {
-    "t": "ADR: ce este și șabloane",
-    "u": "https://adr.github.io/",
-    "k": "Tutorial"
-   }
-  ]
- },
- "p3/s2": {
-  "sub": [
-   "Rulează: <code>curl -s -A \"nume-proiect/0.1 (email@exemplu.ro)\" https://stream.wikimedia.org/v2/stream/recentchange | head</code>",
-   "Observă linia <code>id:</code>: o listă cu topic, partiție și offset sau timestamp, câte una per centru de date",
-   "Deschide schema JSON oficială și alege câmpurile",
-   "Scrie un script cu <code>requests-sse</code> care numără evenimentele pe secundă timp de 10 minute",
-   "Notează că evenimentele cu <code>meta.domain = \"canary\"</code> sunt de test și se filtrează"
-  ],
-  "links": [
-   {
-    "t": "MediaWiki: Recent changes stream",
-    "u": "https://www.mediawiki.org/wiki/API:Recent_changes_stream",
-    "k": "Sursă"
-   },
-   {
-    "t": "MediaWiki: EventStreams",
-    "u": "https://www.mediawiki.org/wiki/EventStreams",
-    "k": "Sursă"
-   },
-   {
-    "t": "Schema recentchange (JSON Schema)",
-    "u": "https://schema.wikimedia.org/repositories/primary/jsonschema/mediawiki/recentchange/latest.json",
-    "k": "Sursă"
-   },
-   {
-    "t": "Manual:RCFeed (câmpurile evenimentului)",
-    "u": "https://www.mediawiki.org/wiki/Manual:RCFeed",
-    "k": "Sursă"
-   },
-   {
-    "t": "Wikimedia: politica User-Agent",
-    "u": "https://meta.wikimedia.org/wiki/User-Agent_policy",
-    "k": "Sursă"
-   },
-   {
-    "t": "requests-sse (client SSE Python)",
-    "u": "https://pypi.org/project/requests-sse/",
-    "k": "Instalare"
-   },
-   {
-    "t": "Server-Sent Events (MDN)",
-    "u": "https://developer.mozilla.org/en-US/docs/Web/API/Server-sent_events/Using_server-sent_events",
-    "k": "Tutorial"
-   }
-  ]
- },
- "p3/s3": {
-  "sub": [
-   "Desenează fluxul: EventStreams → producer → Kafka → Spark → Delta → Postgres → Grafana",
-   "Scrie ADR-urile în <code>docs/adr/</code>",
-   "Contractul: câmpurile din DE-302, tipurile lor și ce faci cu evenimentele care nu respectă schema"
-  ],
-  "links": [
-   {
-    "t": "ADR: ce este și șabloane",
-    "u": "https://adr.github.io/",
-    "k": "Tutorial"
-   },
-   {
-    "t": "Mermaid (diagrame în Markdown)",
-    "u": "https://mermaid.js.org/",
-    "k": "Documentație"
-   },
-   {
-    "t": "Kafka: documentație",
-    "u": "https://kafka.apache.org/documentation/",
-    "k": "Documentație"
-   },
-   {
-    "t": "Delta Lake: documentație",
-    "u": "https://docs.delta.io/",
-    "k": "Documentație"
-   },
-   {
-    "t": "JSON Schema: ghid",
-    "u": "https://json-schema.org/learn/getting-started-step-by-step",
-    "k": "Tutorial"
-   }
-  ]
- },
- "p3/s4": {
-  "sub": [
-   "Adaugă serviciile <code>kafka</code> și <code>kafka-ui</code> în <code>docker-compose.yml</code>",
-   "Creează topicurile cu <code>/opt/kafka/bin/kafka-topics.sh --create … --partitions N --config retention.ms=…</code>",
-   "Verifică cu <code>--describe</code>",
-   "Deschide interfața web și găsește topicurile"
-  ],
-  "links": [
-   {
-    "t": "Kafka 4.3: imaginea Docker",
-    "u": "https://kafka.apache.org/43/getting-started/docker/",
-    "k": "Instalare"
-   },
-   {
-    "t": "Kafka: documentație",
-    "u": "https://kafka.apache.org/documentation/",
-    "k": "Documentație"
-   },
-   {
-    "t": "Kafka UI (kafbat)",
-    "u": "https://github.com/kafbat/kafka-ui",
-    "k": "Instalare"
-   }
-  ]
- },
- "p3/s5": {
-  "sub": [
-   "<code>uv add requests-sse confluent-kafka</code>",
-   "Conectează-te cu antetul User-Agent și, dacă există, cu <code>Last-Event-ID</code> din checkpoint",
-   "În callback-ul de livrare actualizezi ultimul ID confirmat; salvezi checkpoint-ul la fiecare N secunde",
-   "Oprire curată: <code>producer.flush()</code> și salvarea checkpoint-ului",
-   "Test: <code>kill</code> procesul, repornește, verifică goluri și duplicate"
-  ],
-  "links": [
-   {
-    "t": "requests-sse (client SSE Python)",
-    "u": "https://pypi.org/project/requests-sse/",
-    "k": "Instalare"
-   },
-   {
-    "t": "confluent-kafka (Python)",
-    "u": "https://docs.confluent.io/kafka-clients/python/current/overview.html",
-    "k": "Documentație"
-   },
-   {
-    "t": "Kafka: producer configs",
-    "u": "https://kafka.apache.org/documentation/#producerconfigs",
-    "k": "Documentație"
-   },
-   {
-    "t": "MediaWiki: EventStreams",
-    "u": "https://www.mediawiki.org/wiki/EventStreams",
-    "k": "Sursă"
-   },
-   {
-    "t": "Wikimedia: politica User-Agent",
-    "u": "https://meta.wikimedia.org/wiki/User-Agent_policy",
-    "k": "Sursă"
-   }
-  ]
- },
- "p3/s6": {
-  "sub": [
-   "Validează cu <code>jsonschema</code> pe o versiune locală a schemei sau cu un model pydantic",
-   "Publică invalidele în DLQ cu antet <code>reject_reason</code>",
-   "Expune contorul (log sau metrică)"
-  ],
-  "links": [
-   {
-    "t": "jsonschema (Python)",
-    "u": "https://python-jsonschema.readthedocs.io/",
-    "k": "Documentație"
-   },
-   {
-    "t": "pydantic",
-    "u": "https://docs.pydantic.dev/latest/",
-    "k": "Documentație"
-   },
-   {
-    "t": "Schema recentchange (JSON Schema)",
-    "u": "https://schema.wikimedia.org/repositories/primary/jsonschema/mediawiki/recentchange/latest.json",
-    "k": "Sursă"
-   }
-  ]
- },
- "p3/s7": {
-  "sub": [
-   "<code>java -version</code> (17 sau mai nou)",
-   "Alege versiunile din tabelul de compatibilitate Delta",
-   "<code>uv add pyspark==… delta-spark==…</code>",
-   "<code>spark_session.py</code> cu <code>configure_spark_with_delta_pip</code> și pachetul <code>spark-sql-kafka-0-10</code>",
-   "Test: scriere și citire în <code>lakehouse/_test</code>"
-  ],
-  "links": [
-   {
-    "t": "Java 17 (Temurin)",
-    "u": "https://adoptium.net/temurin/releases/?version=17",
-    "k": "Instalare"
-   },
-   {
-    "t": "Delta Lake: compatibilitate Spark",
-    "u": "https://docs.delta.io/releases/",
-    "k": "Sursă"
-   },
-   {
-    "t": "Delta Lake: quick start",
-    "u": "https://docs.delta.io/quick-start/",
-    "k": "Tutorial"
-   },
-   {
-    "t": "PySpark (PyPI)",
-    "u": "https://pypi.org/project/pyspark/",
-    "k": "Instalare"
-   },
-   {
-    "t": "delta-spark (PyPI)",
-    "u": "https://pypi.org/project/delta-spark/",
-    "k": "Instalare"
-   },
-   {
-    "t": "Spark: documentație",
-    "u": "https://spark.apache.org/docs/latest/",
-    "k": "Documentație"
-   }
-  ]
- },
- "p3/s8": {
-  "sub": [
-   "<code>spark.readStream.format(\"kafka\")</code> cu <code>subscribe</code> și <code>startingOffsets=earliest</code>",
-   "<code>writeStream.format(\"delta\").option(\"checkpointLocation\", …)</code>",
-   "<code>trigger(processingTime=\"30 seconds\")</code>",
-   "Verifică golurile de offset cu o interogare pe <code>offset</code> și <code>lag()</code>"
-  ],
-  "links": [
-   {
-    "t": "Spark: integrarea cu Kafka (referință 3.5)",
-    "u": "https://spark.apache.org/docs/3.5.7/structured-streaming-kafka-integration.html",
-    "k": "Documentație"
-   },
-   {
-    "t": "Spark: documentație",
-    "u": "https://spark.apache.org/docs/latest/",
-    "k": "Documentație"
-   },
-   {
-    "t": "Delta Lake: documentație",
-    "u": "https://docs.delta.io/",
-    "k": "Documentație"
-   }
-  ]
- },
- "p3/s9": {
-  "sub": [
-   "<code>from_json</code> cu schema contractului",
-   "<code>withWatermark(\"event_time\", \"10 minutes\")</code>",
-   "<code>dropDuplicatesWithinWatermark([\"event_id\"])</code>",
-   "Scrie în <code>lakehouse/silver/recentchange</code>, partiționat pe dată",
-   "Notează în design cât întârzie evenimentele, măsurat ca <code>ingest_time − event_time</code>"
-  ],
-  "links": [
-   {
-    "t": "Deduplicare în streaming (watermark)",
-    "u": "https://docs.databricks.com/aws/en/structured-streaming/deduplication",
-    "k": "Tutorial"
-   },
-   {
-    "t": "Watermarks explicat",
-    "u": "https://docs.databricks.com/aws/en/structured-streaming/watermarks",
-    "k": "Tutorial"
-   },
-   {
-    "t": "Spark: documentație",
-    "u": "https://spark.apache.org/docs/latest/",
-    "k": "Documentație"
-   }
-  ]
- },
- "p3/s10": {
-  "sub": [
-   "<code>groupBy(window(\"event_time\", \"1 minute\"), \"wiki\")</code>",
-   "Scrie în Delta cu <code>foreachBatch</code> și <code>MERGE</code> pe (fereastră, wiki)",
-   "Al doilea job sau aceeași logică pentru ferestrele de 1 oră",
-   "Verificarea batch pe un minut ales"
-  ],
-  "links": [
-   {
-    "t": "Spark: documentație",
-    "u": "https://spark.apache.org/docs/latest/",
-    "k": "Documentație"
-   },
-   {
-    "t": "Delta Lake: documentație",
-    "u": "https://docs.delta.io/",
-    "k": "Documentație"
-   },
-   {
-    "t": "Watermarks explicat",
-    "u": "https://docs.databricks.com/aws/en/structured-streaming/watermarks",
-    "k": "Tutorial"
-   }
-  ]
- },
- "p3/s11": {
-  "sub": [
-   "Adaugă <code>postgres-serving</code> și <code>grafana</code> în Compose",
-   "Tabelul <code>serving.activity_1min</code> cu cheie (window_start, wiki)",
-   "În <code>foreachBatch</code>: <code>INSERT … ON CONFLICT DO UPDATE</code>",
-   "În Grafana adaugă sursa PostgreSQL și construiește panourile; sub fiecare scrie ce decizie susține"
-  ],
-  "links": [
-   {
-    "t": "Grafana în Docker",
-    "u": "https://grafana.com/docs/grafana/latest/setup-grafana/installation/docker/",
-    "k": "Instalare"
-   },
-   {
-    "t": "Grafana: sursa PostgreSQL",
-    "u": "https://grafana.com/docs/grafana/latest/datasources/postgres/",
-    "k": "Documentație"
-   },
-   {
-    "t": "PostgreSQL: INSERT … ON CONFLICT",
-    "u": "https://www.postgresql.org/docs/current/sql-insert.html",
-    "k": "Documentație"
-   },
-   {
-    "t": "psycopg 3",
-    "u": "https://www.psycopg.org/psycopg3/docs/",
-    "k": "Documentație"
-   }
-  ]
- },
- "p3/s12": {
-  "sub": [
-   "Calculează nivelul obișnuit cu o interogare pe <code>serving.activity_1min</code>",
-   "Simulează regula pe istoric pentru câteva valori ale lui k și alege una",
-   "Creează regula în Grafana Alerting",
-   "Configurează contact point-ul și apasă Test"
-  ],
-  "links": [
-   {
-    "t": "Grafana: alerte",
-    "u": "https://grafana.com/docs/grafana/latest/alerting/",
-    "k": "Documentație"
-   },
-   {
-    "t": "Grafana: contact point Telegram",
-    "u": "https://grafana.com/docs/grafana/latest/alerting/configure-notifications/manage-contact-points/integrations/configure-telegram/",
-    "k": "Tutorial"
-   }
-  ]
- },
- "p3/s13": {
-  "sub": [
-   "Adaugă <code>prometheus</code> și <code>kafka-exporter</code> în Compose",
-   "<code>prometheus.yml</code> cu <code>scrape_configs</code> spre exporter",
-   "Sursa Prometheus în Grafana și panourile",
-   "Alerte pe lag și prospețime; testează oprind jobul"
-  ],
-  "links": [
-   {
-    "t": "Prometheus: început rapid",
-    "u": "https://prometheus.io/docs/prometheus/latest/getting_started/",
-    "k": "Instalare"
-   },
-   {
-    "t": "kafka_exporter",
-    "u": "https://github.com/danielqsj/kafka_exporter",
-    "k": "Instalare"
-   },
-   {
-    "t": "Grafana: sursa Prometheus",
-    "u": "https://grafana.com/docs/grafana/latest/datasources/prometheus/",
-    "k": "Documentație"
-   },
-   {
-    "t": "Spark: Web UI",
-    "u": "https://spark.apache.org/docs/latest/web-ui.html",
-    "k": "Documentație"
-   },
-   {
-    "t": "Google SRE: Service Level Objectives",
-    "u": "https://sre.google/sre-book/service-level-objectives/",
-    "k": "Tutorial"
-   }
-  ]
- },
- "p3/s14": {
-  "sub": [
-   "Numără fișierele cu <code>DESCRIBE DETAIL</code>",
-   "Rulează <code>OPTIMIZE</code> și măsoară din nou",
-   "Alege retenția pentru <code>VACUUM</code> și scrie de ce",
-   "Pune pașii într-un DAG zilnic"
-  ],
-  "links": [
-   {
-    "t": "Delta Lake: documentație",
-    "u": "https://docs.delta.io/",
-    "k": "Documentație"
-   },
-   {
-    "t": "Airflow: TaskFlow",
-    "u": "https://airflow.apache.org/docs/apache-airflow/stable/tutorial/taskflow.html",
-    "k": "Tutorial"
-   }
-  ]
- },
- "p3/s15": {
-  "sub": [
-   "Reproduce: o cerere fără User-Agent",
-   "Repară și adaugă testul (de exemplu, un mock de server care verifică antetul)",
-   "Repornește producer-ul cu checkpoint-ul existent",
-   "Verifică golurile pe minute în silver",
-   "Postmortem: Rezumat, Cronologie, Cauză, Ce a mers bine, Acțiuni"
-  ],
-  "links": [
-   {
-    "t": "Incident real: 403 fără User-Agent (Phabricator T402796)",
-    "u": "https://phabricator.wikimedia.org/T402796",
-    "k": "Sursă"
-   },
-   {
-    "t": "Wikimedia: politica User-Agent",
-    "u": "https://meta.wikimedia.org/wiki/User-Agent_policy",
-    "k": "Sursă"
-   },
-   {
-    "t": "Google SRE: postmortem fără vinovați",
-    "u": "https://sre.google/sre-book/postmortem-culture/",
-    "k": "Tutorial"
-   },
-   {
-    "t": "Google SRE: on-call",
-    "u": "https://sre.google/sre-book/being-on-call/",
-    "k": "Tutorial"
-   }
-  ]
- },
- "p3/s16": {
-  "sub": [
-   "Pornește producer-ul cu checkpoint-ul salvat sau cu <code>?since=&lt;ora incidentului&gt;</code>",
-   "Urmărește lag-ul până revine la normal",
-   "Verifică pe minute că nu mai există goluri",
-   "Adaugă <code>restart: unless-stopped</code> și testează cu o repornire",
-   "Notează în runbook fereastra de istoric și cât timp ai la dispoziție"
-  ],
-  "links": [
-   {
-    "t": "MediaWiki: EventStreams",
-    "u": "https://www.mediawiki.org/wiki/EventStreams",
-    "k": "Sursă"
-   },
-   {
-    "t": "Docker Compose",
-    "u": "https://docs.docker.com/compose/",
-    "k": "Documentație"
-   },
-   {
-    "t": "Google SRE: postmortem fără vinovați",
-    "u": "https://sre.google/sre-book/postmortem-culture/",
-    "k": "Tutorial"
-   }
-  ]
- },
- "p3/s17": {
-  "sub": [
-   "Scrie testul care reproduce bug-ul pe un DataFrame mic",
-   "Repară logica",
-   "Job batch: recalculează intervalul din silver și scrie cu <code>replaceWhere</code>",
-   "Compară cu <code>option(\"versionAsOf\", N)</code>",
-   "Mesaj către echipa de cercetare: ce s-a schimbat și de când"
-  ],
-  "links": [
-   {
-    "t": "Delta Lake: documentație",
-    "u": "https://docs.delta.io/",
-    "k": "Documentație"
-   },
-   {
-    "t": "pytest",
-    "u": "https://docs.pytest.org/",
-    "k": "Documentație"
-   }
-  ]
- },
- "p3/s18": {
-  "sub": [
-   "Adaugă un panou cu numărul de evenimente pe versiune de <code>$schema</code>",
-   "Activează <code>mergeSchema</code> la scrierea în silver pentru câmpuri noi",
-   "Pentru tipuri incompatibile: validare și carantină",
-   "Testează ambele cazuri cu evenimente injectate în topicul de test"
-  ],
-  "links": [
-   {
-    "t": "Schema recentchange (JSON Schema)",
-    "u": "https://schema.wikimedia.org/repositories/primary/jsonschema/mediawiki/recentchange/latest.json",
-    "k": "Sursă"
-   },
-   {
-    "t": "Delta Lake: documentație",
-    "u": "https://docs.delta.io/",
-    "k": "Documentație"
-   },
-   {
-    "t": "JSON Schema: ghid",
-    "u": "https://json-schema.org/learn/getting-started-step-by-step",
-    "k": "Tutorial"
-   }
-  ]
- },
- "p3/s19": {
-  "sub": [
-   "Pornește un producer separat, cu <code>since</code> cu câteva ore în urmă, spre un topic de test",
-   "Măsoară debitul (Kafka UI, Prometheus) și latența",
-   "Urmărește CPU și memoria cu <code>docker stats</code> și Spark UI",
-   "Schimbă o setare odată și repetă"
-  ],
-  "links": [
-   {
-    "t": "Spark: tuning",
-    "u": "https://spark.apache.org/docs/latest/tuning.html",
-    "k": "Documentație"
-   },
-   {
-    "t": "Spark: Web UI",
-    "u": "https://spark.apache.org/docs/latest/web-ui.html",
-    "k": "Documentație"
-   },
-   {
-    "t": "docker stats",
-    "u": "https://docs.docker.com/reference/cli/docker/container/stats/",
-    "k": "Documentație"
-   },
-   {
-    "t": "MediaWiki: EventStreams",
-    "u": "https://www.mediawiki.org/wiki/EventStreams",
-    "k": "Sursă"
-   }
-  ]
- },
- "p3/s20": {
-  "sub": [
-   "Creează contul AWS, activează MFA și setează un buget cu alertă",
-   "Instalează Terraform și AWS CLI",
-   "<code>infra/main.tf</code> cu bucket-ul și setările de securitate",
-   "Rolul IAM pentru OIDC din GitHub; workflow-ul cu <code>id-token: write</code>",
-   "<code>terraform destroy</code> la final"
-  ],
-  "links": [
-   {
-    "t": "Terraform: instalare",
-    "u": "https://developer.hashicorp.com/terraform/install",
-    "k": "Instalare"
-   },
-   {
-    "t": "Terraform: aws_s3_bucket",
-    "u": "https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/s3_bucket",
-    "k": "Documentație"
-   },
-   {
-    "t": "AWS CLI: instalare",
-    "u": "https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html",
-    "k": "Instalare"
-   },
-   {
-    "t": "AWS Budgets: creare buget",
-    "u": "https://docs.aws.amazon.com/cost-management/latest/userguide/budgets-create.html",
-    "k": "Documentație"
-   },
-   {
-    "t": "GitHub Actions: OIDC către AWS",
-    "u": "https://docs.github.com/en/actions/how-tos/secure-your-work/security-harden-deployments/oidc-in-aws",
-    "k": "Tutorial"
-   }
-  ]
- },
- "p3/s21": {
-  "sub": [
-   "Pentru fiecare alertă din Grafana, adaugă link-ul spre runbook în descrierea ei",
-   "Scrie catalogul în <code>docs/catalog.md</code>",
-   "Simulează un incident și cronometrează rezolvarea doar din documentație",
-   "Fixează repo-ul pe profilul GitHub"
-  ],
-  "links": [
-   {
-    "t": "Ghid de README",
-    "u": "https://www.makeareadme.com/",
-    "k": "Tutorial"
-   },
-   {
-    "t": "Google SRE: on-call",
-    "u": "https://sre.google/sre-book/being-on-call/",
-    "k": "Tutorial"
-   },
-   {
-    "t": "Google SRE: postmortem fără vinovați",
-    "u": "https://sre.google/sre-book/postmortem-culture/",
-    "k": "Tutorial"
-   },
-   {
-    "t": "Mermaid (diagrame în Markdown)",
-    "u": "https://mermaid.js.org/",
-    "k": "Documentație"
-   }
-  ]
- },
- "env/e1": {
-  "sub": [
-   "Pe macOS: `brew install --cask docker` apoi pornește Docker Desktop; `brew install openjdk@17`",
-   "Verifică: `docker --version`, `docker compose version`, `java -version`"
-  ],
-  "links": [
-   {
-    "t": "Homebrew",
-    "u": "https://brew.sh",
-    "k": "Instalare"
-   },
-   {
-    "t": "Docker Desktop",
-    "u": "https://docs.docker.com/desktop/",
-    "k": "Instalare"
-   },
-   {
-    "t": "Java 17 (Temurin)",
-    "u": "https://adoptium.net/temurin/releases/?version=17",
-    "k": "Instalare"
-   },
-   {
-    "t": "WSL2 pe Windows",
-    "u": "https://learn.microsoft.com/windows/wsl/install",
-    "k": "Instalare"
-   }
-  ]
- },
- "env/e2": {
-  "sub": [
-   "`git config --global user.name \"Numele tău\"` și `git config --global user.email \"email@exemplu.ro\"`",
-   "Creează câte un repo public gol pentru fiecare proiect"
-  ],
-  "links": [
-   {
-    "t": "Git",
-    "u": "https://git-scm.com/downloads",
-    "k": "Instalare"
-   },
-   {
-    "t": "Creare repo pe GitHub",
-    "u": "https://docs.github.com/en/repositories/creating-and-managing-repositories/creating-a-new-repository",
-    "k": "Documentație"
-   }
-  ]
- },
- "env/e3": {
-  "sub": [
-   "Instalează uv, apoi `uv python install 3.12`",
-   "Verifică: `uv --version` și `uv run python --version`"
-  ],
-  "links": [
-   {
-    "t": "uv: instalare",
-    "u": "https://docs.astral.sh/uv/getting-started/installation/",
-    "k": "Instalare"
-   },
-   {
-    "t": "uv: proiecte",
-    "u": "https://docs.astral.sh/uv/guides/projects/",
-    "k": "Documentație"
-   }
-  ]
- },
- "env/e4": {
-  "sub": [
-   "În VS Code instalează extensiile Python, Docker și (pentru Proiectul 2) dbt Power User",
-   "Deschide DBeaver; îl vei conecta la Postgres în Pasul 4"
-  ],
-  "links": [
-   {
-    "t": "VS Code",
-    "u": "https://code.visualstudio.com/download",
-    "k": "Instalare"
-   },
-   {
-    "t": "DBeaver Community",
-    "u": "https://dbeaver.io/download/",
-    "k": "Instalare"
-   },
-   {
-    "t": "Extensia dbt Power User",
-    "u": "https://marketplace.visualstudio.com/items?itemName=innoverio.vscode-dbt-power-user",
-    "k": "Instalare"
-   }
-  ]
- },
- "env/e5": {
-  "sub": [
-   "Docker Desktop → Settings → Resources: Proiectul 1 merge cu 8 GB RAM; pentru Proiectele 2 și 3 alocă cât poți (țintă 16 GB total)",
-   "Spațiu pe disc: lasă cel puțin 30 GB liberi pentru fișierele TLC și tabelele Delta"
-  ],
-  "links": [
-   {
-    "t": "Setări resurse Docker Desktop",
-    "u": "https://docs.docker.com/desktop/settings-and-maintenance/settings/",
-    "k": "Documentație"
-   }
-  ]
- }
+  "p1/s1": {
+    "sub": [
+      "Instalează Docker Desktop și verifică: <code>docker run hello-world</code>",
+      "Instalează uv, apoi <code>uv python install 3.12</code>",
+      "Creează repo-ul pe GitHub și clonează-l: <code>git clone &lt;url&gt;</code>",
+      "<code>uv init --package weather-ingest</code>, apoi commit și push",
+      "GitHub → Settings → Branches: regulă pentru <code>main</code> cu „Require a pull request before merging”",
+      "În <code>WORKLOG.md</code> scrie formatul de standup: Ieri / Azi / Blocaje"
+    ],
+    "links": [
+      {
+        "t": "Docker Desktop",
+        "u": "https://docs.docker.com/desktop/",
+        "k": "Instalare"
+      },
+      {
+        "t": "uv: instalare",
+        "u": "https://docs.astral.sh/uv/getting-started/installation/",
+        "k": "Instalare"
+      },
+      {
+        "t": "uv: proiecte",
+        "u": "https://docs.astral.sh/uv/guides/projects/",
+        "k": "Documentație"
+      },
+      {
+        "t": "Git",
+        "u": "https://git-scm.com/downloads",
+        "k": "Instalare"
+      },
+      {
+        "t": "GitHub: creare repo",
+        "u": "https://docs.github.com/en/repositories/creating-and-managing-repositories/creating-a-new-repository",
+        "k": "Documentație"
+      },
+      {
+        "t": "Branch protection",
+        "u": "https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches",
+        "k": "Documentație"
+      }
+    ],
+    "micro": [
+      [
+        "Deschide pagina Docker Desktop și alege instalatorul pentru sistemul tău.",
+        "Pornește Docker Desktop, așteaptă să fie ready, apoi rulează `docker run hello-world` în terminal."
+      ],
+      [
+        "Instalează uv conform linkului oficial.",
+        "Rulează `uv --version`, apoi `uv python install 3.12` și verifică lista cu `uv python list`."
+      ],
+      [
+        "În GitHub apasă New repository și creează un repo gol pentru weather-ingest.",
+        "Copiază URL-ul HTTPS și rulează `git clone <url>` în terminal; intră în folderul creat."
+      ],
+      [
+        "Din repo rulează `uv init --package weather-ingest` și verifică `pyproject.toml`.",
+        "Adaugă fișierele cu `git add .`, rulează `git commit -m \"Initialize project\"` și `git push`."
+      ],
+      [
+        "În Settings → Branches sau Rulesets creează o regulă pentru main.",
+        "Cere pull request înainte de merge și testează fluxul pe o ramură feature."
+      ],
+      [
+        "Creează `WORKLOG.md` în rădăcina repo-ului.",
+        "Adaugă data și cele trei titluri; completează-le cu progresul real și blocajele."
+      ]
+    ]
+  },
+  "p1/s2": {
+    "sub": [
+      "Citește pagina Historical Weather API: endpoint-ul <code>/v1/archive</code> pe <code>archive-api.open-meteo.com</code>, parametrii <code>latitude</code>, <code>longitude</code>, <code>start_date</code>, <code>end_date</code>",
+      "Alege variabilele zilnice de start: <code>temperature_2m_max</code>, <code>temperature_2m_min</code>, <code>precipitation_sum</code>",
+      "Notează: dacă ceri variabile <code>daily</code>, parametrul <code>timezone</code> e obligatoriu",
+      "Notează întârzierea: ERA5 are date zilnice cu ~5 zile întârziere, iar „Best Match” combină și un model actualizat la 6 ore, deci ultimele zile se pot schimba",
+      "Notează limitele gratuite: sub 10.000 de apeluri pe zi, 5.000 pe oră și 600 pe minut, doar uz necomercial; datele sunt sub CC BY 4.0 (atribuire obligatorie)",
+      "Fă un apel din browser pentru New York pe 2 zile și salvează răspunsul ca exemplu"
+    ],
+    "links": [
+      {
+        "t": "Open-Meteo: Historical Weather API",
+        "u": "https://open-meteo.com/en/docs/historical-weather-api",
+        "k": "Sursă"
+      },
+      {
+        "t": "Open-Meteo: parametri (timezone, daily)",
+        "u": "https://open-meteo.com/en/docs",
+        "k": "Sursă"
+      },
+      {
+        "t": "Open-Meteo: termeni și limite",
+        "u": "https://open-meteo.com/en/terms",
+        "k": "Sursă"
+      },
+      {
+        "t": "Open-Meteo: limitele API-ului gratuit",
+        "u": "https://openmeteo.substack.com/p/weather-data-for-multiple-locations",
+        "k": "Sursă"
+      }
+    ],
+    "micro": [
+      [
+        "Deschide documentația și identifică URL-ul de bază plus endpoint-ul.",
+        "Notează în fișierul de documentație ce reprezintă coordonatele și cele două date."
+      ],
+      [
+        "În documentație caută secțiunea Daily weather variables.",
+        "Selectează cele trei câmpuri de temperatură și precipitații; copiază exact numele lor pentru cerere."
+      ],
+      [
+        "Identifică parametrul timezone în documentație.",
+        "Alege `America/New_York` pentru New York și confirmă că răspunsul conține datele zilnice în fusul ales."
+      ],
+      [
+        "Compară descrierea ERA5 cu cea pentru Best Match.",
+        "Scrie în documentație ce înseamnă întârzierea și de ce reiei ultimele zile la fiecare rulare."
+      ],
+      [
+        "Deschide pagina de termeni; notează limitele și condiția de utilizare.",
+        "Adaugă atribuirea sursei în README și proiectează un buget de cereri sub limite."
+      ],
+      [
+        "Configurează coordonatele New York și un interval istoric de două zile în URL.",
+        "Deschide URL-ul; salvează JSON-ul brut în `docs/sample_response.json` și verifică structura daily."
+      ]
+    ]
+  },
+  "p1/s3": {
+    "sub": [
+      "<code>docker-compose.yml</code>: serviciul <code>postgres</code>, port 5432, volum numit, variabile din <code>.env</code> (nu pune <code>.env</code> în Git; pune <code>.env.example</code>)",
+      "<code>docker compose up -d</code>, apoi conectează-te din DBeaver",
+      "<code>sql/001_schemas.sql</code>: <code>raw</code>, <code>core</code>, <code>meta</code>",
+      "<code>raw.api_response(run_id, location_id, requested_at, url, payload jsonb)</code>",
+      "<code>core.daily_weather(location_id, obs_date, temp_max_c, temp_min_c, precip_mm, source_model, loaded_at, run_id, PRIMARY KEY(location_id, obs_date))</code>",
+      "<code>meta.pipeline_run(run_id, started_at, finished_at, status, rows_in, rows_upserted, error)</code>",
+      "Ramură <code>feature/DE-103-schema</code>, commit, PR cu descrierea „Ce / De ce / Cum am testat”"
+    ],
+    "links": [
+      {
+        "t": "Imaginea postgres (Docker Hub)",
+        "u": "https://hub.docker.com/_/postgres",
+        "k": "Instalare"
+      },
+      {
+        "t": "Docker Compose",
+        "u": "https://docs.docker.com/compose/",
+        "k": "Documentație"
+      },
+      {
+        "t": "PostgreSQL: constrângeri",
+        "u": "https://www.postgresql.org/docs/current/ddl-constraints.html",
+        "k": "Documentație"
+      },
+      {
+        "t": "DBeaver Community",
+        "u": "https://dbeaver.io/download/",
+        "k": "Instalare"
+      },
+      {
+        "t": "GitHub: pull requests",
+        "u": "https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/proposing-changes-to-your-work-with-pull-requests/about-pull-requests",
+        "k": "Documentație"
+      },
+      {
+        "t": "Conventional Commits",
+        "u": "https://www.conventionalcommits.org/",
+        "k": "Documentație"
+      }
+    ],
+    "micro": [
+      [
+        "Creează `docker-compose.yml` cu imaginea PostgreSQL, port și un volum persistent.",
+        "Mută userul, parola și baza în `.env`; adaugă `.env` în `.gitignore` și șablonul în `.env.example`."
+      ],
+      [
+        "Din rădăcina repo-ului rulează `docker compose up -d` și `docker compose ps`.",
+        "În DBeaver creează conexiunea PostgreSQL cu localhost:5432 și valorile locale din `.env`; testează conexiunea."
+      ],
+      [
+        "Creează folderul `sql` și fișierul `001_schemas.sql`.",
+        "Scrie trei instrucțiuni `CREATE SCHEMA IF NOT EXISTS`, rulează-le și verifică în DBeaver."
+      ],
+      [
+        "În schema raw creează tabelul cu UUID, locație, moment, URL și coloană `jsonb`.",
+        "Verifică tipurile și că payload-ul poate reține răspunsul integral, înainte de transformare."
+      ],
+      [
+        "Definește tipurile coloanelor zilnice și cheia compusă pe locație și dată.",
+        "Rulează DDL și încearcă două rânduri cu aceeași cheie în baza de test; verifică respingerea duplicatului."
+      ],
+      [
+        "Creează tabelul de metadate cu run_id, momentele și câmpurile de status, contori și eroare.",
+        "Verifică dacă o rulare poate fi urmărită de la început până la succes sau eșec."
+      ],
+      [
+        "Rulează `git switch -c feature/DE-103-schema`, adaugă DDL și commit.",
+        "Împinge ramura, deschide PR și atașează rezultatele verificărilor înainte de merge."
+      ]
+    ]
+  },
+  "p1/s4": {
+    "sub": [
+      "<code>uv add requests psycopg[binary] python-dotenv pyyaml</code>",
+      "Construiește parametrii: <code>daily=temperature_2m_max,temperature_2m_min,precipitation_sum</code>, <code>timezone</code> din config",
+      "Folosește o <code>Session</code> cu <code>Retry</code> din urllib3 (status 429, 500, 502, 503, 504) și <code>timeout=30</code>",
+      "Apelează <code>raise_for_status()</code>; la 4xx (în afară de 429) nu reîncerca",
+      "Inserează răspunsul ca <code>jsonb</code> cu <code>run_id</code> (un UUID per rulare)",
+      "PR mic, doar pentru client"
+    ],
+    "links": [
+      {
+        "t": "requests",
+        "u": "https://requests.readthedocs.io/",
+        "k": "Documentație"
+      },
+      {
+        "t": "urllib3 Retry",
+        "u": "https://urllib3.readthedocs.io/en/stable/reference/urllib3.util.html#urllib3.util.Retry",
+        "k": "Documentație"
+      },
+      {
+        "t": "tenacity (reîncercări)",
+        "u": "https://tenacity.readthedocs.io/",
+        "k": "Documentație"
+      },
+      {
+        "t": "Open-Meteo: Historical Weather API",
+        "u": "https://open-meteo.com/en/docs/historical-weather-api",
+        "k": "Sursă"
+      },
+      {
+        "t": "psycopg 3",
+        "u": "https://www.psycopg.org/psycopg3/docs/",
+        "k": "Documentație"
+      }
+    ],
+    "micro": [
+      [
+        "Din repo rulează comanda `uv add requests psycopg[binary] python-dotenv pyyaml` (citează pachetul dacă shell-ul o cere).",
+        "Verifică `pyproject.toml` și `uv.lock`, apoi testează importurile cu Python din uv."
+      ],
+      [
+        "În client creează un dicționar cu parametrii API și lista daily separată prin virgulă.",
+        "Încarcă timezone și coordonatele din config; inspectează URL-ul pregătit pentru a confirma câmpurile."
+      ],
+      [
+        "Construiește `Retry` cu statusurile tranzitorii și backoff, apoi montează `HTTPAdapter` pe Session.",
+        "Pasează timeout=30 apelului GET și testează că un răspuns temporar poate fi reluat."
+      ],
+      [
+        "După GET, apelează `response.raise_for_status()` înainte de JSON.",
+        "Testează răspunsuri simulate 400 și 429: eroarea permanentă nu trebuie reluată."
+      ],
+      [
+        "Generează `uuid.uuid4()` o dată la începutul rulării.",
+        "Folosește `psycopg` cu parametri și adaptor JSONB pentru payload; confirmă run_id și JSON în raw."
+      ],
+      [
+        "Comite doar clientul, configurarea și testele aferente.",
+        "Deschide PR și descrie ce ai testat cu răspunsurile simulate, fără secrete."
+      ]
+    ]
+  },
+  "p1/s5": {
+    "sub": [
+      "Combină vectorii pe poziție (<code>zip</code>) într-o listă de dicționare",
+      "Verifică <code>daily_units</code>: <code>°C</code> pentru temperaturi, <code>mm</code> pentru precipitații",
+      "Convertește textul <code>time</code> în <code>date</code>",
+      "Scrie funcția în <code>src/weather_ingest/transform.py</code>"
+    ],
+    "links": [
+      {
+        "t": "Open-Meteo: Historical Weather API",
+        "u": "https://open-meteo.com/en/docs/historical-weather-api",
+        "k": "Sursă"
+      },
+      {
+        "t": "pydantic",
+        "u": "https://docs.pydantic.dev/latest/",
+        "k": "Documentație"
+      }
+    ],
+    "micro": [
+      [
+        "Accesează dicționarul `daily` și extrage vectorii time, max, min și precipitații.",
+        "Verifică lungimi egale înainte de `zip`; creează câte un dicționar pentru fiecare dată."
+      ],
+      [
+        "Citește valorile din `daily_units` pentru fiecare câmp.",
+        "Compară cu unitățile așteptate; dacă diferă, respinge datele cu un mesaj explicit."
+      ],
+      [
+        "Pentru fiecare valoare `time` folosește conversia ISO la `date`, de exemplu `date.fromisoformat`.",
+        "Verifică tipul rezultat și testează o dată invalidă."
+      ],
+      [
+        "Creează `src/weather_ingest/transform.py` cu o funcție fără acces la rețea sau DB.",
+        "Apeleaz-o pe JSON-ul de exemplu și verifică lista de rânduri rezultate."
+      ]
+    ]
+  },
+  "p1/s6": {
+    "sub": [
+      "Scrie <code>load.py</code> cu upsert pe toate coloanele de valori, <code>loaded_at = now()</code>",
+      "Deschide rândul din <code>meta.pipeline_run</code> la început și închide-l la final (inclusiv pe ramura de eroare)",
+      "Rulează de 3 ori și verifică numărul de rânduri",
+      "Provoacă o eroare (parolă greșită) și verifică statusul <code>failed</code>"
+    ],
+    "links": [
+      {
+        "t": "PostgreSQL: INSERT … ON CONFLICT",
+        "u": "https://www.postgresql.org/docs/current/sql-insert.html",
+        "k": "Documentație"
+      },
+      {
+        "t": "psycopg: tranzacții",
+        "u": "https://www.psycopg.org/psycopg3/docs/basic/transactions.html",
+        "k": "Documentație"
+      }
+    ],
+    "micro": [
+      [
+        "Creează un INSERT parametrizat cu cheie (location_id, obs_date).",
+        "Adaugă `ON CONFLICT ... DO UPDATE` și actualizează valorile și metadatele; testează pe o bază locală."
+      ],
+      [
+        "Inserează status running și commit înaintea operației principale.",
+        "În try/except/finally setează succes sau failed, timestamp și eroare; folosește o conexiune validă pentru log dacă prima a eșuat."
+      ],
+      [
+        "Rulează aceeași încărcare de trei ori cu aceleași date.",
+        "După fiecare, execută `SELECT count(*)` pe același interval; verifică că numărul nu crește."
+      ],
+      [
+        "Simulează o parolă greșită în configurația locală de test, fără să schimbi secretele reale.",
+        "Confirmă eroarea și că eșecul este raportat; dacă baza e inaccesibilă, consultă și logul de aplicație."
+      ]
+    ]
+  },
+  "p1/s7": {
+    "sub": [
+      "Adaugă <code>argparse</code>: <code>--mode daily|backfill</code>, <code>--start</code>, <code>--end</code>",
+      "Generează intervalele lunare și fă un apel per locație per lună",
+      "Calculează apelurile: locații × luni; ține-le mult sub 600 pe minut (de exemplu, o pauză de 1 secundă)",
+      "Rulează și verifică: <code>SELECT location_id, extract(year from obs_date), count(*) FROM core.daily_weather GROUP BY 1,2</code>"
+    ],
+    "links": [
+      {
+        "t": "argparse",
+        "u": "https://docs.python.org/3/library/argparse.html",
+        "k": "Documentație"
+      },
+      {
+        "t": "Open-Meteo: limitele API-ului gratuit",
+        "u": "https://openmeteo.substack.com/p/weather-data-for-multiple-locations",
+        "k": "Sursă"
+      },
+      {
+        "t": "Open-Meteo: Historical Weather API",
+        "u": "https://open-meteo.com/en/docs/historical-weather-api",
+        "k": "Sursă"
+      }
+    ],
+    "micro": [
+      [
+        "Definește argumentele mode, start și end în `argparse` și acceptă numai modurile permise.",
+        "Validează formatul și ordinea datelor; afișează mesaj clar când lipsesc argumentele pentru backfill."
+      ],
+      [
+        "Împarte intervalul cerut pe luni, inclusiv capetele parțiale.",
+        "Pentru fiecare locație și lună apelează clientul, transformă și încarcă prin aceeași cale."
+      ],
+      [
+        "Calculează numărul total de cereri înainte de execuție.",
+        "Adaugă pauză și monitorizează contoarele de apeluri; oprește la limita internă."
+      ],
+      [
+        "Rulează backfill cu un interval scurt înainte de cel mare.",
+        "Execută interogarea din task; compară datele și rândurile cu intervalul așteptat."
+      ]
+    ]
+  },
+  "p1/s8": {
+    "sub": [
+      "Parametrizează fereastra în config (<code>window_days: 10</code>)",
+      "Compară valorile vechi cu cele noi (de exemplu cu <code>RETURNING</code> și <code>xmax</code>, sau un hash pe valori) și loghează câte s-au schimbat",
+      "Notează în <code>docs/source-notes.md</code> cât de des se schimbă valorile, din ce observi tu"
+    ],
+    "links": [
+      {
+        "t": "Open-Meteo: Historical Weather API",
+        "u": "https://open-meteo.com/en/docs/historical-weather-api",
+        "k": "Sursă"
+      },
+      {
+        "t": "PostgreSQL: INSERT … ON CONFLICT",
+        "u": "https://www.postgresql.org/docs/current/sql-insert.html",
+        "k": "Documentație"
+      }
+    ],
+    "micro": [
+      [
+        "Adaugă `window_days: 10` în YAML și încarcă valoarea în aplicație.",
+        "Calculează începutul și sfârșitul ferestrei și testează schimbarea la alt număr pozitiv."
+      ],
+      [
+        "Compară valorile business vechi cu cele noi înainte de actualizare, folosind cheile.",
+        "Contorizează numai rândurile cu valori schimbate, separat de inserări, și salvează numărul în log."
+      ],
+      [
+        "Rulează încărcările repetate și strânge numărul de modificări observat.",
+        "Scrie observațiile datate în `docs/source-notes.md`, fără să inventezi un procent."
+      ]
+    ]
+  },
+  "p1/s9": {
+    "sub": [
+      "Scrie <code>quality.py</code> cu câte o funcție SQL per regulă",
+      "Completitudinea: generează zilele cu <code>generate_series</code> și caută golurile cu <code>LEFT JOIN</code>",
+      "Scrie rezultatul fiecărei reguli în log și în <code>meta.pipeline_run</code>",
+      "Strică intenționat un rând și verifică dacă jobul pică"
+    ],
+    "links": [
+      {
+        "t": "PostgreSQL: funcții fereastră",
+        "u": "https://www.postgresql.org/docs/current/functions-window.html",
+        "k": "Documentație"
+      },
+      {
+        "t": "Python logging HOWTO",
+        "u": "https://docs.python.org/3/howto/logging.html",
+        "k": "Tutorial"
+      }
+    ],
+    "micro": [
+      [
+        "Pentru fiecare regulă de calitate scrie o interogare care identifică încălcările.",
+        "Împachetează-le în funcții care întorc numărul de erori și un status."
+      ],
+      [
+        "Generează datele așteptate pe interval cu `generate_series` pentru fiecare locație.",
+        "Fă LEFT JOIN cu observațiile pe locație și dată; rândurile fără corespondent sunt zile lipsă."
+      ],
+      [
+        "Scrie numele regulii, numărul de încălcări și run_id în log.",
+        "Actualizează statusul și metadatele rulării conform pragului; nu ascunde eșecul."
+      ],
+      [
+        "Într-o bază de test creează o observație invalidă sau șterge o zi.",
+        "Rulează verificările, confirmă status failed și restaurează datele de test."
+      ]
+    ]
+  },
+  "p1/s10": {
+    "sub": [
+      "<code>uv add --dev pytest ruff</code>",
+      "<code>tests/test_transform.py</code> citește <code>docs/sample_response.json</code>",
+      "<code>tests/test_load.py</code>: încarcă de două ori, verifică numărul de rânduri",
+      "<code>.github/workflows/ci.yml</code> cu <code>services: postgres</code>",
+      "În regula de branch protection, bifează „Require status checks to pass”"
+    ],
+    "links": [
+      {
+        "t": "pytest: getting started",
+        "u": "https://docs.pytest.org/en/stable/getting-started.html",
+        "k": "Tutorial"
+      },
+      {
+        "t": "ruff",
+        "u": "https://docs.astral.sh/ruff/",
+        "k": "Documentație"
+      },
+      {
+        "t": "GitHub Actions",
+        "u": "https://docs.github.com/en/actions",
+        "k": "Documentație"
+      },
+      {
+        "t": "GitHub Actions: service containers",
+        "u": "https://docs.github.com/en/actions/using-containerized-services/about-service-containers",
+        "k": "Documentație"
+      },
+      {
+        "t": "Branch protection",
+        "u": "https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches",
+        "k": "Documentație"
+      }
+    ],
+    "micro": [
+      [
+        "Adaugă pytest și ruff ca dependențe de dezvoltare cu uv.",
+        "Verifică `uv run pytest --version` și `uv run ruff check .`."
+      ],
+      [
+        "Creează `tests/test_transform.py` și încarcă fixture-ul JSON cu `json.load`.",
+        "Testează numărul de rânduri, tipurile și unitățile, inclusiv un caz invalid."
+      ],
+      [
+        "Pregătește baza de test și un set fix de date demonstrative.",
+        "Apelează încărcarea de două ori și folosește assert pentru număr, chei și valorile actualizate."
+      ],
+      [
+        "Creează workflow YAML cu checkout, uv, serviciu Postgres și healthcheck.",
+        "Rulează `uv sync`, migrațiile, `uv run ruff check .` și `uv run pytest`."
+      ],
+      [
+        "După o rulare CI reușită, selectează numele check-ului în regula de protecție.",
+        "Deschide un PR de test și verifică că merge-ul e blocat când check-ul pică."
+      ]
+    ]
+  },
+  "p1/s11": {
+    "sub": [
+      "Variantă A, cron local: <code>crontab -e</code>, cu calea completă spre uv; verifică expresia pe crontab.guru",
+      "Variantă B, GitHub Actions: <code>on: schedule</code> cu expresie în UTC, baza într-un Postgres găzduit, secretele în GitHub Secrets",
+      "Configurează <code>logging</code> cu format care include <code>run_id</code>",
+      "Scrie în README la ce oră rulează în UTC și în ora locală"
+    ],
+    "links": [
+      {
+        "t": "crontab.guru",
+        "u": "https://crontab.guru/",
+        "k": "Unealtă"
+      },
+      {
+        "t": "GitHub Actions: evenimentul schedule",
+        "u": "https://docs.github.com/en/actions/writing-workflows/choosing-when-your-workflow-runs/events-that-trigger-workflows#schedule",
+        "k": "Documentație"
+      },
+      {
+        "t": "Python logging HOWTO",
+        "u": "https://docs.python.org/3/howto/logging.html",
+        "k": "Tutorial"
+      }
+    ],
+    "micro": [
+      [
+        "Verifică pe sistem calea cu `which uv` și folderul absolut al proiectului.",
+        "În `crontab -e` definește intervalul și comanda cu `cd`, apoi verifică logul execuției."
+      ],
+      [
+        "Decide programul în UTC și configurează `schedule` plus `workflow_dispatch` în YAML.",
+        "Configurează conectarea la Postgres găzduit folosind Secrets, apoi testează manual workflow-ul."
+      ],
+      [
+        "Configurează `logging` cu timestamp, nivel, mesaj și run_id.",
+        "Rulează o încărcare, caută toate mesajele asociate aceluiași ID și verifică logarea erorilor."
+      ],
+      [
+        "Notează expresia de programare și ora UTC în README.",
+        "Convertește în ora locală, menționează efectul orei de vară dacă există și descrie lansarea manuală."
+      ]
+    ]
+  },
+  "p1/s12": {
+    "sub": [
+      "Citește eroarea din <code>meta.pipeline_run</code>, nu doar codul de ieșire",
+      "Scrie un mesaj scurt pentru analistă: impact, ce faci, când revii",
+      "Adaugă un contor de apeluri (tabel <code>meta.api_calls</code> pe zi) și o limită proprie sub cea oficială",
+      "Testează cu un mock care întoarce eroarea de limită",
+      "Postmortem: Rezumat, Cronologie, Cauză, Ce a mers bine, Acțiuni (cu responsabil)"
+    ],
+    "links": [
+      {
+        "t": "Open-Meteo: termeni și limite",
+        "u": "https://open-meteo.com/en/terms",
+        "k": "Sursă"
+      },
+      {
+        "t": "Google SRE: postmortem fără vinovați",
+        "u": "https://sre.google/sre-book/postmortem-culture/",
+        "k": "Tutorial"
+      },
+      {
+        "t": "Google SRE: on-call",
+        "u": "https://sre.google/sre-book/being-on-call/",
+        "k": "Tutorial"
+      }
+    ],
+    "micro": [
+      [
+        "Găsește ultima rulare failed folosind started_at și run_id.",
+        "Citește mesajul concret, contorul și momentul eșecului; corelează cu logul API."
+      ],
+      [
+        "Descrie ce interval sau locații nu au ajuns la analistă.",
+        "Precizează acțiunea de remediere și când trimiți următoarea actualizare; nu promite rezultat nemăsurat."
+      ],
+      [
+        "Creează tabelul de contorizare cu data și numărul de apeluri.",
+        "Verifică limita înainte de trimitere, incrementează contorul și raportează depășirea controlat."
+      ],
+      [
+        "Înlocuiește clientul HTTP într-un test cu un mock care întoarce status de limitare.",
+        "Verifică pauza/retry-ul permis și oprirea la limita internă, fără apeluri reale excesive."
+      ],
+      [
+        "Scrie cronologia pe baza logurilor și cauza verificată.",
+        "Adaugă măsuri preventive, responsabil și dovada testării, apoi revizuiește documentul."
+      ]
+    ]
+  },
+  "p1/s13": {
+    "sub": [
+      "<code>sql/004_add_wind.sql</code>: <code>ALTER TABLE core.daily_weather ADD COLUMN wind_max_kmh numeric</code>",
+      "Actualizează lista <code>daily</code> și maparea în <code>to_rows</code>",
+      "Rulează backfill-ul din DE-107 (upsert-ul completează coloana)",
+      "Actualizează <code>docs/data-contract.md</code> și testul"
+    ],
+    "links": [
+      {
+        "t": "PostgreSQL: ALTER TABLE",
+        "u": "https://www.postgresql.org/docs/current/sql-altertable.html",
+        "k": "Documentație"
+      },
+      {
+        "t": "Open-Meteo: Historical Weather API",
+        "u": "https://open-meteo.com/en/docs/historical-weather-api",
+        "k": "Sursă"
+      }
+    ],
+    "micro": [
+      [
+        "Creează migrația SQL și adaugă coloana nullable `wind_max_kmh` în tabelul core.",
+        "Rulează migrația pe baza de test și confirmă tipul și existența coloanei."
+      ],
+      [
+        "Adaugă variabila de vânt documentată în cererea daily și verifică unitatea km/h.",
+        "Mapează vectorul în rânduri, modifică upsert-ul și testează valorile lipsă."
+      ],
+      [
+        "Alege intervalul care trebuie completat și rulează backfill cu argumentele corecte.",
+        "Verifică numărul de valori non-null din noua coloană și că numărul de chei nu crește."
+      ],
+      [
+        "Actualizează contractul cu nume, tip, unitate, semnificație și regula null.",
+        "Adaugă test pentru noua coloană și confirmă că testele vechi trec."
+      ]
+    ]
+  },
+  "p1/s14": {
+    "sub": [
+      "Creează view-urile cu <code>CREATE VIEW mart.…</code> și funcții fereastră pentru medii",
+      "Adaugă Metabase în Docker Compose; în Compose, host-ul bazei e numele serviciului",
+      "Sub fiecare grafic scrie ce decizie susține",
+      "Scrie runbook-ul pe scenariile din DE-112 și DE-113",
+      "Fixează repo-ul pe profilul GitHub"
+    ],
+    "links": [
+      {
+        "t": "PostgreSQL: CREATE VIEW",
+        "u": "https://www.postgresql.org/docs/current/sql-createview.html",
+        "k": "Documentație"
+      },
+      {
+        "t": "Metabase în Docker",
+        "u": "https://www.metabase.com/docs/latest/installation-and-operation/running-metabase-on-docker",
+        "k": "Instalare"
+      },
+      {
+        "t": "Metabase: conectare la PostgreSQL",
+        "u": "https://www.metabase.com/docs/latest/databases/connections/postgresql",
+        "k": "Documentație"
+      },
+      {
+        "t": "Metabase: dashboards",
+        "u": "https://www.metabase.com/docs/latest/dashboards/introduction",
+        "k": "Documentație"
+      },
+      {
+        "t": "Ghid de README",
+        "u": "https://www.makeareadme.com/",
+        "k": "Tutorial"
+      },
+      {
+        "t": "Mermaid (diagrame în Markdown)",
+        "u": "https://mermaid.js.org/",
+        "k": "Documentație"
+      }
+    ],
+    "micro": [
+      [
+        "Creează schema mart și view-uri cu indicatorii solicitați de analist.",
+        "Folosește funcții window cu partiționare pe locație și ordonare după dată; compară un interval calculat manual."
+      ],
+      [
+        "Adaugă serviciul Metabase și pornește Compose.",
+        "În Metabase conectează PostgreSQL prin numele serviciului și verifică view-urile din mart."
+      ],
+      [
+        "Alege câte un indicator și un tip de grafic care răspunde unei întrebări.",
+        "Adaugă descrierea deciziei susținute și verifică filtrarea intervalului."
+      ],
+      [
+        "Scrie simptome, interogări de diagnostic, pași de remediere și verificare pentru cele două incidente.",
+        "Simulează un incident în mediul de test și parcurge runbook-ul."
+      ],
+      [
+        "Verifică README, diagrama, CI, instrucțiunile de pornire și postmortem-urile.",
+        "În profilul GitHub folosește Customize your pins și selectează repo-ul."
+      ]
+    ]
+  },
+  "p2/s1": {
+    "sub": [
+      "Citește pagina TLC Trip Record Data: format Parquet, publicare lunară, întârziere de ~2 luni",
+      "Definește: <code>curse_pe_zi</code>, <code>tarif_mediu</code>, <code>procent_bacsis</code> (doar plăți cu card, unde bacșișul e înregistrat; verifică în dicționar), <code>curse_aeroport</code>",
+      "Alege coloana de timp: <code>tpep_pickup_datetime</code>, în ora locală New York",
+      "Trimite întrebările deschise și notează răspunsurile ca decizii"
+    ],
+    "links": [
+      {
+        "t": "NYC TLC: Trip Record Data",
+        "u": "https://www.nyc.gov/site/tlc/about/tlc-trip-record-data.page",
+        "k": "Sursă"
+      },
+      {
+        "t": "Dicționar de date Yellow Taxi (PDF)",
+        "u": "https://www.nyc.gov/assets/tlc/downloads/pdf/data_dictionary_trip_records_yellow.pdf",
+        "k": "Sursă"
+      },
+      {
+        "t": "Trip Record User Guide (PDF)",
+        "u": "https://www.nyc.gov/assets/tlc/downloads/pdf/trip_record_user_guide.pdf",
+        "k": "Sursă"
+      }
+    ],
+    "micro": [
+      [
+        "Deschide pagina TLC și găsește sursa Yellow Taxi.",
+        "Notează formatul, periodicitatea și disponibilitatea lunilor în `docs/source-notes.md`."
+      ],
+      [
+        "Deschide dicționarul de date și identifică coloanele relevante.",
+        "Pentru fiecare metrică scrie formula, filtrele, granularitatea și unitatea în `docs/metrics.md`."
+      ],
+      [
+        "Identifică `tpep_pickup_datetime` în schemă.",
+        "Verifică tipul și documentează că agregarea pe zi folosește ora locală New York."
+      ],
+      [
+        "Listează ambiguitățile într-un document: ce include o cursă validă, ce e aeroport și care plăți intră în calcul.",
+        "Obține sau formulează decizia explicită înainte de implementare."
+      ]
+    ]
+  },
+  "p2/s2": {
+    "sub": [
+      "Descarcă o lună: <code>https://d37ci6vzurychx.cloudfront.net/trip-data/yellow_tripdata_2024-01.parquet</code>",
+      "<code>uv add duckdb jupyterlab</code>, apoi <code>uv run jupyter lab</code>",
+      "<code>DESCRIBE SELECT * FROM 'yellow_tripdata_2024-01.parquet'</code>",
+      "<code>SUMMARIZE SELECT * FROM '…parquet'</code> pentru nuluri, minime, maxime",
+      "Numără anomaliile cu <code>count(*) FILTER (WHERE …)</code>",
+      "Compară schema cu o lună din 2025 (coloana <code>cbd_congestion_fee</code> există din 2025)"
+    ],
+    "links": [
+      {
+        "t": "NYC TLC: Trip Record Data",
+        "u": "https://www.nyc.gov/site/tlc/about/tlc-trip-record-data.page",
+        "k": "Sursă"
+      },
+      {
+        "t": "TLC: Working With Parquet (PDF)",
+        "u": "https://www.nyc.gov/assets/tlc/downloads/pdf/working_parquet_format.pdf",
+        "k": "Sursă"
+      },
+      {
+        "t": "DuckDB: instalare",
+        "u": "https://duckdb.org/docs/installation/",
+        "k": "Instalare"
+      },
+      {
+        "t": "DuckDB: citire Parquet",
+        "u": "https://duckdb.org/docs/stable/data/parquet/overview",
+        "k": "Documentație"
+      },
+      {
+        "t": "Jupyter",
+        "u": "https://jupyter.org/install",
+        "k": "Instalare"
+      }
+    ],
+    "micro": [
+      [
+        "Copiază URL-ul din task și descarcă fișierul în folderul de lucru.",
+        "Verifică extensia, mărimea și că DuckDB îl poate deschide."
+      ],
+      [
+        "Adaugă duckdb și jupyterlab în mediul uv.",
+        "Pornește JupyterLab, creează un notebook și testează `import duckdb`."
+      ],
+      [
+        "Execută DESCRIBE în DuckDB cu calea reală către Parquet.",
+        "Salvează numele și tipurile coloanelor în notebook."
+      ],
+      [
+        "Rulează SUMMARIZE pe fișierul descărcat.",
+        "Identifică nuluri și extreme; notează observațiile, nu corecta încă datele."
+      ],
+      [
+        "Scrie câte un `count(*) FILTER (WHERE condiție)` pentru valori negative, dată lipsă sau interval imposibil.",
+        "Calculează totalul, apoi proporția și notează regulile validate."
+      ],
+      [
+        "Descarcă o lună disponibilă din 2025.",
+        "Compară numele și tipurile de coloane cu 2024 și consemnează diferențele observate."
+      ]
+    ]
+  },
+  "p2/s3": {
+    "sub": [
+      "Desenează diagrama (Mermaid în Markdown sau draw.io)",
+      "Scrie granularitatea fiecărui tabel într-o propoziție",
+      "Strategia: o partiție = o lună de plecare; reîncărcarea unei luni îi înlocuiește complet partiția",
+      "ADR-urile în <code>docs/adr/0001-…md</code>: Context, Decizie, Alternative, Consecințe"
+    ],
+    "links": [
+      {
+        "t": "Kimball: modelare dimensională",
+        "u": "https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/",
+        "k": "Tutorial"
+      },
+      {
+        "t": "ADR: ce este și șabloane",
+        "u": "https://adr.github.io/",
+        "k": "Tutorial"
+      },
+      {
+        "t": "Mermaid (diagrame în Markdown)",
+        "u": "https://mermaid.js.org/",
+        "k": "Documentație"
+      },
+      {
+        "t": "draw.io",
+        "u": "https://www.drawio.com/",
+        "k": "Unealtă"
+      },
+      {
+        "t": "dbt: ghid de structurare",
+        "u": "https://docs.getdbt.com/best-practices/how-we-structure/1-guide-overview",
+        "k": "Tutorial"
+      }
+    ],
+    "micro": [
+      [
+        "Listează sursa, zona raw, staging, mart, serving și dashboard.",
+        "Conectează-le cu săgeți și notează formatul datelor și actorul care orchestrează."
+      ],
+      [
+        "Pentru fiecare tabel scrie ce reprezintă un singur rând.",
+        "Verifică dacă cheia de identificare respectă granularitatea."
+      ],
+      [
+        "Definește coloana trip_month derivată din data plecării.",
+        "Descrie cum ștergi și reconstruiești numai luna cerută, păstrând celelalte luni."
+      ],
+      [
+        "Creează folderul `docs/adr` și fișiere numerotate.",
+        "Pentru fiecare alegere notează contextul, opțiunile, motivul și compromisurile."
+      ]
+    ]
+  },
+  "p2/s4": {
+    "sub": [
+      "Descarcă <code>docker-compose.yaml</code> din documentația oficială Airflow",
+      "Creează <code>.env</code> cu <code>AIRFLOW_UID</code>",
+      "Adaugă un volum pentru <code>./lake</code> în secțiunea comună a serviciilor",
+      "<code>Dockerfile</code>: <code>FROM apache/airflow:&lt;versiunea din compose&gt;</code> + <code>pip install duckdb dbt-duckdb</code>",
+      "<code>docker compose build</code>, <code>docker compose up airflow-init</code>, <code>docker compose up -d</code>"
+    ],
+    "links": [
+      {
+        "t": "Airflow: Docker Compose oficial",
+        "u": "https://airflow.apache.org/docs/apache-airflow/stable/howto/docker-compose/index.html",
+        "k": "Instalare"
+      },
+      {
+        "t": "Docker Compose",
+        "u": "https://docs.docker.com/compose/",
+        "k": "Documentație"
+      },
+      {
+        "t": "Docker Desktop",
+        "u": "https://docs.docker.com/desktop/",
+        "k": "Instalare"
+      }
+    ],
+    "micro": [
+      [
+        "Deschide ghidul oficial pentru Compose și salvează fișierul versiunii alese.",
+        "Verifică serviciile, porturile și cerințele înainte de pornire."
+      ],
+      [
+        "Creează `.env` local și setează AIRFLOW_UID conform ghidului sistemului.",
+        "Adaugă `.env` în `.gitignore` și verifică permisiunile folderelor montate."
+      ],
+      [
+        "Adaugă montarea `./lake` într-o cale identică a containerelor Airflow.",
+        "Creează folderul local și verifică dacă un worker îl poate citi și scrie."
+      ],
+      [
+        "Pornește de la aceeași versiune de imagine ca în Compose.",
+        "Adaugă dependențele în Dockerfile și configurează Compose să construiască imaginea."
+      ],
+      [
+        "Construiește imaginile, rulează `airflow-init` și pornește serviciile.",
+        "Verifică `docker compose ps`, logurile și interfața Airflow."
+      ]
+    ]
+  },
+  "p2/s5": {
+    "sub": [
+      "URL-ul: <code>https://d37ci6vzurychx.cloudfront.net/trip-data/yellow_tripdata_YYYY-MM.parquet</code>",
+      "<code>requests.head(url, timeout=30)</code>: citește <code>ETag</code> și <code>Content-Length</code>",
+      "Descarcă în streaming (<code>stream=True</code>) într-un fișier <code>.part</code>, apoi redenumește",
+      "Numără rândurile cu DuckDB și scrie-le în manifest",
+      "Rulează de două ori: a doua oară nu se descarcă nimic"
+    ],
+    "links": [
+      {
+        "t": "NYC TLC: Trip Record Data",
+        "u": "https://www.nyc.gov/site/tlc/about/tlc-trip-record-data.page",
+        "k": "Sursă"
+      },
+      {
+        "t": "requests",
+        "u": "https://requests.readthedocs.io/",
+        "k": "Documentație"
+      },
+      {
+        "t": "DuckDB: citire Parquet",
+        "u": "https://duckdb.org/docs/stable/data/parquet/overview",
+        "k": "Documentație"
+      }
+    ],
+    "micro": [
+      [
+        "Construiește funcția de URL din an și lună cu zero padding.",
+        "Testează că pentru 2024-01 rezultă URL-ul din tichet."
+      ],
+      [
+        "Trimite HEAD cu timeout, verifică statusul și citește anteturile disponibile.",
+        "Compară ETag și Content-Length cu manifestul local; tratează și anteturile absente."
+      ],
+      [
+        "Deschide o cerere GET în streaming și scrie bucățile într-un `.part`.",
+        "Validează succesul și dimensiunea, apoi redenumește atomic; nu publica un fișier incomplet."
+      ],
+      [
+        "Execută `SELECT count(*) FROM read_parquet(...)` pe fișierul complet.",
+        "Scrie luna, URL-ul, anteturile, numărul de rânduri și momentul în manifest."
+      ],
+      [
+        "Rulează task-ul o dată și confirmă fișierul/manifestul.",
+        "Rulează a doua oară cu aceleași anteturi și verifică logul: skip, fără scriere nouă."
+      ]
+    ]
+  },
+  "p2/s6": {
+    "sub": [
+      "Descarcă <code>https://d37ci6vzurychx.cloudfront.net/misc/taxi_zone_lookup.csv</code> în <code>seeds/</code>",
+      "Creează <code>seeds/payment_type.csv</code> și <code>seeds/ratecode.csv</code> din dicționarul PDF",
+      "Exportă vremea din Proiectul 1 într-un Parquet sau citește direct din Postgres (extensia <code>postgres</code> din DuckDB)",
+      "<code>dbt seed</code>"
+    ],
+    "links": [
+      {
+        "t": "Taxi Zone Lookup (CSV)",
+        "u": "https://d37ci6vzurychx.cloudfront.net/misc/taxi_zone_lookup.csv",
+        "k": "Sursă"
+      },
+      {
+        "t": "Dicționar de date Yellow Taxi (PDF)",
+        "u": "https://www.nyc.gov/assets/tlc/downloads/pdf/data_dictionary_trip_records_yellow.pdf",
+        "k": "Sursă"
+      },
+      {
+        "t": "dbt: seeds",
+        "u": "https://docs.getdbt.com/docs/build/seeds",
+        "k": "Documentație"
+      },
+      {
+        "t": "Open-Meteo: Historical Weather API",
+        "u": "https://open-meteo.com/en/docs/historical-weather-api",
+        "k": "Sursă"
+      }
+    ],
+    "micro": [
+      [
+        "Creează directorul seeds și descarcă CSV-ul oficial.",
+        "Inspectează antetul și valorile cheii LocationID; verifică unicitatea."
+      ],
+      [
+        "Extrage codurile și descrierile din dicționarul oficial TLC.",
+        "Creează CSV-uri cu o linie per cod, antete clare și fără coduri inventate."
+      ],
+      [
+        "Selectează vremea pentru New York din Proiectul 1.",
+        "Verifică acoperirea pe date, unitățile, apoi exportă Parquet sau configurează citirea PostgreSQL."
+      ],
+      [
+        "Din proiectul dbt rulează `dbt seed` prin mediul uv.",
+        "Verifică tabelele seed și numărul lor de rânduri în DuckDB."
+      ]
+    ]
+  },
+  "p2/s7": {
+    "sub": [
+      "<code>uv add dbt-duckdb</code>, apoi <code>dbt init nyc_taxi</code>",
+      "În <code>profiles.yml</code>: <code>type: duckdb</code>, <code>path: warehouse.duckdb</code>",
+      "Sursa ca view peste <code>read_parquet('lake/raw/yellow/*/*/*.parquet', hive_partitioning=true, union_by_name=true)</code> (de exemplu cu <code>external_location</code> în dbt-duckdb, sau un model de staging)",
+      "Adaugă <code>dbt_utils</code> în <code>packages.yml</code>, apoi <code>dbt deps</code>"
+    ],
+    "links": [
+      {
+        "t": "dbt: instalare",
+        "u": "https://docs.getdbt.com/docs/core/installation-overview",
+        "k": "Instalare"
+      },
+      {
+        "t": "dbt-duckdb (adaptor)",
+        "u": "https://github.com/duckdb/dbt-duckdb",
+        "k": "Instalare"
+      },
+      {
+        "t": "dbt: surse și prospețime",
+        "u": "https://docs.getdbt.com/docs/build/sources",
+        "k": "Documentație"
+      },
+      {
+        "t": "dbt_utils (pachet)",
+        "u": "https://hub.getdbt.com/dbt-labs/dbt_utils/latest/",
+        "k": "Instalare"
+      },
+      {
+        "t": "DuckDB: citire Parquet",
+        "u": "https://duckdb.org/docs/stable/data/parquet/overview",
+        "k": "Documentație"
+      }
+    ],
+    "micro": [
+      [
+        "Instalează adaptorul cu `uv add dbt-duckdb`.",
+        "Rulează `uv run dbt init nyc_taxi`, intră în proiect și verifică structura."
+      ],
+      [
+        "Configurează profilul local cu type duckdb și path la fișierul warehouse.",
+        "Rulează `dbt debug` și confirmă conexiunea."
+      ],
+      [
+        "Testează mai întâi `read_parquet` în DuckDB pe fișierele lake.",
+        "Creează sursa/view-ul dbt cu aceeași cale și verifică că partițiile și coloanele sunt citite."
+      ],
+      [
+        "Creează `packages.yml` și declară o versiune compatibilă a dbt_utils.",
+        "Rulează `dbt deps`, verifică instalarea și comite fișierul de lock dacă există."
+      ]
+    ]
+  },
+  "p2/s8": {
+    "sub": [
+      "Creează <code>models/staging/stg_yellow_trips.sql</code>",
+      "Regulile din DE-202 devin expresii <code>CASE</code> pentru <code>invalid_reason</code>",
+      "Cheie surogat cu <code>dbt_utils.generate_surrogate_key</code> pe coloanele care descriu cursa, plus fișierul sursă",
+      "Verifică unicitatea cheii; dacă există duplicate exacte, documentează-le și decide împreună cu analistul"
+    ],
+    "links": [
+      {
+        "t": "dbt: ghid de structurare",
+        "u": "https://docs.getdbt.com/best-practices/how-we-structure/1-guide-overview",
+        "k": "Tutorial"
+      },
+      {
+        "t": "dbt_utils (pachet)",
+        "u": "https://hub.getdbt.com/dbt-labs/dbt_utils/latest/",
+        "k": "Instalare"
+      },
+      {
+        "t": "Dicționar de date Yellow Taxi (PDF)",
+        "u": "https://www.nyc.gov/assets/tlc/downloads/pdf/data_dictionary_trip_records_yellow.pdf",
+        "k": "Sursă"
+      }
+    ],
+    "micro": [
+      [
+        "Creează modelul staging și pornește de la sursă prin `source` sau `ref`.",
+        "Selectează explicit coloanele și aplică tipurile documentate."
+      ],
+      [
+        "Transformă regulile identificate în DE-202 în CASE cu motive distincte.",
+        "Testează câteva rânduri invalide și verifică `invalid_reason`."
+      ],
+      [
+        "Identifică atributele stabile ale unei curse și sursa fișierului.",
+        "Adaugă macro-ul surrogate key și testează nulluri și stabilitatea cheii."
+      ],
+      [
+        "Grupează după cheia surogat și caută `count(*) > 1`.",
+        "Inspectează duplicatele și documentează dacă le păstrezi sau deduplici, cu justificare."
+      ]
+    ]
+  },
+  "p2/s9": {
+    "sub": [
+      "Compară <code>DESCRIBE</code> pe o lună din 2024 și una din 2025",
+      "Adaugă <code>union_by_name=true</code> la citire",
+      "Activează <code>contract: {enforced: true}</code> pe <code>stg_yellow_trips</code>, cu tipurile din design",
+      "Scrie un script care salvează schema fiecărei luni în manifest și o compară cu precedenta"
+    ],
+    "links": [
+      {
+        "t": "NYC TLC: Trip Record Data",
+        "u": "https://www.nyc.gov/site/tlc/about/tlc-trip-record-data.page",
+        "k": "Sursă"
+      },
+      {
+        "t": "dbt: model contracts",
+        "u": "https://docs.getdbt.com/docs/collaborate/govern/model-contracts",
+        "k": "Documentație"
+      },
+      {
+        "t": "DuckDB: citire Parquet",
+        "u": "https://duckdb.org/docs/stable/data/parquet/overview",
+        "k": "Documentație"
+      }
+    ],
+    "micro": [
+      [
+        "Citește separat cele două fișiere Parquet cu DESCRIBE.",
+        "Compară tipuri și coloane, păstrând rezultatul ca dovadă."
+      ],
+      [
+        "Configurează `union_by_name=true` la scanarea comună.",
+        "Verifică dacă rândurile vechii luni primesc NULL pentru câmpul nou."
+      ],
+      [
+        "În schema modelului declară lista de coloane și tipuri.",
+        "Activează contractul și rulează `dbt build` pentru a depista incompatibilități."
+      ],
+      [
+        "Extrage automat schema din DESCRIBE, serializeaz-o în manifest pe lună.",
+        "Compară cu schema anterioară și raportează coloane adăugate, eliminate sau tipuri schimbate."
+      ]
+    ]
+  },
+  "p2/s10": {
+    "sub": [
+      "<code>config(materialized='incremental', incremental_strategy='delete+insert', unique_key='trip_month')</code>",
+      "Filtru: <code>where trip_month = '{{ var(\"month\") }}'</code>",
+      "<code>dim_date</code> cu <code>dbt_utils.date_spine</code>",
+      "<code>dbt build --vars '{month: \"2024-01\"}'</code> de două ori și compară numărul de rânduri"
+    ],
+    "links": [
+      {
+        "t": "dbt: modele incrementale",
+        "u": "https://docs.getdbt.com/docs/build/incremental-models",
+        "k": "Documentație"
+      },
+      {
+        "t": "dbt_utils (pachet)",
+        "u": "https://hub.getdbt.com/dbt-labs/dbt_utils/latest/",
+        "k": "Instalare"
+      },
+      {
+        "t": "Kimball: modelare dimensională",
+        "u": "https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/",
+        "k": "Tutorial"
+      }
+    ],
+    "micro": [
+      [
+        "Configurează modelul incremental conform task-ului.",
+        "Testează strategia de înlocuire pe o bază locală și confirmă că alte luni rămân intacte."
+      ],
+      [
+        "Primește luna din `var('month')` și validează formatul.",
+        "Filtrează sursa pe luna cerută înainte de materializare."
+      ],
+      [
+        "Generează intervalul de date cu `dbt_utils.date_spine`.",
+        "Verifică o linie per zi și că include intervalul analizat."
+      ],
+      [
+        "Rulează build pentru 2024-01 și salvează numărul de rânduri.",
+        "Repetă și compară count/chei; verifică și o altă lună."
+      ]
+    ]
+  },
+  "p2/s11": {
+    "sub": [
+      "<code>models/marts/mart_daily_demand.sql</code> cu <code>group by</code> pe zi și cartier",
+      "Join pe dată cu vremea New York",
+      "Descrierea coloanelor și link-ul spre <code>docs/metrics.md</code>",
+      "Verificarea manuală a unei zile"
+    ],
+    "links": [
+      {
+        "t": "Kimball: modelare dimensională",
+        "u": "https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/",
+        "k": "Tutorial"
+      },
+      {
+        "t": "dbt: ghid de structurare",
+        "u": "https://docs.getdbt.com/best-practices/how-we-structure/1-guide-overview",
+        "k": "Tutorial"
+      }
+    ],
+    "micro": [
+      [
+        "Creează fișierul modelului și referă tabelul de curse curate.",
+        "Aplică formulele din metrics și agregă la zi × cartier."
+      ],
+      [
+        "Pregătește sursa de vreme cu un rând per zi pentru New York.",
+        "Fă join pe dată; verifică dacă numărul de rânduri din mart nu se multiplică."
+      ],
+      [
+        "Adaugă descrierea fiecărei coloane în YAML.",
+        "Include granularitatea, unitatea, formulele și linkul spre `docs/metrics.md`."
+      ],
+      [
+        "Alege o zi disponibilă și filtrează direct datele staging.",
+        "Calculează independent indicatorii și compară cu același rând din mart."
+      ]
+    ]
+  },
+  "p2/s12": {
+    "sub": [
+      "Adaugă testele în <code>schema.yml</code>",
+      "Scrie testele proprii în <code>tests/</code> ca interogări care întorc rândurile greșite",
+      "Setează <code>severity</code> și <code>warn_if</code>/<code>error_if</code> unde ai nevoie de praguri",
+      "Rulează și citește raportul de teste"
+    ],
+    "links": [
+      {
+        "t": "dbt: teste de date",
+        "u": "https://docs.getdbt.com/docs/build/data-tests",
+        "k": "Documentație"
+      },
+      {
+        "t": "dbt_utils (pachet)",
+        "u": "https://hub.getdbt.com/dbt-labs/dbt_utils/latest/",
+        "k": "Instalare"
+      }
+    ],
+    "micro": [
+      [
+        "Deschide schema.yml și asociază `not_null`, `unique`, `relationships` coloanelor potrivite.",
+        "Rulează selectiv testele modelului și corectează configurarea."
+      ],
+      [
+        "Creează un SQL în `tests/` care returnează exclusiv abaterile.",
+        "Testează cu un caz invalid, verifică eșecul, apoi elimină fixture-ul."
+      ],
+      [
+        "Pentru fiecare regulă decide ce e blocant și ce este avertisment.",
+        "Configurează severity și praguri măsurabile; documentează motivul."
+      ],
+      [
+        "Rulează `dbt test` sau `dbt build`.",
+        "Identifică testele failed/warn, inspectează rândurile și notează remedierea."
+      ]
+    ]
+  },
+  "p2/s13": {
+    "sub": [
+      "<code>dags/nyc_taxi_monthly.py</code> cu TaskFlow",
+      "Sensor care face <code>HEAD</code> pe URL-ul lunii (de exemplu un <code>@task.sensor</code>), <code>mode=\"reschedule\"</code>",
+      "Task <code>dbt build --vars</code> cu luna din context",
+      "Testează un eșec (oprește baza) și urmărește reîncercările"
+    ],
+    "links": [
+      {
+        "t": "Airflow: TaskFlow",
+        "u": "https://airflow.apache.org/docs/apache-airflow/stable/tutorial/taskflow.html",
+        "k": "Tutorial"
+      },
+      {
+        "t": "Airflow: sensors",
+        "u": "https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/sensors.html",
+        "k": "Documentație"
+      },
+      {
+        "t": "Airflow: variabile de context (data_interval)",
+        "u": "https://airflow.apache.org/docs/apache-airflow/stable/templates-ref.html",
+        "k": "Documentație"
+      },
+      {
+        "t": "Airflow: bune practici",
+        "u": "https://airflow.apache.org/docs/apache-airflow/stable/best-practices.html",
+        "k": "Documentație"
+      }
+    ],
+    "micro": [
+      [
+        "Creează DAG cu decoratorul TaskFlow, start_date și schedule explicit.",
+        "Definește dependențele între ingestie, seed, build și export și verifică graful UI."
+      ],
+      [
+        "Construiește URL-ul pentru intervalul logic al DAG-ului.",
+        "Fă HEAD, returnează starea disponibilității și configurează intervalul de reschedule."
+      ],
+      [
+        "Preia luna din contextul Airflow și validează formatul.",
+        "Execută `dbt build --vars` cu acea valoare și verifică logul task-ului."
+      ],
+      [
+        "Oprește serviciul relevant numai în test și lansează DAG-ul.",
+        "Urmărește retry și starea; repornește serviciul și măsoară recuperarea."
+      ]
+    ]
+  },
+  "p2/s14": {
+    "sub": [
+      "Rulează backfill-ul din interfața Airflow sau din CLI, cu <code>max_active_runs</code> mic",
+      "Urmărește memoria și discul cu <code>docker stats</code>",
+      "Notează durata pe lună în <code>docs/operations.md</code>",
+      "Rulează din nou o lună și compară"
+    ],
+    "links": [
+      {
+        "t": "Airflow: backfill",
+        "u": "https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/backfill.html",
+        "k": "Documentație"
+      },
+      {
+        "t": "docker stats",
+        "u": "https://docs.docker.com/reference/cli/docker/container/stats/",
+        "k": "Documentație"
+      }
+    ],
+    "micro": [
+      [
+        "Alege lunile disponibile și limitează concurența pentru resursele locale.",
+        "Lansează backfill din UI sau CLI-ul versiunii Airflow și urmărește stările."
+      ],
+      [
+        "Deschide `docker stats` în alt terminal și urmărește CPU/RAM.",
+        "Verifică spațiul pe disc înainte, în timpul și după rulare."
+      ],
+      [
+        "Extrage timpii de start și finish din Airflow.",
+        "Notează durata și resursele observate pe fiecare lună în operations."
+      ],
+      [
+        "Relansează o lună deja procesată.",
+        "Compară count, chei și indicatori și confirmă lipsa duplicatelor."
+      ]
+    ]
+  },
+  "p2/s15": {
+    "sub": [
+      "Task săptămânal <code>reconcile_sources</code>: <code>HEAD</code> pe fiecare lună și compară",
+      "Mută versiunea veche în <code>lake/raw/_archive/</code> cu data",
+      "Declanșează DAG-ul doar pentru luna afectată",
+      "Comunică impactul: ce metrici s-au schimbat și cu cât (măsurat)"
+    ],
+    "links": [
+      {
+        "t": "NYC TLC: Trip Record Data",
+        "u": "https://www.nyc.gov/site/tlc/about/tlc-trip-record-data.page",
+        "k": "Sursă"
+      },
+      {
+        "t": "Google SRE: postmortem fără vinovați",
+        "u": "https://sre.google/sre-book/postmortem-culture/",
+        "k": "Tutorial"
+      }
+    ],
+    "micro": [
+      [
+        "Creează un task programat separat care enumeră lunile manifestului.",
+        "Trimite HEAD și identifică numai sursele cu versiune schimbată."
+      ],
+      [
+        "Mută fișierul vechi într-un subfolder de arhivă cu dată/versiune.",
+        "Păstrează manifestul anterior și verifică existența copiei înainte de înlocuire."
+      ],
+      [
+        "Transmite luna modificată ca parametru DAG-ului.",
+        "Verifică în log că nu sunt reconstruite alte partiții."
+      ],
+      [
+        "Calculează indicatorii înainte și după republicare.",
+        "Trimite diferențele măsurate, intervalul afectat și momentul corecției."
+      ]
+    ]
+  },
+  "p2/s16": {
+    "sub": [
+      "Rulează interogarea cu <code>EXPLAIN ANALYZE</code> în DuckDB",
+      "Încearcă pe rând: materializare <code>table</code>, un mart lunar suplimentar, filtre pe coloana de partiție",
+      "Măsoară fiecare variantă de 3 ori și notează mediana"
+    ],
+    "links": [
+      {
+        "t": "DuckDB: citire Parquet",
+        "u": "https://duckdb.org/docs/stable/data/parquet/overview",
+        "k": "Documentație"
+      },
+      {
+        "t": "dbt: modele incrementale",
+        "u": "https://docs.getdbt.com/docs/build/incremental-models",
+        "k": "Documentație"
+      }
+    ],
+    "micro": [
+      [
+        "Identifică interogarea lentă și rulează `EXPLAIN ANALYZE`.",
+        "Salvează planul și timpul de bază; observă scanările și join-urile costisitoare."
+      ],
+      [
+        "Testează separat materializarea, un mart suplimentar și filtrele de partiție.",
+        "După fiecare variantă confirmă că rezultatul metricii rămâne același."
+      ],
+      [
+        "Rulează fiecare variantă de trei ori cu aceleași date și condiții.",
+        "Sortează duratele, ia valoarea mediană și compară cu baseline."
+      ]
+    ]
+  },
+  "p2/s17": {
+    "sub": [
+      "<code>uv add --dev sqlfluff sqlfluff-templater-dbt pre-commit ruff</code>",
+      "<code>.sqlfluff</code> cu <code>templater = dbt</code> și dialectul <code>duckdb</code>",
+      "În CI descarcă o singură lună mică pentru test",
+      "Activează status checks obligatorii pe <code>main</code>"
+    ],
+    "links": [
+      {
+        "t": "GitHub Actions",
+        "u": "https://docs.github.com/en/actions",
+        "k": "Documentație"
+      },
+      {
+        "t": "SQLFluff",
+        "u": "https://docs.sqlfluff.com/",
+        "k": "Documentație"
+      },
+      {
+        "t": "pre-commit",
+        "u": "https://pre-commit.com/",
+        "k": "Instalare"
+      },
+      {
+        "t": "ruff",
+        "u": "https://docs.astral.sh/ruff/",
+        "k": "Documentație"
+      },
+      {
+        "t": "Branch protection",
+        "u": "https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches",
+        "k": "Documentație"
+      }
+    ],
+    "micro": [
+      [
+        "Adaugă dependențele de dezvoltare în uv.",
+        "Confirmă versiunile cu `uv run sqlfluff --version` și `uv run ruff --version`."
+      ],
+      [
+        "Creează `.sqlfluff` și configurează templater/dialect.",
+        "Rulează lint pe un model dbt și ajustează numai regulile justificate."
+      ],
+      [
+        "Configurează CI să folosească o lună verificată din sursa reală.",
+        "Rulează lint, deps și dbt build; limitează volumul pentru cost și timp."
+      ],
+      [
+        "După prima rulare CI, selectează numele check-urilor în regula main.",
+        "Testează că un PR cu lint sau build eșuat nu se poate merge-ui."
+      ]
+    ]
+  },
+  "p2/s18": {
+    "sub": [
+      "Task final în DAG: exportă <code>mart_daily_demand</code> în Postgres (de exemplu cu extensia <code>postgres</code> din DuckDB, upsert pe zi × cartier)",
+      "Pornește Metabase și construiește dashboard-ul",
+      "<code>dbt docs generate</code>, apoi <code>dbt docs serve</code>",
+      "Scrie runbook-ul pe incidentele DE-209 și DE-215"
+    ],
+    "links": [
+      {
+        "t": "dbt docs generate / serve",
+        "u": "https://docs.getdbt.com/reference/commands/cmd-docs",
+        "k": "Documentație"
+      },
+      {
+        "t": "Metabase în Docker",
+        "u": "https://www.metabase.com/docs/latest/installation-and-operation/running-metabase-on-docker",
+        "k": "Instalare"
+      },
+      {
+        "t": "Metabase: dashboards",
+        "u": "https://www.metabase.com/docs/latest/dashboards/introduction",
+        "k": "Documentație"
+      },
+      {
+        "t": "Ghid de README",
+        "u": "https://www.makeareadme.com/",
+        "k": "Tutorial"
+      }
+    ],
+    "micro": [
+      [
+        "Exportă mart-ul din DuckDB către tabelul serving cu cheia zi × cartier.",
+        "Folosește upsert parametrizat sau staging + merge și verifică count și unicitate."
+      ],
+      [
+        "Pornește Metabase și conectează-l la Postgres serving.",
+        "Construiește graficele pentru indicatorii definiți și testează filtrele."
+      ],
+      [
+        "Rulează `dbt docs generate` și `dbt docs serve` în proiect.",
+        "Deschide documentația și verifică lineage, descrierile și testele."
+      ],
+      [
+        "Documentează simptomele schema drift și republicare, diagnosticul și remedierea.",
+        "Simulează o abatere local și verifică dacă un coleg poate urma pașii."
+      ]
+    ]
+  },
+  "p3/s1": {
+    "sub": [
+      "Formulează SLO-urile: latență (de exemplu, p95 sub 60 de secunde), completitudine, duplicate",
+      "Scrie regula de alertă ca formulă: rata curentă a unei wiki comparată cu nivelul ei obișnuit, cu volum minim",
+      "Notează scopul și ce rămâne în afara lui",
+      "Trimite documentul la review"
+    ],
+    "links": [
+      {
+        "t": "Google SRE: Service Level Objectives",
+        "u": "https://sre.google/sre-book/service-level-objectives/",
+        "k": "Tutorial"
+      },
+      {
+        "t": "ADR: ce este și șabloane",
+        "u": "https://adr.github.io/",
+        "k": "Tutorial"
+      }
+    ],
+    "micro": [
+      [
+        "Pentru fiecare SLO identifică formula, unitatea și fereastra de măsurare.",
+        "Scrie ținta, de exemplu p95 al latenței; explică cum vei măsura și ce faci dacă nu e respectată."
+      ],
+      [
+        "Definește rata ca număr de evenimente pe minut pentru fiecare wiki.",
+        "Compară rata cu un baseline istoric și impune volum minim; notează formula și criteriul."
+      ],
+      [
+        "Listează datele, metricile, serviciile și utilizatorii incluși.",
+        "Scrie explicit ce nu construiești încă, pentru a evita extinderea necontrolată."
+      ],
+      [
+        "Pune documentul în repo și deschide PR.",
+        "Citește cerințele ca reviewer, rezolvă ambiguitățile și documentează decizia."
+      ]
+    ]
+  },
+  "p3/s2": {
+    "sub": [
+      "Rulează: <code>curl -s -A \"nume-proiect/0.1 (email@exemplu.ro)\" https://stream.wikimedia.org/v2/stream/recentchange | head</code>",
+      "Observă linia <code>id:</code>: o listă cu topic, partiție și offset sau timestamp, câte una per centru de date",
+      "Deschide schema JSON oficială și alege câmpurile",
+      "Scrie un script cu <code>requests-sse</code> care numără evenimentele pe secundă timp de 10 minute",
+      "Notează că evenimentele cu <code>meta.domain = \"canary\"</code> sunt de test și se filtrează"
+    ],
+    "links": [
+      {
+        "t": "MediaWiki: Recent changes stream",
+        "u": "https://www.mediawiki.org/wiki/API:Recent_changes_stream",
+        "k": "Sursă"
+      },
+      {
+        "t": "MediaWiki: EventStreams",
+        "u": "https://www.mediawiki.org/wiki/EventStreams",
+        "k": "Sursă"
+      },
+      {
+        "t": "Schema recentchange (JSON Schema)",
+        "u": "https://schema.wikimedia.org/repositories/primary/jsonschema/mediawiki/recentchange/latest.json",
+        "k": "Sursă"
+      },
+      {
+        "t": "Manual:RCFeed (câmpurile evenimentului)",
+        "u": "https://www.mediawiki.org/wiki/Manual:RCFeed",
+        "k": "Sursă"
+      },
+      {
+        "t": "Wikimedia: politica User-Agent",
+        "u": "https://meta.wikimedia.org/wiki/User-Agent_policy",
+        "k": "Sursă"
+      },
+      {
+        "t": "requests-sse (client SSE Python)",
+        "u": "https://pypi.org/project/requests-sse/",
+        "k": "Instalare"
+      },
+      {
+        "t": "Server-Sent Events (MDN)",
+        "u": "https://developer.mozilla.org/en-US/docs/Web/API/Server-sent_events/Using_server-sent_events",
+        "k": "Tutorial"
+      }
+    ],
+    "micro": [
+      [
+        "În terminal adaptează User-Agent cu nume și contact al proiectului.",
+        "Rulează comanda și observă mesajele SSE; `head` oprește după câteva linii."
+      ],
+      [
+        "În output identifică liniile `id:` și `data:`.",
+        "Notează structura ID-ului și rolul său în reluarea fluxului; nu trata ID-ul SSE ca ID-ul unic al evenimentului."
+      ],
+      [
+        "Deschide schema oficială și alege numai câmpurile necesare metricilor.",
+        "Notează numele, tipul, caracterul obligatoriu și semnificația fiecăruia."
+      ],
+      [
+        "Instalează requests-sse și creează clientul cu User-Agent.",
+        "Contorizează evenimentele în ferestre de o secundă timp de 10 minute și salvează măsurătorile."
+      ],
+      [
+        "Identifică `meta.domain` în JSON și filtrează canary înainte de agregare.",
+        "Testează că un canary nu contribuie la numărătoare."
+      ]
+    ]
+  },
+  "p3/s3": {
+    "sub": [
+      "Desenează fluxul: EventStreams → producer → Kafka → Spark → Delta → Postgres → Grafana",
+      "Scrie ADR-urile în <code>docs/adr/</code>",
+      "Contractul: câmpurile din DE-302, tipurile lor și ce faci cu evenimentele care nu respectă schema"
+    ],
+    "links": [
+      {
+        "t": "ADR: ce este și șabloane",
+        "u": "https://adr.github.io/",
+        "k": "Tutorial"
+      },
+      {
+        "t": "Mermaid (diagrame în Markdown)",
+        "u": "https://mermaid.js.org/",
+        "k": "Documentație"
+      },
+      {
+        "t": "Kafka: documentație",
+        "u": "https://kafka.apache.org/documentation/",
+        "k": "Documentație"
+      },
+      {
+        "t": "Delta Lake: documentație",
+        "u": "https://docs.delta.io/",
+        "k": "Documentație"
+      },
+      {
+        "t": "JSON Schema: ghid",
+        "u": "https://json-schema.org/learn/getting-started-step-by-step",
+        "k": "Tutorial"
+      }
+    ],
+    "micro": [
+      [
+        "Listează cele șapte servicii și trasează ordinea fluxului.",
+        "Notează unde există persistență, checkpoint-uri și locul în care datele devin metrici."
+      ],
+      [
+        "Creează fișiere ADR numerotate pentru alegerile tehnologice.",
+        "Pentru fiecare explică context, alternative, consecințe, inclusiv compromisuri de operare."
+      ],
+      [
+        "Creează documentul contractului cu câmpurile din DE-302.",
+        "Definește tipurile, schema acceptată, filtrarea și politica pentru evenimente invalide."
+      ]
+    ]
+  },
+  "p3/s4": {
+    "sub": [
+      "Adaugă serviciile <code>kafka</code> și <code>kafka-ui</code> în <code>docker-compose.yml</code>",
+      "Creează topicurile cu <code>/opt/kafka/bin/kafka-topics.sh --create … --partitions N --config retention.ms=…</code>",
+      "Verifică cu <code>--describe</code>",
+      "Deschide interfața web și găsește topicurile"
+    ],
+    "links": [
+      {
+        "t": "Kafka 4.3: imaginea Docker",
+        "u": "https://kafka.apache.org/43/getting-started/docker/",
+        "k": "Instalare"
+      },
+      {
+        "t": "Kafka: documentație",
+        "u": "https://kafka.apache.org/documentation/",
+        "k": "Documentație"
+      },
+      {
+        "t": "Kafka UI (kafbat)",
+        "u": "https://github.com/kafbat/kafka-ui",
+        "k": "Instalare"
+      }
+    ],
+    "micro": [
+      [
+        "Definește imaginile, configurațiile, porturile și volumele serviciilor Kafka și Kafka UI.",
+        "Pornește Compose local și verifică logurile și accesul între containere."
+      ],
+      [
+        "În container folosește utilitarul kafka-topics cu adresa bootstrap corectă.",
+        "Creează topicurile din design, alegând numărul de partiții și retenția documentată."
+      ],
+      [
+        "Rulează `kafka-topics.sh --describe` pentru fiecare topic.",
+        "Compară partițiile și configurația cu ADR-ul, corectează diferențele."
+      ],
+      [
+        "Deschide Kafka UI și selectează clusterul local.",
+        "Verifică numele topicurilor, partițiile și că brokerul este disponibil."
+      ]
+    ]
+  },
+  "p3/s5": {
+    "sub": [
+      "<code>uv add requests-sse confluent-kafka</code>",
+      "Conectează-te cu antetul User-Agent și, dacă există, cu <code>Last-Event-ID</code> din checkpoint",
+      "În callback-ul de livrare actualizezi ultimul ID confirmat; salvezi checkpoint-ul la fiecare N secunde",
+      "Oprire curată: <code>producer.flush()</code> și salvarea checkpoint-ului",
+      "Test: <code>kill</code> procesul, repornește, verifică goluri și duplicate"
+    ],
+    "links": [
+      {
+        "t": "requests-sse (client SSE Python)",
+        "u": "https://pypi.org/project/requests-sse/",
+        "k": "Instalare"
+      },
+      {
+        "t": "confluent-kafka (Python)",
+        "u": "https://docs.confluent.io/kafka-clients/python/current/overview.html",
+        "k": "Documentație"
+      },
+      {
+        "t": "Kafka: producer configs",
+        "u": "https://kafka.apache.org/documentation/#producerconfigs",
+        "k": "Documentație"
+      },
+      {
+        "t": "MediaWiki: EventStreams",
+        "u": "https://www.mediawiki.org/wiki/EventStreams",
+        "k": "Sursă"
+      },
+      {
+        "t": "Wikimedia: politica User-Agent",
+        "u": "https://meta.wikimedia.org/wiki/User-Agent_policy",
+        "k": "Sursă"
+      }
+    ],
+    "micro": [
+      [
+        "Adaugă requests-sse și confluent-kafka în mediul uv.",
+        "Testează importurile și citește configurația de conectare din variabile locale."
+      ],
+      [
+        "Creează clientul SSE cu User-Agent real al proiectului.",
+        "Dacă există checkpoint valid, trimite Last-Event-ID și loghează poziția de reluare."
+      ],
+      [
+        "Asociază callback-ul de livrare al producerului cu ID-ul SSE.",
+        "Actualizează checkpoint-ul doar după confirmarea Kafka și păstrează o poziție contiguă sigură; scrie atomic."
+      ],
+      [
+        "La oprire semnalizată, oprește citirea de evenimente noi.",
+        "Rulează flush, confirmă livrările și salvează poziția confirmată."
+      ],
+      [
+        "Rulează producer-ul către un topic de test și înregistrează ofseturile.",
+        "Oprește/repornește și verifică evenimente lipsă sau duplicate; documentează semantica de livrare."
+      ]
+    ]
+  },
+  "p3/s6": {
+    "sub": [
+      "Validează cu <code>jsonschema</code> pe o versiune locală a schemei sau cu un model pydantic",
+      "Publică invalidele în DLQ cu antet <code>reject_reason</code>",
+      "Expune contorul (log sau metrică)"
+    ],
+    "links": [
+      {
+        "t": "jsonschema (Python)",
+        "u": "https://python-jsonschema.readthedocs.io/",
+        "k": "Documentație"
+      },
+      {
+        "t": "pydantic",
+        "u": "https://docs.pydantic.dev/latest/",
+        "k": "Documentație"
+      },
+      {
+        "t": "Schema recentchange (JSON Schema)",
+        "u": "https://schema.wikimedia.org/repositories/primary/jsonschema/mediawiki/recentchange/latest.json",
+        "k": "Sursă"
+      }
+    ],
+    "micro": [
+      [
+        "Salvează schema acceptată local, cu versiunea documentată.",
+        "Validează mesaje valide și invalide înainte de publicare."
+      ],
+      [
+        "Creează topicul DLQ în mediul de test și publică payload-ul invalid cu motiv.",
+        "Verifică dacă mesajul invalid nu intră în fluxul principal."
+      ],
+      [
+        "Incrementează un contor pentru acceptate și respinse, cu motiv agregat.",
+        "Trimite metricile sau logurile și verifică variația după injectarea unui mesaj invalid."
+      ]
+    ]
+  },
+  "p3/s7": {
+    "sub": [
+      "<code>java -version</code> (17 sau mai nou)",
+      "Alege versiunile din tabelul de compatibilitate Delta",
+      "<code>uv add pyspark==… delta-spark==…</code>",
+      "<code>spark_session.py</code> cu <code>configure_spark_with_delta_pip</code> și pachetul <code>spark-sql-kafka-0-10</code>",
+      "Test: scriere și citire în <code>lakehouse/_test</code>"
+    ],
+    "links": [
+      {
+        "t": "Java 17 (Temurin)",
+        "u": "https://adoptium.net/temurin/releases/?version=17",
+        "k": "Instalare"
+      },
+      {
+        "t": "Delta Lake: compatibilitate Spark",
+        "u": "https://docs.delta.io/releases/",
+        "k": "Sursă"
+      },
+      {
+        "t": "Delta Lake: quick start",
+        "u": "https://docs.delta.io/quick-start/",
+        "k": "Tutorial"
+      },
+      {
+        "t": "PySpark (PyPI)",
+        "u": "https://pypi.org/project/pyspark/",
+        "k": "Instalare"
+      },
+      {
+        "t": "delta-spark (PyPI)",
+        "u": "https://pypi.org/project/delta-spark/",
+        "k": "Instalare"
+      },
+      {
+        "t": "Spark: documentație",
+        "u": "https://spark.apache.org/docs/latest/",
+        "k": "Documentație"
+      }
+    ],
+    "micro": [
+      [
+        "Rulează `java -version` și verifică `JAVA_HOME`.",
+        "Folosește versiunea Java compatibilă exact cu Spark ales; actualizează configurarea dacă diferă."
+      ],
+      [
+        "Consultă matricea oficială Delta/Spark și Scala.",
+        "Notează perechea compatibilă și versiunea conectorului Kafka înainte de instalare."
+      ],
+      [
+        "Adaugă versiunile exacte de pyspark și delta-spark în uv.",
+        "Rulează importurile și confirmă versiunile din lockfile."
+      ],
+      [
+        "Creează o funcție SparkSession cu configurarea Delta și extensiile necesare.",
+        "Adaugă coordonata Maven a conectorului Kafka potrivită versiunii Spark/Scala."
+      ],
+      [
+        "Scrie un DataFrame mic demonstrativ într-un director Delta de test.",
+        "Citește-l înapoi și verifică schema, rândurile și logul tranzacțiilor."
+      ]
+    ]
+  },
+  "p3/s8": {
+    "sub": [
+      "<code>spark.readStream.format(\"kafka\")</code> cu <code>subscribe</code> și <code>startingOffsets=earliest</code>",
+      "<code>writeStream.format(\"delta\").option(\"checkpointLocation\", …)</code>",
+      "<code>trigger(processingTime=\"30 seconds\")</code>",
+      "Verifică golurile de offset cu o interogare pe <code>offset</code> și <code>lag()</code>"
+    ],
+    "links": [
+      {
+        "t": "Spark: integrarea cu Kafka (referință 3.5)",
+        "u": "https://spark.apache.org/docs/3.5.7/structured-streaming-kafka-integration.html",
+        "k": "Documentație"
+      },
+      {
+        "t": "Spark: documentație",
+        "u": "https://spark.apache.org/docs/latest/",
+        "k": "Documentație"
+      },
+      {
+        "t": "Delta Lake: documentație",
+        "u": "https://docs.delta.io/",
+        "k": "Documentație"
+      }
+    ],
+    "micro": [
+      [
+        "Configurează citirea Kafka cu bootstrap, topic și startingOffsets pentru prima rulare.",
+        "Selectează payload-ul și metadatele topic, partition, offset și timestamp."
+      ],
+      [
+        "Configurează scrierea în Delta bronze cu director persistent de checkpoint separat.",
+        "Pornește query-ul și confirmă că sunt create fișiere Delta și progresul de checkpoint."
+      ],
+      [
+        "Setează intervalul processingTime și observă micro-batch-urile în query progress.",
+        "Compară durata batch-ului cu intervalul și loghează suprasarcina."
+      ],
+      [
+        "Grupează după topic și partiție și ordonează după offset.",
+        "Folosește `lag` pentru a identifica diferențe; diferențiază retenția Kafka de pierderi reale."
+      ]
+    ]
+  },
+  "p3/s9": {
+    "sub": [
+      "<code>from_json</code> cu schema contractului",
+      "<code>withWatermark(\"event_time\", \"10 minutes\")</code>",
+      "<code>dropDuplicatesWithinWatermark([\"event_id\"])</code>",
+      "Scrie în <code>lakehouse/silver/recentchange</code>, partiționat pe dată",
+      "Notează în design cât întârzie evenimentele, măsurat ca <code>ingest_time − event_time</code>"
+    ],
+    "links": [
+      {
+        "t": "Deduplicare în streaming (watermark)",
+        "u": "https://docs.databricks.com/aws/en/structured-streaming/deduplication",
+        "k": "Tutorial"
+      },
+      {
+        "t": "Watermarks explicat",
+        "u": "https://docs.databricks.com/aws/en/structured-streaming/watermarks",
+        "k": "Tutorial"
+      },
+      {
+        "t": "Spark: documentație",
+        "u": "https://spark.apache.org/docs/latest/",
+        "k": "Documentație"
+      }
+    ],
+    "micro": [
+      [
+        "Definește schema Spark pentru JSON în conformitate cu contractul.",
+        "Aplică `from_json`, separă câmpurile și trimite cazurile neparsabile în carantină."
+      ],
+      [
+        "Convertește timestampul sursă în event_time.",
+        "Aplică watermark și documentează ce se întâmplă cu evenimentele târzii."
+      ],
+      [
+        "Aplică deduplicarea după event_id în fereastra watermark.",
+        "Injectează duplicat într-un topic de test și verifică un singur rând rezultat."
+      ],
+      [
+        "Derivă data din event_time și configurează scrierea Delta silver.",
+        "Verifică partițiile, schema și checkpoint separat."
+      ],
+      [
+        "Calculează latența pe date reale: ingest_time minus event_time.",
+        "Măsoară distribuția și documentează p95 și motivul pragului de watermark."
+      ]
+    ]
+  },
+  "p3/s10": {
+    "sub": [
+      "<code>groupBy(window(\"event_time\", \"1 minute\"), \"wiki\")</code>",
+      "Scrie în Delta cu <code>foreachBatch</code> și <code>MERGE</code> pe (fereastră, wiki)",
+      "Al doilea job sau aceeași logică pentru ferestrele de 1 oră",
+      "Verificarea batch pe un minut ales"
+    ],
+    "links": [
+      {
+        "t": "Spark: documentație",
+        "u": "https://spark.apache.org/docs/latest/",
+        "k": "Documentație"
+      },
+      {
+        "t": "Delta Lake: documentație",
+        "u": "https://docs.delta.io/",
+        "k": "Documentație"
+      },
+      {
+        "t": "Watermarks explicat",
+        "u": "https://docs.databricks.com/aws/en/structured-streaming/watermarks",
+        "k": "Tutorial"
+      }
+    ],
+    "micro": [
+      [
+        "Definește fereastra temporală de un minut și cheia wiki.",
+        "Agregă numărul de evenimente și inspectează rezultatele pe minute consecutive."
+      ],
+      [
+        "În foreachBatch pregătește sursa și cheia compusă window/wiki.",
+        "Execută MERGE idempotent și testează reexecuția aceluiași micro-batch."
+      ],
+      [
+        "Reutilizează logica cu fereastră de o oră și destinație separată.",
+        "Verifică că agregatul orar este compatibil cu agregatul minutelor finalizate."
+      ],
+      [
+        "Alege un minut finalizat și o wiki din datele silver.",
+        "Numără offline evenimentele și compară cu rândul gold."
+      ]
+    ]
+  },
+  "p3/s11": {
+    "sub": [
+      "Adaugă <code>postgres-serving</code> și <code>grafana</code> în Compose",
+      "Tabelul <code>serving.activity_1min</code> cu cheie (window_start, wiki)",
+      "În <code>foreachBatch</code>: <code>INSERT … ON CONFLICT DO UPDATE</code>",
+      "În Grafana adaugă sursa PostgreSQL și construiește panourile; sub fiecare scrie ce decizie susține"
+    ],
+    "links": [
+      {
+        "t": "Grafana în Docker",
+        "u": "https://grafana.com/docs/grafana/latest/setup-grafana/installation/docker/",
+        "k": "Instalare"
+      },
+      {
+        "t": "Grafana: sursa PostgreSQL",
+        "u": "https://grafana.com/docs/grafana/latest/datasources/postgres/",
+        "k": "Documentație"
+      },
+      {
+        "t": "PostgreSQL: INSERT … ON CONFLICT",
+        "u": "https://www.postgresql.org/docs/current/sql-insert.html",
+        "k": "Documentație"
+      },
+      {
+        "t": "psycopg 3",
+        "u": "https://www.psycopg.org/psycopg3/docs/",
+        "k": "Documentație"
+      }
+    ],
+    "micro": [
+      [
+        "Adaugă serviciile serving PostgreSQL și Grafana în Compose.",
+        "Configurează volume, rețea și credențiale locale; verifică pornirea."
+      ],
+      [
+        "Creează schema serving și tabelul activity_1min cu tipurile convenite.",
+        "Definește cheia compusă window_start/wiki și verifică unicitatea."
+      ],
+      [
+        "În foreachBatch folosește UPSERT parametrizat sau staging + upsert.",
+        "Repetă același batch și confirmă numărul de rânduri și valorile."
+      ],
+      [
+        "În Grafana configurează sursa PostgreSQL de serving.",
+        "Creează panouri pentru activitate și latență, verifică filtrarea și notează decizia susținută."
+      ]
+    ]
+  },
+  "p3/s12": {
+    "sub": [
+      "Calculează nivelul obișnuit cu o interogare pe <code>serving.activity_1min</code>",
+      "Simulează regula pe istoric pentru câteva valori ale lui k și alege una",
+      "Creează regula în Grafana Alerting",
+      "Configurează contact point-ul și apasă Test"
+    ],
+    "links": [
+      {
+        "t": "Grafana: alerte",
+        "u": "https://grafana.com/docs/grafana/latest/alerting/",
+        "k": "Documentație"
+      },
+      {
+        "t": "Grafana: contact point Telegram",
+        "u": "https://grafana.com/docs/grafana/latest/alerting/configure-notifications/manage-contact-points/integrations/configure-telegram/",
+        "k": "Tutorial"
+      }
+    ],
+    "micro": [
+      [
+        "Extrage istoricul de activitate din serving pe wiki și fereastră.",
+        "Calculează baseline-ul prin metoda din design; exclude intervalele incomplete."
+      ],
+      [
+        "Pe un interval istoric aplică regula pentru mai multe praguri k.",
+        "Numără alertele, examinează cazurile și alege pragul justificat prin măsurători."
+      ],
+      [
+        "Creează expresia de alertă cu query și condiția de depășire.",
+        "Configurează intervalul de evaluare și o perioadă de confirmare; testează în mediul local."
+      ],
+      [
+        "Adaugă contact point de test fără date sensibile.",
+        "Apasă Test și verifică recepția notificării și legătura spre alertă."
+      ]
+    ]
+  },
+  "p3/s13": {
+    "sub": [
+      "Adaugă <code>prometheus</code> și <code>kafka-exporter</code> în Compose",
+      "<code>prometheus.yml</code> cu <code>scrape_configs</code> spre exporter",
+      "Sursa Prometheus în Grafana și panourile",
+      "Alerte pe lag și prospețime; testează oprind jobul"
+    ],
+    "links": [
+      {
+        "t": "Prometheus: început rapid",
+        "u": "https://prometheus.io/docs/prometheus/latest/getting_started/",
+        "k": "Instalare"
+      },
+      {
+        "t": "kafka_exporter",
+        "u": "https://github.com/danielqsj/kafka_exporter",
+        "k": "Instalare"
+      },
+      {
+        "t": "Grafana: sursa Prometheus",
+        "u": "https://grafana.com/docs/grafana/latest/datasources/prometheus/",
+        "k": "Documentație"
+      },
+      {
+        "t": "Spark: Web UI",
+        "u": "https://spark.apache.org/docs/latest/web-ui.html",
+        "k": "Documentație"
+      },
+      {
+        "t": "Google SRE: Service Level Objectives",
+        "u": "https://sre.google/sre-book/service-level-objectives/",
+        "k": "Tutorial"
+      }
+    ],
+    "micro": [
+      [
+        "Adaugă Prometheus și exporter Kafka cu acces la brokerul local.",
+        "Pornește serviciile și verifică endpoint-ul de metrici."
+      ],
+      [
+        "În `prometheus.yml` definește job și target pe numele serviciului.",
+        "Verifică pagina Targets, status UP și existența metricilor de lag."
+      ],
+      [
+        "Configurează sursa Prometheus în Grafana.",
+        "Construiește panouri pentru lag, debit și sănătatea serviciilor; verifică unitățile."
+      ],
+      [
+        "Definește praguri de lag și prospețime, conform SLO-urilor.",
+        "Oprește jobul de test, urmărește alertarea și confirmă revenirea după restart."
+      ]
+    ]
+  },
+  "p3/s14": {
+    "sub": [
+      "Numără fișierele cu <code>DESCRIBE DETAIL</code>",
+      "Rulează <code>OPTIMIZE</code> și măsoară din nou",
+      "Alege retenția pentru <code>VACUUM</code> și scrie de ce",
+      "Pune pașii într-un DAG zilnic"
+    ],
+    "links": [
+      {
+        "t": "Delta Lake: documentație",
+        "u": "https://docs.delta.io/",
+        "k": "Documentație"
+      },
+      {
+        "t": "Airflow: TaskFlow",
+        "u": "https://airflow.apache.org/docs/apache-airflow/stable/tutorial/taskflow.html",
+        "k": "Tutorial"
+      }
+    ],
+    "micro": [
+      [
+        "Rulează DESCRIBE DETAIL asupra tabelului Delta și salvează numFiles/sizeInBytes.",
+        "Compară dimensiunea medie a fișierelor cu ritmul de micro-batch."
+      ],
+      [
+        "Execută compaction prin OPTIMIZE în mediul compatibil.",
+        "Măsoară din nou numărul de fișiere și durata interogării."
+      ],
+      [
+        "Alege o retenție compatibilă cu time travel, rollback și cititori activi.",
+        "Documentează riscul eliminării fișierelor vechi; nu reduce retenția sub limita sigură."
+      ],
+      [
+        "Creează un DAG de mentenanță cu ordine și monitorizare.",
+        "Rulează manual pe tabel de test, confirmă datele și logurile înainte de programare."
+      ]
+    ]
+  },
+  "p3/s15": {
+    "sub": [
+      "Reproduce: o cerere fără User-Agent",
+      "Repară și adaugă testul (de exemplu, un mock de server care verifică antetul)",
+      "Repornește producer-ul cu checkpoint-ul existent",
+      "Verifică golurile pe minute în silver",
+      "Postmortem: Rezumat, Cronologie, Cauză, Ce a mers bine, Acțiuni"
+    ],
+    "links": [
+      {
+        "t": "Incident real: 403 fără User-Agent (Phabricator T402796)",
+        "u": "https://phabricator.wikimedia.org/T402796",
+        "k": "Sursă"
+      },
+      {
+        "t": "Wikimedia: politica User-Agent",
+        "u": "https://meta.wikimedia.org/wiki/User-Agent_policy",
+        "k": "Sursă"
+      },
+      {
+        "t": "Google SRE: postmortem fără vinovați",
+        "u": "https://sre.google/sre-book/postmortem-culture/",
+        "k": "Tutorial"
+      },
+      {
+        "t": "Google SRE: on-call",
+        "u": "https://sre.google/sre-book/being-on-call/",
+        "k": "Tutorial"
+      }
+    ],
+    "micro": [
+      [
+        "Într-un test controlat trimite cerere fără User-Agent la clientul simulat.",
+        "Înregistrează statusul și mesajul; nu repeta excesiv cereri reale."
+      ],
+      [
+        "Adaugă User-Agent din configurație și validare pentru valoare lipsă.",
+        "Scrie testul mock care verifică antetul și răspunsul corect."
+      ],
+      [
+        "Păstrează checkpoint-ul salvat anterior și repornește producer-ul.",
+        "Verifică logul poziției de reluare și livrarea în Kafka."
+      ],
+      [
+        "Agregă datele silver pe minute în intervalul incidentului.",
+        "Caută minute fără date, compară cu activitatea și documentează eventualele goluri."
+      ],
+      [
+        "Scrie cronologia bazată pe loguri și cauza verificată.",
+        "Adaugă măsuri preventive, responsabil și testul asociat."
+      ]
+    ]
+  },
+  "p3/s16": {
+    "sub": [
+      "Pornește producer-ul cu checkpoint-ul salvat sau cu <code>?since=&lt;ora incidentului&gt;</code>",
+      "Urmărește lag-ul până revine la normal",
+      "Verifică pe minute că nu mai există goluri",
+      "Adaugă <code>restart: unless-stopped</code> și testează cu o repornire",
+      "Notează în runbook fereastra de istoric și cât timp ai la dispoziție"
+    ],
+    "links": [
+      {
+        "t": "MediaWiki: EventStreams",
+        "u": "https://www.mediawiki.org/wiki/EventStreams",
+        "k": "Sursă"
+      },
+      {
+        "t": "Docker Compose",
+        "u": "https://docs.docker.com/compose/",
+        "k": "Documentație"
+      },
+      {
+        "t": "Google SRE: postmortem fără vinovați",
+        "u": "https://sre.google/sre-book/postmortem-culture/",
+        "k": "Tutorial"
+      }
+    ],
+    "micro": [
+      [
+        "Identifică ultima poziție confirmată din checkpoint și fereastra disponibilă în sursă.",
+        "Repornește producer-ul cu mecanismul de reluare documentat și urmărește poziția."
+      ],
+      [
+        "Deschide panoul lag și logurile producerului/consumerului.",
+        "Măsoară timpul recuperării și confirmă revenirea la nivelul obișnuit."
+      ],
+      [
+        "Agregă evenimentele pe minute în intervalul afectat.",
+        "Compară continuitatea și documentează intervalele care nu pot fi recuperate."
+      ],
+      [
+        "Adaugă politica `restart: unless-stopped` serviciului relevant.",
+        "Oprește neașteptat containerul de test și confirmă restartul și checkpoint-ul păstrat."
+      ],
+      [
+        "Notează cât istoric garantează sursa/Kafka în configurația folosită.",
+        "Definește cel mai târziu moment de intervenție și pașii alternativi pentru date pierdute."
+      ]
+    ]
+  },
+  "p3/s17": {
+    "sub": [
+      "Scrie testul care reproduce bug-ul pe un DataFrame mic",
+      "Repară logica",
+      "Job batch: recalculează intervalul din silver și scrie cu <code>replaceWhere</code>",
+      "Compară cu <code>option(\"versionAsOf\", N)</code>",
+      "Mesaj către echipa de cercetare: ce s-a schimbat și de când"
+    ],
+    "links": [
+      {
+        "t": "Delta Lake: documentație",
+        "u": "https://docs.delta.io/",
+        "k": "Documentație"
+      },
+      {
+        "t": "pytest",
+        "u": "https://docs.pytest.org/",
+        "k": "Documentație"
+      }
+    ],
+    "micro": [
+      [
+        "Creează un DataFrame mic cu intrări care declanșează bug-ul.",
+        "Scrie assert pentru rezultatul corect și confirmă că testul pică înainte de fix."
+      ],
+      [
+        "Izolează transformarea responsabilă și corectează regula.",
+        "Rulează testul de regresie și testele conexe; verifică alte cazuri."
+      ],
+      [
+        "Specifică intervalul afectat și recalculează gold din silver.",
+        "Folosește `replaceWhere` strict pe intervalul validat; verifică partițiile neafectate."
+      ],
+      [
+        "Identifică versiunea Delta înaintea corecției.",
+        "Citește cu versionAsOf și calculează diferențele pe aceleași chei."
+      ],
+      [
+        "Descrie metricile, intervalul și impactul măsurat.",
+        "Comunică momentul publicării corecției și dacă sunt necesare alte acțiuni."
+      ]
+    ]
+  },
+  "p3/s18": {
+    "sub": [
+      "Adaugă un panou cu numărul de evenimente pe versiune de <code>$schema</code>",
+      "Activează <code>mergeSchema</code> la scrierea în silver pentru câmpuri noi",
+      "Pentru tipuri incompatibile: validare și carantină",
+      "Testează ambele cazuri cu evenimente injectate în topicul de test"
+    ],
+    "links": [
+      {
+        "t": "Schema recentchange (JSON Schema)",
+        "u": "https://schema.wikimedia.org/repositories/primary/jsonschema/mediawiki/recentchange/latest.json",
+        "k": "Sursă"
+      },
+      {
+        "t": "Delta Lake: documentație",
+        "u": "https://docs.delta.io/",
+        "k": "Documentație"
+      },
+      {
+        "t": "JSON Schema: ghid",
+        "u": "https://json-schema.org/learn/getting-started-step-by-step",
+        "k": "Tutorial"
+      }
+    ],
+    "micro": [
+      [
+        "Extrage versiunea `$schema` din mesajele recepționate.",
+        "Agregă numărul pe versiune și construiește panoul pentru detectarea apariției uneia noi."
+      ],
+      [
+        "Testează mai întâi un câmp aditiv nullable într-o schemă locală.",
+        "Activează mergeSchema numai pentru modificarea permisă și confirmă schema finală."
+      ],
+      [
+        "Definește incompatibilitățile (tip schimbat, câmp obligatoriu lipsă).",
+        "Validează și publică mesajele incompatibile în DLQ cu motivul; nu le accepta în silver."
+      ],
+      [
+        "Injectează în topicul dedicat un mesaj aditiv și unul incompatibil.",
+        "Confirmă acceptarea celui permis și respingerea celui incompatibil."
+      ]
+    ]
+  },
+  "p3/s19": {
+    "sub": [
+      "Pornește un producer separat, cu <code>since</code> cu câteva ore în urmă, spre un topic de test",
+      "Măsoară debitul (Kafka UI, Prometheus) și latența",
+      "Urmărește CPU și memoria cu <code>docker stats</code> și Spark UI",
+      "Schimbă o setare odată și repetă"
+    ],
+    "links": [
+      {
+        "t": "Spark: tuning",
+        "u": "https://spark.apache.org/docs/latest/tuning.html",
+        "k": "Documentație"
+      },
+      {
+        "t": "Spark: Web UI",
+        "u": "https://spark.apache.org/docs/latest/web-ui.html",
+        "k": "Documentație"
+      },
+      {
+        "t": "docker stats",
+        "u": "https://docs.docker.com/reference/cli/docker/container/stats/",
+        "k": "Documentație"
+      },
+      {
+        "t": "MediaWiki: EventStreams",
+        "u": "https://www.mediawiki.org/wiki/EventStreams",
+        "k": "Sursă"
+      }
+    ],
+    "micro": [
+      [
+        "Configurează un producer separat cu topic și checkpoint de test.",
+        "Alege un interval disponibil prin since și începe măsurarea fără impact pe fluxul principal."
+      ],
+      [
+        "Extrage din metrici mesajele pe secundă și timpul end-to-end.",
+        "Înregistrează debitul, p95 și eventualele pierderi pe aceeași fereastră."
+      ],
+      [
+        "Monitorizează CPU/RAM în `docker stats` și batch-urile în Spark UI.",
+        "Identifică resursa saturată și salvează datele observate."
+      ],
+      [
+        "Schimbă numai o setare, cum ar fi partițiile sau intervalul de batch.",
+        "Repetă același test și compară cu baseline, inclusiv corectitudinea."
+      ]
+    ]
+  },
+  "p3/s20": {
+    "sub": [
+      "Creează contul AWS, activează MFA și setează un buget cu alertă",
+      "Instalează Terraform și AWS CLI",
+      "<code>infra/main.tf</code> cu bucket-ul și setările de securitate",
+      "Rolul IAM pentru OIDC din GitHub; workflow-ul cu <code>id-token: write</code>",
+      "<code>terraform destroy</code> la final"
+    ],
+    "links": [
+      {
+        "t": "Terraform: instalare",
+        "u": "https://developer.hashicorp.com/terraform/install",
+        "k": "Instalare"
+      },
+      {
+        "t": "Terraform: aws_s3_bucket",
+        "u": "https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/s3_bucket",
+        "k": "Documentație"
+      },
+      {
+        "t": "AWS CLI: instalare",
+        "u": "https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html",
+        "k": "Instalare"
+      },
+      {
+        "t": "AWS Budgets: creare buget",
+        "u": "https://docs.aws.amazon.com/cost-management/latest/userguide/budgets-create.html",
+        "k": "Documentație"
+      },
+      {
+        "t": "GitHub Actions: OIDC către AWS",
+        "u": "https://docs.github.com/en/actions/how-tos/secure-your-work/security-harden-deployments/oidc-in-aws",
+        "k": "Tutorial"
+      }
+    ],
+    "micro": [
+      [
+        "Configurează MFA și o alertă de buget înainte de aprovizionare.",
+        "Citește costurile estimate și alege limitări pentru experiment; nu lansa resurse nelimitat."
+      ],
+      [
+        "Instalează Terraform și AWS CLI și verifică versiunile.",
+        "Configurează acces local temporar și confirmă identitatea AWS fără a comite credențiale."
+      ],
+      [
+        "Creează HCL pentru bucket, criptare, public access block și controlul accesului.",
+        "Rulează terraform fmt, validate și plan; aplică doar după verificarea costurilor și a securității."
+      ],
+      [
+        "Configurează providerul OIDC pentru repo și trust policy restrânsă la branch/context.",
+        "În workflow cere `id-token: write` și folosește rolul cu permisiuni minime; testează."
+      ],
+      [
+        "Inspectează planul de destroy înainte de confirmare.",
+        "După ștergerea resurselor de test, verifică consola și facturarea pentru resurse rămase."
+      ]
+    ]
+  },
+  "p3/s21": {
+    "sub": [
+      "Pentru fiecare alertă din Grafana, adaugă link-ul spre runbook în descrierea ei",
+      "Scrie catalogul în <code>docs/catalog.md</code>",
+      "Simulează un incident și cronometrează rezolvarea doar din documentație",
+      "Fixează repo-ul pe profilul GitHub"
+    ],
+    "links": [
+      {
+        "t": "Ghid de README",
+        "u": "https://www.makeareadme.com/",
+        "k": "Tutorial"
+      },
+      {
+        "t": "Google SRE: on-call",
+        "u": "https://sre.google/sre-book/being-on-call/",
+        "k": "Tutorial"
+      },
+      {
+        "t": "Google SRE: postmortem fără vinovați",
+        "u": "https://sre.google/sre-book/postmortem-culture/",
+        "k": "Tutorial"
+      },
+      {
+        "t": "Mermaid (diagrame în Markdown)",
+        "u": "https://mermaid.js.org/",
+        "k": "Documentație"
+      }
+    ],
+    "micro": [
+      [
+        "Deschide fiecare regulă Grafana Alerting.",
+        "În descriere adaugă link spre secțiunea corectă din runbook și testează linkul."
+      ],
+      [
+        "Pentru fiecare tabel și topic descrie sursa, schema, owner și granularitatea.",
+        "Adaugă retenția, SLA/SLO aplicabil, valori sensibile excluse și cum se accesează."
+      ],
+      [
+        "Alege un incident controlat în mediul de test și pornește cronometrul.",
+        "Urmează doar documentația, listează golurile și îmbunătățește instrucțiunile."
+      ],
+      [
+        "Revizuiește README, diagrama, setup-ul, demo-ul și postmortem-urile.",
+        "Deschide profilul GitHub, Customize your pins și fixează repo-ul."
+      ]
+    ]
+  },
+  "env/e1": {
+    "sub": [
+      "Pe macOS: `brew install --cask docker` apoi pornește Docker Desktop; `brew install openjdk@17`",
+      "Verifică: `docker --version`, `docker compose version`, `java -version`"
+    ],
+    "links": [
+      {
+        "t": "Homebrew",
+        "u": "https://brew.sh",
+        "k": "Instalare"
+      },
+      {
+        "t": "Docker Desktop",
+        "u": "https://docs.docker.com/desktop/",
+        "k": "Instalare"
+      },
+      {
+        "t": "Java 17 (Temurin)",
+        "u": "https://adoptium.net/temurin/releases/?version=17",
+        "k": "Instalare"
+      },
+      {
+        "t": "WSL2 pe Windows",
+        "u": "https://learn.microsoft.com/windows/wsl/install",
+        "k": "Instalare"
+      }
+    ]
+  },
+  "env/e2": {
+    "sub": [
+      "`git config --global user.name \"Numele tău\"` și `git config --global user.email \"email@exemplu.ro\"`",
+      "Creează câte un repo public gol pentru fiecare proiect"
+    ],
+    "links": [
+      {
+        "t": "Git",
+        "u": "https://git-scm.com/downloads",
+        "k": "Instalare"
+      },
+      {
+        "t": "Creare repo pe GitHub",
+        "u": "https://docs.github.com/en/repositories/creating-and-managing-repositories/creating-a-new-repository",
+        "k": "Documentație"
+      }
+    ]
+  },
+  "env/e3": {
+    "sub": [
+      "Instalează uv, apoi `uv python install 3.12`",
+      "Verifică: `uv --version` și `uv run python --version`"
+    ],
+    "links": [
+      {
+        "t": "uv: instalare",
+        "u": "https://docs.astral.sh/uv/getting-started/installation/",
+        "k": "Instalare"
+      },
+      {
+        "t": "uv: proiecte",
+        "u": "https://docs.astral.sh/uv/guides/projects/",
+        "k": "Documentație"
+      }
+    ]
+  },
+  "env/e4": {
+    "sub": [
+      "În VS Code instalează extensiile Python, Docker și (pentru Proiectul 2) dbt Power User",
+      "Deschide DBeaver; îl vei conecta la Postgres în Pasul 4"
+    ],
+    "links": [
+      {
+        "t": "VS Code",
+        "u": "https://code.visualstudio.com/download",
+        "k": "Instalare"
+      },
+      {
+        "t": "DBeaver Community",
+        "u": "https://dbeaver.io/download/",
+        "k": "Instalare"
+      },
+      {
+        "t": "Extensia dbt Power User",
+        "u": "https://marketplace.visualstudio.com/items?itemName=innoverio.vscode-dbt-power-user",
+        "k": "Instalare"
+      }
+    ]
+  },
+  "env/e5": {
+    "sub": [
+      "Docker Desktop → Settings → Resources: Proiectul 1 merge cu 8 GB RAM; pentru Proiectele 2 și 3 alocă cât poți (țintă 16 GB total)",
+      "Spațiu pe disc: lasă cel puțin 30 GB liberi pentru fișierele TLC și tabelele Delta"
+    ],
+    "links": [
+      {
+        "t": "Setări resurse Docker Desktop",
+        "u": "https://docs.docker.com/desktop/settings-and-maintenance/settings/",
+        "k": "Documentație"
+      }
+    ]
+  }
 }

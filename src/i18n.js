@@ -130,6 +130,16 @@ const UI = {
   'Surse': ['Sources', 'Quellen', 'Sources', 'Fuentes', 'Fonti'],
   'Sari la conținut': ['Skip to content', 'Zum Inhalt springen', 'Aller au contenu', 'Saltar al contenido', 'Vai al contenuto'],
   'Copiat': ['Copied', 'Kopiert', 'Copié', 'Copiado', 'Copiato'],
+  "Detalii task": ["Task details","Aufgabendetails","Détails de la tâche","Detalles de la tarea","Dettagli attività"],
+  "Închide detaliile": ["Close details","Details schließen","Fermer les détails","Cerrar detalles","Chiudi dettagli"],
+  "Ce faci concret": ["What to do, exactly","Konkrete Schritte","Que faire concrètement","Qué hacer exactamente","Cosa fare concretamente"],
+  "Verificare tichet": ["Ticket verification","Ticketprüfung","Vérification du ticket","Verificación del ticket","Verifica del ticket"],
+  "Restrânge pașii mici": ["Collapse micro-steps","Teilschritte einklappen","Réduire les micro-étapes","Contraer micropasos","Comprimi micro-passaggi"],
+  "Arată pașii mici": ["Show micro-steps","Teilschritte anzeigen","Afficher les micro-étapes","Mostrar micropasos","Mostra micro-passaggi"],
+  "Pași mici · execută și verifică": ["Micro-steps · execute and verify","Teilschritte · ausführen und prüfen","Micro-étapes · exécuter et vérifier","Micropasos · ejecutar y verificar","Micro-passaggi · esegui e verifica"],
+  "Restrânge tichetele": ["Collapse ticket","Ticket einklappen","Réduire le ticket","Contraer ticket","Comprimi ticket"],
+  "Arată subpașii": ["Show substeps","Unterschritte anzeigen","Afficher les sous-étapes","Mostrar subpasos","Mostra sotto-passaggi"],
+  "Treci cu mouse-ul peste un task sau apasă ⓘ pentru explicații. Apasă + pentru pași mai mici.": ["Hover over a task or click ⓘ for guidance. Click + for smaller steps.","Zeige mit der Maus auf eine Aufgabe oder klicke auf ⓘ. Klicke auf + für kleinere Schritte.","Survolez une tâche ou appuyez sur ⓘ. Cliquez sur + pour des étapes plus petites.","Pasa el cursor por una tarea o pulsa ⓘ. Pulsa + para ver pasos menores.","Passa il mouse su un'attività o premi ⓘ. Premi + per passaggi più piccoli."],
 };
 const flagSvg = (code, w = 28) => {
   const h_ = Math.round((w * 2) / 3), id = 'fc' + code + w + Math.floor(Math.random() * 1e5);
