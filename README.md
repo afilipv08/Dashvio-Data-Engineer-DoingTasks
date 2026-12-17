@@ -5,7 +5,7 @@ Trei proiecte scrise ca munca de zi cu zi a unui Data Engineer (Junior → Mid �
 **Regula datelor:** doar surse publice reale, fără date personale și fără valori inventate. Orice cifră din documentație se măsoară și se poate reproduce.
 
 - Aplicația online: https://afilipv08.github.io/Dashvio-Data-Engineer-DoingTasks/
-- `Dashivo-DataEngineerDoingTasks_V2.3.html` - aplicația într-un singur fișier; `index.html` e aceeași pagină, pentru GitHub Pages
+- `Dashivo-DataEngineerDoingTasks_V2.1.html` - aplicația într-un singur fișier; `index.html` e aceeași pagină, pentru GitHub Pages
 - `content/data.ro.json`, `content/extras.ro.json`, `content/data.en.json`, `content/extras.en.json` - conținutul în română și engleză: proiecte, tichete, subpași, linkuri (aceleași id-uri, deci progresul bifat e comun)
 - `src/i18n.js` - selectorul de limbă standard Dashivo (6 limbi, steag în bara de sus) și dicționarul interfeței
 - `src/dashivo/` - sistemul vizual Dashivo (teme, logo, shell)
@@ -29,5 +29,4 @@ Date meteo: Open-Meteo.com (CC BY 4.0). Curse: NYC Taxi & Limousine Commission. 
 - **V2** (2026-12-15): proiecte rescrise de la zero ca munca reală de job: 53 de tichete (cereri, spike-uri, incidente, cereri noi, predare), doar surse publice reale (Open-Meteo, NYC TLC, Wikimedia EventStreams), fără date inventate. Progresul V1 nu se mai aplică (conținut nou).
 - **V2.1** (2026-12-15): corectură: în subpași, comenzile și numele de fișiere apar formatate ca cod, nu ca text `<code>…</code>`.
 - **V2.2** (2026-12-15): selectorul de limbă standard Dashivo (EN, DE, FR, ES, IT, RO), cu steag în bara de sus și alegerea salvată în browser. Conținutul complet (53 de tichete, 242 de subpași, 201 linkuri) există în română și engleză, cu aceleași id-uri, deci progresul rămâne la schimbarea limbii. Interfața e tradusă în toate cele 6 limbi; în DE, FR, ES și IT conținutul proiectelor se afișează în engleză (cu o notă). Datele și formatul numerelor urmează limba aleasă.
-
-- **V2.3** (2026-12-16): card contextual la hover sau prin butonul ⓘ pentru fiecare tichet și subpas; butoane +/− și 464 de micro-pași executabili, bifabili, pentru toate cele 232 de subpași ai celor 53 de tichete (RO/EN). Bifele de micro-pași sunt salvate separat, fără să schimbe progresul existent sau criteriile de acceptare. Interfața rămâne disponibilă în toate cele șase limbi.
+- **V3** (2026-12-17): toate cele 53 de tichete auditate și rescrise ca să fie ușor de urmărit (vezi `AUDIT_V3.md`). Fiecare tichet începe cu „Pe scurt” și explică termenii noi. Pașii sunt acum 417, în ordine, și fiecare spune unde lucrezi, ce comandă sau cod scrii (gata de copiat), ce face și ce trebuie să vezi. Conținut complet în română și engleză. Bifele de la nivel de subpas din versiunile anterioare se resetează, pentru că pașii s-au schimbat; bifele tichetelor rămân.
