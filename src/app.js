@@ -1,5 +1,5 @@
 // Dashivo Data Engineer · Doing Tasks: dashboard, project pages (understand · steps · done · recap · impact), guide, after-projects.
-const VERSION = 'V3';
+const VERSION = 'V3.1';
 Object.assign(ICONS, {
   route: '<circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h8a4 4 0 000-8H8a4 4 0 010-8h8"/>',
   list: '<path d="M9 6h12M9 12h12M9 18h12M4 6h.01M4 12h.01M4 18h.01"/>',
@@ -156,7 +156,7 @@ const App = {
   },
   render() {
     const rt = this.route();
-    document.title = `${rt.p ? t('Proiectul {0} · ', rt.p.num) : ''}Dashivo Data Engineer`;
+    document.title = 'Data Engineer';
     document.querySelector('.skip-link').textContent = t('Sari la conținut');
     this.shell(rt);
     const view = rt.view === 'home' ? this.home() : rt.view === 'project' ? this.project(rt.p, rt.tab) : rt.view === 'ghid' ? this.guide() : this.after();

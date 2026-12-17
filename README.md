@@ -24,6 +24,7 @@ Date meteo: Open-Meteo.com (CC BY 4.0). Curse: NYC Taxi & Limousine Commission. 
 
 ## Versiuni
 
+- **V3.1** (2026-12-17): Standard vizual Dashivo: logo fin în meniu, meniu îngust, iconițe mici, fără texte tăiate, favicon propriu și doar numele aplicației în tab (`standard.css`).
 - **V1** (2026-12-14): primele trei proiecte, 55 de pași bifabili, diagrame, estimări din ore rămase și ritm, 3 teme Dashivo.
 - **V1.1** (2026-12-15): subpași practici bifabili și linkuri la fiecare pas.
 - **V2** (2026-12-15): proiecte rescrise de la zero ca munca reală de job: 53 de tichete (cereri, spike-uri, incidente, cereri noi, predare), doar surse publice reale (Open-Meteo, NYC TLC, Wikimedia EventStreams), fără date inventate. Progresul V1 nu se mai aplică (conținut nou).
